@@ -90,6 +90,9 @@
 @keyframes chamoDeliveryExpand{from{opacity:.88;transform:translateY(18px) scale(.985)}to{opacity:1;transform:translateY(0) scale(1)}}
 @media(max-width:420px){#homeScroll .customer-service-grid{gap:8px}#homeScroll .customer-service-grid .category-item{min-height:96px}}
 @media(prefers-reduced-motion:reduce){.screen.delivery-focus-mode #homeScroll{animation:none}}
+
+/* Permite rolagem vertical da página mesmo quando o gesto começa sobre qualquer mapa. */
+.leaflet-container{touch-action:pan-y!important;overscroll-behavior:contain}
 </style>
     <style>
         * {
@@ -2158,13 +2161,27 @@ function renderCustomerExploreMap() {
         <div class="customer-map-note"><i class="fas fa-shield-alt"></i><span>Localização aproximada para explorar. O endereço completo só será compartilhado quando você fizer um pedido.</span></div>
       </div>`;
 }
+// Mapas não capturam gestos de arrastar no celular: a página continua rolando normalmente.
+function createLockedLeafletMap(element, options = {}) {
+    return L.map(element, {
+        ...options,
+        dragging: false,
+        touchZoom: false,
+        scrollWheelZoom: false,
+        doubleClickZoom: false,
+        boxZoom: false,
+        keyboard: false,
+        tap: false
+    });
+}
+
 function initCustomerExploreMap() {
     const el=document.getElementById('customerExploreMap');
     if(!el||!window.L)return;
     if(window.__chamoCustomerExploreMap){window.__chamoCustomerExploreMap.remove();window.__chamoCustomerExploreMap=null;}
     const hasGps=!!state.gpsCoordinates;
     const center=hasGps?[state.gpsCoordinates.latitude,state.gpsCoordinates.longitude]:[-15.78,-47.93];
-    const map=L.map(el,{zoomControl:true,scrollWheelZoom:false}).setView(center,hasGps?13:5);
+    const map=createLockedLeafletMap(el,{zoomControl:true,scrollWheelZoom:false}).setView(center,hasGps?13:5);
     window.__chamoCustomerExploreMap=map;
     const tiles=L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap contributors'}).addTo(map);
     tiles.on('load',()=>{const s=document.getElementById('customerExploreMapStatus');if(s)s.innerHTML='<i class="fas fa-check-circle"></i> Ruas carregadas · OpenStreetMap';});
@@ -2324,7 +2341,7 @@ async function initChamoDeliveryTracking(requestId) {
     if(!window.L){statusEl.textContent='Não foi possível carregar o mapa agora.';return;}
     let entry=chamoTrackingMaps[requestId];
     if(!entry){
-        const map=L.map(mapEl,{zoomControl:true,scrollWheelZoom:false}).setView([-21.76,-43.35],13);
+        const map=createLockedLeafletMap(mapEl,{zoomControl:true,scrollWheelZoom:false}).setView([-21.76,-43.35],13);
         L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png',{subdomains:'abcd',maxZoom:19,attribution:'© OpenStreetMap © CARTO'}).addTo(map);
         entry=chamoTrackingMaps[requestId]={map,markers:{},route:null,lastRouteKey:''};
         setTimeout(()=>map.invalidateSize(),180);
@@ -2707,7 +2724,7 @@ window.loadDeliveryMarketplace = async function(forceGps=false) {
     if(window.__chamoProviderMap){window.__chamoProviderMap.remove();window.__chamoProviderMap=null;}
     const el=document.getElementById('providerDeliveryMap');
     if(el && window.L){
-      const map=L.map(el).setView([c.latitude,c.longitude],13);
+      const map=createLockedLeafletMap(el).setView([c.latitude,c.longitude],13);
       window.__chamoProviderMap=map;
       L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png',{maxZoom:19,attribution:'© OpenStreetMap © CARTO'}).addTo(map);
       L.circle([c.latitude,c.longitude],{radius:state.deliveryRadiusKm*1000,color:'#F7B817',fillOpacity:.05}).addTo(map);
@@ -2743,7 +2760,7 @@ window.showDeliveryRoute = function(id){
   window.__chamoRouteMaps=window.__chamoRouteMaps||{};
   const coords=row.delivery_route_geojson.coordinates||[];
   const center=coords.length?[coords[Math.floor(coords.length/2)][1],coords[Math.floor(coords.length/2)][0]]:[-15.78,-47.93];
-  const map=L.map(el).setView(center,13);
+  const map=createLockedLeafletMap(el).setView(center,13);
   window.__chamoRouteMaps[id]=map;
   L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}).addTo(map);
   const line=L.geoJSON(row.delivery_route_geojson,{style:{color:'#F7B817',weight:5,opacity:.9}}).addTo(map);
@@ -2778,7 +2795,7 @@ function initCustomerDeliveryMap() {
   if(!el||!window.L) return;
   if(window.__chamoCustomerMap){window.__chamoCustomerMap.remove();window.__chamoCustomerMap=null;}
   const start=state.gpsCoordinates?[state.gpsCoordinates.latitude,state.gpsCoordinates.longitude]:[-15.78,-47.93];
-  const map=L.map(el).setView(start,state.gpsCoordinates?13:4);
+  const map=createLockedLeafletMap(el).setView(start,state.gpsCoordinates?13:4);
   window.__chamoCustomerMap=map;
   L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}).addTo(map);
   window.__chamoDeliveryMarkers={pickup:null,destination:null};
@@ -4541,7 +4558,7 @@ window.loadNearbyMarketplace=async function(forceGps=false){
   if(window.__chamoNearbyMap){window.__chamoNearbyMap.remove();window.__chamoNearbyMap=null;}
   const el=document.getElementById('nearbyMarketplaceMap');
   if(el&&window.L){
-   const map=L.map(el).setView([c.latitude,c.longitude],state.nearbyRadiusKm<=5?13:state.nearbyRadiusKm<=10?12:state.nearbyRadiusKm<=30?10:8);
+   const map=createLockedLeafletMap(el).setView([c.latitude,c.longitude],state.nearbyRadiusKm<=5?13:state.nearbyRadiusKm<=10?12:state.nearbyRadiusKm<=30?10:8);
    window.__chamoNearbyMap=map;
    const tiles=L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap contributors'}).addTo(map);
    tiles.on('tileerror',()=>{const note=document.getElementById('nearbyMapStatus');if(note)note.textContent='Falha ao carregar os mapas. Toque em Recarregar mapa ou verifique sua conexão.';});
@@ -4564,7 +4581,7 @@ window.loadNearbyMarketplace=async function(forceGps=false){
   const el=document.getElementById('nearbyMarketplaceMap');
   if(el&&window.L&&!window.__chamoNearbyMap){
    const center=state.gpsCoordinates?[state.gpsCoordinates.latitude,state.gpsCoordinates.longitude]:[-14.235,-51.925];
-   const map=L.map(el).setView(center,state.gpsCoordinates?12:5);
+   const map=createLockedLeafletMap(el).setView(center,state.gpsCoordinates?12:5);
    window.__chamoNearbyMap=map;
    const tiles=L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap contributors'}).addTo(map);
    tiles.on('load',()=>{const note=document.getElementById('nearbyMapStatus');if(note)note.textContent='Mapa de ruas carregado · permita o GPS para ver oportunidades próximas.';});
