@@ -20,6 +20,10 @@
  .grid-cols-2,.grid-cols-3{min-width:0}
  .grid-cols-2>*,.grid-cols-3>*{min-width:0}
  .delivery-field{min-width:0}
+ .chamo-opportunity-marker{background:transparent;border:0}
+ .chamo-opportunity-marker span{display:flex;align-items:center;justify-content:center;width:34px;height:34px;border-radius:12px 12px 12px 3px;transform:rotate(-45deg);background:#F7B817;color:#171719;border:2px solid #fff;box-shadow:0 3px 10px rgba(0,0,0,.35)}
+ .chamo-opportunity-marker i{transform:rotate(45deg);font-size:14px}
+
  .private-tab{white-space:normal;overflow-wrap:anywhere}
 
 </style>
@@ -1380,11 +1384,7 @@ const initialPedidosFreelancer = [
     { id: 3, cliente: "Camila Souza", clienteSeed: "camilaS", service: "Faxina semanal", status: "concluido", date: "15/07", avaliado: true },
 ];
 
-const chats = [
-    { id: 1, name: "Ana Paula", seed: "ana33", last: "Chego em 15 minutos!", time: "09:32", unread: 2 },
-    { id: 2, name: "João Silva", seed: "joao22", last: "Combinado, até amanhã.", time: "Ontem", unread: 0 },
-    { id: 3, name: "Suporte Chamô", seed: "support", last: "Como podemos ajudar?", time: "Seg", unread: 0 },
-];
+// Conversas e mensagens são carregadas do banco; não há conversas fictícias.
 
 // ============================================================
 // STATE
@@ -1415,6 +1415,7 @@ let state = {
     navigationStack: [],
     chatMessages: {},
     chatConversations: [],
+    chatConversationsLoaded: false,
     chatConversation: null,
     chatChannel: null,
     chatLoading: false,
@@ -2122,7 +2123,7 @@ window.loadDeliveryMarketplace = async function(forceGps=false) {
     if(el && window.L){
       const map=L.map(el).setView([c.latitude,c.longitude],13);
       window.__chamoProviderMap=map;
-      L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}).addTo(map);
+      L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png',{maxZoom:19,attribution:'© OpenStreetMap © CARTO'}).addTo(map);
       L.circle([c.latitude,c.longitude],{radius:state.deliveryRadiusKm*1000,color:'#F7B817',fillOpacity:.05}).addTo(map);
       L.marker([c.latitude,c.longitude]).addTo(map).bindPopup('Sua localização');
       state.deliveryOrders.forEach(r=>{
@@ -3883,7 +3884,13 @@ window.loadNearbyMarketplace=async function(forceGps=false){
    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}).addTo(map);
    L.circle([c.latitude,c.longitude],{radius:state.nearbyRadiusKm*1000,color:'#F7B817',fillOpacity:.04}).addTo(map);
    L.marker([c.latitude,c.longitude]).addTo(map).bindPopup('Você está aqui');
-   state.nearbyRequests.forEach(r=>{if(Number.isFinite(Number(r.pickup_latitude_approx))&&Number.isFinite(Number(r.pickup_longitude_approx)))L.circleMarker([r.pickup_latitude_approx,r.pickup_longitude_approx],{radius:8,color:'#F7B817',fillColor:'#F7B817',fillOpacity:.85}).addTo(map).bindPopup(esc(r.service_title||'Pedido disponível'));});
+   state.nearbyRequests.forEach(r=>{
+    if(!Number.isFinite(Number(r.pickup_latitude_approx))||!Number.isFinite(Number(r.pickup_longitude_approx)))return;
+    const delivery=r.request_type==='delivery';
+    const icon=L.divIcon({className:'chamo-opportunity-marker',html:'<span><i class="fas '+(delivery?'fa-box':'fa-screwdriver-wrench')+'"></i></span>',iconSize:[34,34],iconAnchor:[17,17]});
+    L.marker([r.pickup_latitude_approx,r.pickup_longitude_approx],{icon}).addTo(map)
+      .bindPopup('<strong>'+esc(r.service_title||'Oportunidade disponível')+'</strong><br><small>'+(delivery?'Entrega':'Serviço')+' · localização aproximada</small>');
+   });
    setTimeout(()=>map.invalidateSize(),120);
   }
  }catch(e){if(list)list.innerHTML='<p class="delivery-muted">'+esc(e.message||'Não foi possível carregar o mapa.')+'</p>';if(count)count.textContent='—';}
@@ -4055,11 +4062,11 @@ window.goToScreen = function(screen) {
     if (screen === 'feed') loadChamôFeed().then(render);
     if (screen === 'pedidos' && SERVIMAIS_CLOUD_ENABLED) loadChamôCloudRequests().then(render).catch(e => console.warn('Falha ao atualizar pedidos:',e));
 };
-window.loadServiceChatConversations=async function(){
- if(!SERVIMAIS_CLOUD_ENABLED||!state.user?.id)return;
+window.loadServiceChatConversations=async function(force=false){
+ if(!SERVIMAIS_CLOUD_ENABLED||!state.user?.id||state.chatLoading||(state.chatConversationsLoaded&&!force))return;
  state.chatLoading=true;
- try{const {data,error}=await servimaisSupabase.rpc('list_my_service_chat_requests');if(error)throw error;state.chatConversations=Array.isArray(data)?data:[];}
- catch(e){console.error('Chat Chamô:',e);state.chatConversations=[];}
+ try{const {data,error}=await servimaisSupabase.rpc('list_my_service_chat_requests');if(error)throw error;state.chatConversations=Array.isArray(data)?data:[];state.chatConversationsLoaded=true;}
+ catch(e){console.error('Chat Chamô:',e);state.chatConversations=[];state.chatConversationsLoaded=false;}
  finally{state.chatLoading=false;if(state.screen==='mensagens'&&!state.openChat)render();}
 };
 window.loadServiceChatMessages=async function(id){
