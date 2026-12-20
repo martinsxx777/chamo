@@ -65,7 +65,7 @@ function escapeHtml(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;',
 function startDeliveryTracking(id){
  trackingRequestId=id;trackingStartedAt=Date.now();$('trackingCard').classList.remove('hidden');
  if(trackingTimer)clearInterval(trackingTimer);
- if(trackingMap)trackingMap.remove();
+ if(trackingMap)trackingMap.remove();window.__trackingPickupPin=null;window.__providerPin=null;
  trackingMap=L.map('trackingMap').setView([pickup?.latitude||-21.76,pickup?.longitude||-43.35],13);
  L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png',{maxZoom:19,attribution:'© OpenStreetMap © CARTO'}).addTo(trackingMap);
  if(pickup)L.marker([pickup.latitude,pickup.longitude]).addTo(trackingMap).bindPopup('Local de retirada');
