@@ -56,6 +56,19 @@
 .nearby-map-frame.is-expanded .nearby-map-frame-head{flex:0 0 auto;margin-bottom:9px;font-size:13px}
 .nearby-map-frame.is-expanded #nearbyMarketplaceMap{flex:1 1 auto!important;height:auto!important;min-height:0!important;width:100%!important}
 @media(max-width:600px){.nearby-map-frame #nearbyMarketplaceMap{height:165px!important;min-height:165px!important}.nearby-map-frame.is-expanded{inset:5px!important}}
+
+/* Rastreamento de entrega do cliente */
+.chamo-delivery-tracking{margin-top:13px;padding:12px;border:1px solid rgba(247,184,23,.34);border-radius:15px;background:linear-gradient(145deg,#17263a,#101923)}
+.chamo-tracking-heading{display:flex;justify-content:space-between;align-items:center;gap:8px;color:#fff;font-size:12px;font-weight:900}
+.chamo-tracking-heading i{color:#f7b817;margin-right:6px}
+.chamo-tracking-live{font-size:9px;letter-spacing:.8px;color:#79e0a7}
+.chamo-tracking-live i{font-size:7px;color:#46d68a;animation:chamoLivePulse 1.4s infinite}
+@keyframes chamoLivePulse{50%{opacity:.3}}
+.chamo-tracking-status{font-size:11px;line-height:1.45;color:#d3deec;margin:9px 0}
+.chamo-tracking-map{height:255px;width:100%;border-radius:12px;overflow:hidden;background:#dce5ed;border:1px solid rgba(255,255,255,.12)}
+.chamo-tracking-details{display:flex;flex-wrap:wrap;gap:7px;margin-top:9px}
+.chamo-tracking-chip{padding:7px 9px;border-radius:9px;background:#24354a;color:#eaf1fa;font-size:10px}
+.chamo-tracking-chip strong{color:#f7c84e}
 </style>
     <style>
         * {
@@ -1734,7 +1747,10 @@ async function loadChamôCloudRequests() {
         providerId: r.provider_id || '', service: r.service_title + (r.description ? ' — ' + r.description : ''),
         status: r.status, paymentStatus: r.payment_status || 'unpaid', priceCents: r.price_cents,
         date: r.scheduled_for ? new Date(r.scheduled_for).toLocaleString('pt-BR') : 'A combinar',
-        quantity: r.quantity, address: r.service_address
+        quantity: r.quantity, address: r.service_address,
+        requestType: r.request_type || '', destinationAddress: r.destination_address || '',
+        pickupLat: r.pickup_latitude, pickupLng: r.pickup_longitude,
+        destinationLat: r.destination_latitude, destinationLng: r.destination_longitude
     }));
     if (state.user.roles?.freelancer) {
         const providerJobs = await servimaisSupabase.rpc('list_provider_service_requests');
@@ -2190,8 +2206,90 @@ function renderServicosContent() {
     return html;
 }
 
+
+// Acompanhamento do cliente: consulta somente a localização GPS real do profissional.
+const chamoTrackingMaps = window.__chamoTrackingMaps || (window.__chamoTrackingMaps = {});
+const chamoTrackingTimers = window.__chamoTrackingTimers || (window.__chamoTrackingTimers = {});
+async function initChamoDeliveryTracking(requestId) {
+    const mapEl=document.getElementById('chamoTrackingMap-'+requestId);
+    const statusEl=document.getElementById('chamoTrackingStatus-'+requestId);
+    const detailsEl=document.getElementById('chamoTrackingDetails-'+requestId);
+    if(!mapEl||!statusEl||!detailsEl||!servimaisSupabase)return;
+    if(!window.L){statusEl.textContent='Não foi possível carregar o mapa agora.';return;}
+    let entry=chamoTrackingMaps[requestId];
+    if(!entry){
+        const map=L.map(mapEl,{zoomControl:true,scrollWheelZoom:false}).setView([-21.76,-43.35],13);
+        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}).addTo(map);
+        entry=chamoTrackingMaps[requestId]={map,markers:{},route:null,lastRouteKey:''};
+        setTimeout(()=>map.invalidateSize(),180);
+    } else { entry.map.invalidateSize(); }
+    const update=async()=>{
+        if(!document.getElementById('chamoTrackingMap-'+requestId))return;
+        const {data,error}=await servimaisSupabase.rpc('get_delivery_tracking',{p_request_id:requestId});
+        if(error){statusEl.textContent='Não foi possível atualizar o rastreamento. Tentaremos novamente.';return;}
+        const t=Array.isArray(data)?data[0]:data;
+        if(!t){statusEl.textContent='Aguardando atualização da entrega.';return;}
+        const status=String(t.request_status||'pendente').toLowerCase();
+        const labels={pendente:'Procurando um profissional disponível',aceito:'Entrega aceita · aguardando início',em_andamento:'Entrega em andamento',concluido:'Entrega concluída',cancelado:'Entrega cancelada'};
+        statusEl.textContent=labels[status]||('Status: '+status);
+        const points=[];
+        const putMarker=(key,lat,lng,html)=>{
+            if(lat==null||lng==null||!Number.isFinite(Number(lat))||!Number.isFinite(Number(lng)))return null;
+            const ll=[Number(lat),Number(lng)];points.push(ll);
+            if(!entry.markers[key]){
+                entry.markers[key]=L.marker(ll,{icon:L.divIcon({className:'',html,iconSize:[36,36],iconAnchor:[18,18]})}).addTo(entry.map);
+            }else entry.markers[key].setLatLng(ll);
+            return ll;
+        };
+        const pickup=putMarker('pickup',t.pickup_latitude,t.pickup_longitude,'<div style="width:32px;height:32px;border-radius:50%;background:#f7b817;border:3px solid #fff;display:grid;place-items:center;color:#171719;box-shadow:0 2px 9px #0006"><i class="fas fa-store"></i></div>');
+        const driver=putMarker('driver',t.provider_latitude,t.provider_longitude,'<div style="width:38px;height:38px;border-radius:50%;background:#2878f0;border:3px solid #fff;display:grid;place-items:center;color:#fff;box-shadow:0 2px 10px #0008"><i class="fas fa-motorcycle"></i></div>');
+        const request=state.pedidosC.find(x=>x.id===requestId);
+        const destination=putMarker('destination',request?.destinationLat,request?.destinationLng,'<div style="width:32px;height:32px;border-radius:50%;background:#27ae78;border:3px solid #fff;display:grid;place-items:center;color:#fff;box-shadow:0 2px 9px #0006"><i class="fas fa-flag-checkered"></i></div>');
+        let chips='';
+        if(t.provider_name)chips+='<span class="chamo-tracking-chip">Profissional: <strong>'+esc(t.provider_name)+'</strong></span>';
+        if(t.vehicle_model)chips+='<span class="chamo-tracking-chip">Veículo: <strong>'+esc(t.vehicle_model)+'</strong></span>';
+        if(t.vehicle_plate)chips+='<span class="chamo-tracking-chip">Placa: <strong>'+esc(t.vehicle_plate)+'</strong></span>';
+        if(driver&&t.location_updated_at){
+            const age=Math.max(0,Math.round((Date.now()-new Date(t.location_updated_at).getTime())/1000));
+            chips+='<span class="chamo-tracking-chip">GPS atualizado há <strong>'+age+' s</strong></span>';
+        }
+        detailsEl.innerHTML=chips;
+        if(driver&&destination){
+            const key=driver.join(',')+'>'+destination.join(',');
+            if(key!==entry.lastRouteKey){
+                entry.lastRouteKey=key;
+                try{
+                    const url='https://router.project-osrm.org/route/v1/driving/'+driver[1]+','+driver[0]+';'+destination[1]+','+destination[0]+'?overview=full&geometries=geojson';
+                    const response=await fetch(url);const routeData=await response.json();
+                    if(routeData.code==='Ok'&&routeData.routes?.[0]){
+                        const coords=routeData.routes[0].geometry.coordinates.map(c=>[c[1],c[0]]);
+                        if(entry.route)entry.map.removeLayer(entry.route);
+                        entry.route=L.polyline(coords,{color:'#2878f0',weight:6,opacity:.9}).addTo(entry.map);
+                        const mins=Math.round(routeData.routes[0].duration/60);
+                        chips+='<span class="chamo-tracking-chip">Previsão de rota: <strong>'+mins+' min</strong></span>';
+                        detailsEl.innerHTML=chips;
+                    }
+                }catch(e){/* ETA fica indisponível se o serviço de rotas falhar. */}
+            }
+        }else if(entry.route){entry.map.removeLayer(entry.route);entry.route=null;entry.lastRouteKey='';}
+        if(points.length)entry.map.fitBounds(L.latLngBounds(points).pad(.22),{maxZoom:15});
+        if(status==='pendente')statusEl.textContent+=' · O mapa mostrará o deslocamento assim que alguém aceitar.';
+        else if(!driver&&['aceito','em_andamento'].includes(status))statusEl.textContent+=' · Aguardando sinal GPS do profissional; localização e previsão aparecerão quando houver sinal real.';
+        else if(driver&&t.location_updated_at&&Date.now()-new Date(t.location_updated_at).getTime()>180000)statusEl.textContent+=' · Última posição GPS está desatualizada.';
+    };
+    await update();
+    if(!chamoTrackingTimers[requestId])chamoTrackingTimers[requestId]=setInterval(update,15000);
+}
+function scheduleChamoDeliveryTracking(){
+    document.querySelectorAll('[id^="chamoTrackingMap-"]').forEach(el=>{
+        const id=el.id.replace('chamoTrackingMap-','');
+        setTimeout(()=>initChamoDeliveryTracking(id),120);
+    });
+}
+
 function renderPedidosContent(mode) {
     const list = mode === 'contratar' ? state.pedidosC : state.pedidosF;
+    if(mode === 'contratar') setTimeout(scheduleChamoDeliveryTracking,180);
     let html = `<div class="px-5 pt-3 pb-4">`;
     if (list.length === 0) {
         html += `
@@ -2209,6 +2307,8 @@ function renderPedidosContent(mode) {
             const statusColor = p.status === 'concluido' ? '#3ECF6E' : '#2878F0';
             const statusBg = p.status === 'concluido' ? 'rgba(62,207,110,0.15)' : 'rgba(245,185,20,0.15)';
             const isRated = p.avaliado;
+            const isDelivery = mode === 'contratar' && p.requestType === 'delivery';
+            const isActiveDelivery = isDelivery && !['concluido','cancelado','recusado'].includes(String(p.status||'').toLowerCase());
 
             html += `
                 <div class="rounded-xl p-3-5 border mb-2-5" style="background:#19191C;border-color:rgba(247,184,23,.34);">
@@ -2222,6 +2322,14 @@ function renderPedidosContent(mode) {
                         </div>
                         <span class="text-10 font-semibold px-2 py-1 rounded-full shrink-0" style="background:${statusBg};color:${statusColor};">${statusText}</span>
                     </div>
+                    ${isActiveDelivery ? `
+                        <section class="chamo-delivery-tracking">
+                          <div class="chamo-tracking-heading"><span><i class="fas fa-motorcycle"></i> Acompanhar entrega</span><span class="chamo-tracking-live"><i class="fas fa-circle"></i> AO VIVO</span></div>
+                          <div id="chamoTrackingStatus-${p.id}" class="chamo-tracking-status">Consultando atualização da entrega…</div>
+                          <div id="chamoTrackingMap-${p.id}" class="chamo-tracking-map" aria-label="Mapa de acompanhamento da entrega"></div>
+                          <div id="chamoTrackingDetails-${p.id}" class="chamo-tracking-details"></div>
+                        </section>
+                    ` : ''}
                     ${p.status === 'concluido' ? `
                         <button onclick="${!isRated ? `openRating('${esc(p.id)}')` : ''}" class="mt-3 w-full py-2 rounded-lg text-12 font-semibold flex items-center justify-center gap-1-5" style="background:${isRated ? 'transparent' : 'rgba(245,185,20,0.1)'};color:#2878F0;border:1px solid ${isRated ? 'rgba(247,184,23,.34)' : 'transparent'};cursor:${isRated ? 'default' : 'pointer'};background:none;">
                             <i class="fas fa-star" style="font-size:12px;"></i> ${isRated ? 'Você já avaliou' : `Avaliar ${mode === 'contratar' ? 'profissional' : 'cliente'}`}
