@@ -8,6 +8,13 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet" />
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+<style>
+  .chamo-map{height:300px;width:100%;border-radius:14px;overflow:hidden;background:#171719;border:1px solid rgba(247,184,23,.25);z-index:1}
+  .delivery-field{width:100%;background:#202024;color:#fff;border:1px solid rgba(247,184,23,.25);border-radius:10px;padding:11px;margin-top:5px}
+  .delivery-muted{font-size:12px;color:#aaa;line-height:1.45}
+  .delivery-card{background:#1b1b1f;border:1px solid rgba(247,184,23,.2);border-radius:12px;padding:12px;margin-top:10px}
+</style>
     <style>
         * {
             margin: 0;
@@ -1277,6 +1284,7 @@ input::placeholder,textarea::placeholder { font-size:14px; }
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.57.0"></script>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script src="/config.js"></script>
 <script>
 const SERVIMAIS_SB_CONFIG = window.CHAMO_CONFIG || {};
@@ -1428,7 +1436,11 @@ let state = {
     avatarFlipped: false,
     // Tabs privativas
     contratanteTab: "servicos", // "servicos" | "pedidos" | "favoritos"
-    freelancerTab: "pedidos", // "pedidos" | "ganhos" | "perfil"
+    freelancerTab: "pedidos", // "pedidos" | "entregas" | "ganhos" | "perfil"
+    deliveryRadiusKm: 10,
+    deliveryOrders: [],
+    professionalWalletSummary: null,
+    deliveryPins: { pickup: null, destination: null },
     // Localização
     useGooglePlaces: true,
     placeAutocomplete: null,
@@ -1773,6 +1785,7 @@ function renderContratanteTabs() {
     const tabs = [
         { key: "servicos", label: "Serviços", icon: "fa-th-list" },
         { key: "pedidos", label: "Meus Pedidos", icon: "fa-clipboard-list" },
+        { key: "entregas", label: "Entregas", icon: "fa-box" },
         { key: "favoritos", label: "Favoritos", icon: "fa-heart" },
     ];
     let html = `<div class="private-tabs">`;
@@ -1796,10 +1809,45 @@ function renderContratanteTabContent() {
         html += renderPedidosContent('contratar');
     } else if (tab === "favoritos") {
         html += renderFavoritosContent();
+    } else if (tab === "entregas") {
+        html += renderCustomerDeliveries();
     }
 
     html += `</div>`;
     return html;
+}
+
+function renderCustomerDeliveries() {
+    setTimeout(() => initCustomerDeliveryMap(), 120);
+    return `
+      <div class="px-5 pt-3 pb-5">
+        <section class="wallet-panel">
+          <h3 style="color:#fff;font-weight:800;font-size:17px">Solicitar uma entrega</h3>
+          <p class="delivery-muted mt-1 mb-3">Marque a coleta e o destino no mapa. O Chamô calcula a rota rodoviária e cobra R$ 5,00 por quilômetro.</p>
+          <label class="delivery-muted">Endereço de coleta</label>
+          <input id="deliveryPickupAddress" class="delivery-field" placeholder="Rua, número, bairro e cidade" />
+          <label class="delivery-muted block mt-3">Endereço de destino</label>
+          <input id="deliveryDestinationAddress" class="delivery-field" placeholder="Rua, número, bairro e cidade" />
+          <div class="flex gap-2 mt-3">
+            <button class="wallet-action primary" style="flex:1" onclick="setDeliveryPickupGps()"><i class="fas fa-location-crosshairs"></i> Usar meu GPS na coleta</button>
+          </div>
+          <p class="delivery-muted mt-3 mb-2">Toque no mapa primeiro no ponto de coleta e depois no destino.</p>
+          <div id="customerDeliveryMap" class="chamo-map"></div>
+          <div class="grid-cols-2 gap-2 mt-3">
+            <div><label class="delivery-muted">Peso (kg)</label><input id="deliveryWeightKg" class="delivery-field" type="number" min="0.1" step="0.1" placeholder="Ex.: 5" /></div>
+            <div><label class="delivery-muted">Veículo necessário</label><select id="deliveryVehicle" class="delivery-field"><option value="qualquer">A definir</option><option value="moto">Moto</option><option value="carro">Carro</option><option value="utilitario">Utilitário</option><option value="van">Van</option></select></div>
+          </div>
+          <div class="grid-cols-3 gap-2 mt-2">
+            <div><label class="delivery-muted">Comp. cm</label><input id="deliveryLengthCm" class="delivery-field" type="number" min="0.1" placeholder="40" /></div>
+            <div><label class="delivery-muted">Larg. cm</label><input id="deliveryWidthCm" class="delivery-field" type="number" min="0.1" placeholder="30" /></div>
+            <div><label class="delivery-muted">Alt. cm</label><input id="deliveryHeightCm" class="delivery-field" type="number" min="0.1" placeholder="20" /></div>
+          </div>
+          <label class="delivery-muted block mt-3">Observações</label>
+          <textarea id="deliveryNotes" class="delivery-field" rows="2" placeholder="O que será transportado?"></textarea>
+          <button class="btn-yellow mt-4" style="width:100%" onclick="submitDeliveryRequest()"><i class="fas fa-route mr-2"></i> Calcular rota e publicar entrega</button>
+          <p class="delivery-muted mt-2">A distância é calculada pela rota viária. O profissional verá apenas uma localização aproximada até aceitar o pedido.</p>
+        </section>
+      </div>`;
 }
 
 function renderServicosContent() {
@@ -1932,7 +1980,8 @@ function renderFavoritosContent() {
 function renderFreelancerTabs() {
     const tabs = [
         { key: "pedidos", label: "Pedidos", icon: "fa-clipboard-list" },
-        { key: "ganhos", label: "Ganhos", icon: "fa-coins" },
+        { key: "entregas", label: "Entregas", icon: "fa-box" },
+        { key: "ganhos", label: "Carteira", icon: "fa-wallet" },
         { key: "perfil", label: "Perfil", icon: "fa-user-cog" },
     ];
     let html = `<div class="private-tabs">`;
@@ -1952,6 +2001,8 @@ function renderFreelancerTabContent() {
 
     if (tab === "pedidos") {
         html += renderFreelancerPedidos();
+    } else if (tab === "entregas") {
+        html += renderFreelancerDeliveries();
     } else if (tab === "ganhos") {
         html += renderFreelancerGanhos();
     } else if (tab === "perfil") {
@@ -1961,6 +2012,161 @@ function renderFreelancerTabContent() {
     html += `</div>`;
     return html;
 }
+
+
+function renderFreelancerDeliveries() {
+    setTimeout(() => loadDeliveryMarketplace(), 150);
+    return `
+      <div class="px-5 pt-3 pb-4">
+        <section class="wallet-panel">
+          <div class="flex items-center justify-between mb-2">
+            <div><h3 style="font-size:17px;color:#fff;font-weight:800">Mapa de entregas reais</h3><p class="delivery-muted">Pedidos publicados por clientes próximos</p></div>
+            <i class="fas fa-map-location-dot" style="color:var(--yellow);font-size:22px"></i>
+          </div>
+          <label class="delivery-muted">Raio de busca</label>
+          <select id="deliveryRadiusSelect" class="delivery-field" onchange="changeDeliveryRadius(this.value)">
+            ${[1,2,3,4,5,6,7,8,9,10,30,80].map(n=>`<option value="${n}" ${state.deliveryRadiusKm===n?'selected':''}>${n} km</option>`).join('')}
+          </select>
+          <button class="wallet-action primary mt-2" style="width:100%" onclick="loadDeliveryMarketplace(true)"><i class="fas fa-location-crosshairs"></i> Atualizar pelo meu GPS</button>
+          <div id="providerDeliveryMap" class="chamo-map mt-3"></div>
+          <div class="flex items-center justify-between mt-4"><strong style="color:#fff">Entregas disponíveis</strong><span id="deliveryResultCount" class="delivery-muted">Buscando...</span></div>
+          <div id="providerDeliveryList"><p class="delivery-muted mt-3">Buscando pedidos reais na sua região...</p></div>
+        </section>
+      </div>`;
+}
+
+window.changeDeliveryRadius = function(value) {
+  state.deliveryRadiusKm = Number(value) || 10;
+  loadDeliveryMarketplace();
+};
+window.loadDeliveryMarketplace = async function(forceGps=false) {
+  if (!SERVIMAIS_CLOUD_ENABLED || !state.user?.id) {
+    const list=document.getElementById('providerDeliveryList');
+    if(list) list.innerHTML='<p class="delivery-muted mt-3">Entre na sua conta para consultar entregas reais.</p>';
+    return;
+  }
+  const paint = (rows) => {
+    const list=document.getElementById('providerDeliveryList');
+    const count=document.getElementById('deliveryResultCount');
+    if(count) count.textContent=rows.length+' pedido(s)';
+    if(list) list.innerHTML = rows.length ? rows.map(r=>`
+      <article class="delivery-card">
+        <div class="flex justify-between gap-2"><strong style="color:#fff">${esc(r.service_title||'Entrega')}</strong><strong style="color:var(--yellow)">${walletMoney(r.price_cents||0)}</strong></div>
+        <p class="delivery-muted mt-1">${Number(r.distance_km||0).toFixed(1).replace('.',',')} km de você · coleta aproximada</p>
+        <p class="delivery-muted mt-1">${esc(r.description||'Sem observações')}</p>
+        <p class="delivery-muted mt-1">Pacote: ${r.package_weight_kg?esc(r.package_weight_kg)+' kg':'peso não informado'} · veículo: ${esc(r.vehicle_requirement||'a definir')}</p>
+        <button class="wallet-action primary mt-3" style="width:100%" onclick="acceptDeliveryRequest('${r.id}',${Number(r.price_cents||0)})">Aceitar entrega</button>
+      </article>`).join('') : '<div class="empty-state mt-3"><i class="fas fa-box-open"></i><h4>Nenhuma entrega no raio</h4><p>Amplie o raio ou tente novamente mais tarde.</p></div>';
+  };
+  const run = async () => {
+    const c=state.gpsCoordinates;
+    if(!c) throw new Error('Ative o GPS para buscar entregas próximas.');
+    const {data,error}=await servimaisSupabase.rpc('get_nearby_delivery_requests',{
+      p_latitude:c.latitude,p_longitude:c.longitude,p_radius_km:state.deliveryRadiusKm
+    });
+    if(error) throw error;
+    state.deliveryOrders=Array.isArray(data)?data:[];
+    paint(state.deliveryOrders);
+    if(window.__chamoProviderMap){window.__chamoProviderMap.remove();window.__chamoProviderMap=null;}
+    const el=document.getElementById('providerDeliveryMap');
+    if(el && window.L){
+      const map=L.map(el).setView([c.latitude,c.longitude],13);
+      window.__chamoProviderMap=map;
+      L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}).addTo(map);
+      L.circle([c.latitude,c.longitude],{radius:state.deliveryRadiusKm*1000,color:'#F7B817',fillOpacity:.05}).addTo(map);
+      L.marker([c.latitude,c.longitude]).addTo(map).bindPopup('Sua localização');
+      state.deliveryOrders.forEach(r=>{
+        if(Number.isFinite(Number(r.pickup_latitude_approx))&&Number.isFinite(Number(r.pickup_longitude_approx))){
+          L.circleMarker([r.pickup_latitude_approx,r.pickup_longitude_approx],{radius:8,color:'#F7B817',fillColor:'#F7B817',fillOpacity:.85})
+            .addTo(map).bindPopup('Entrega disponível · '+walletMoney(r.price_cents||0));
+        }
+      });
+      setTimeout(()=>map.invalidateSize(),150);
+    }
+  };
+  try {
+    if(forceGps || !state.gpsCoordinates){
+      const pos=await new Promise((resolve,reject)=>navigator.geolocation.getCurrentPosition(resolve,reject,{enableHighAccuracy:true,timeout:20000,maximumAge:30000}));
+      state.gpsCoordinates={latitude:pos.coords.latitude,longitude:pos.coords.longitude,accuracy:pos.coords.accuracy};
+    }
+    await run();
+  } catch(e) {
+    const list=document.getElementById('providerDeliveryList');
+    if(list) list.innerHTML='<p class="delivery-muted mt-3">'+esc(e.message||'Não foi possível carregar entregas.')+'</p>';
+    const count=document.getElementById('deliveryResultCount'); if(count) count.textContent='—';
+  }
+};
+window.acceptDeliveryRequest = async function(id,priceCents) {
+  if(!confirm('Aceitar esta entrega pelo preço total de '+walletMoney(priceCents)+'?')) return;
+  try{
+    const {data,error}=await servimaisSupabase.rpc('accept_service_request',{p_request_id:id,p_price_cents:priceCents});
+    if(error) throw error;
+    await loadChamôCloudRequests();
+    alert('Entrega aceita. O endereço completo ficará disponível nos detalhes do pedido.');
+    state.freelancerTab='pedidos'; render();
+  }catch(e){alert(e.message||'Não foi possível aceitar a entrega.');}
+};
+
+function initCustomerDeliveryMap() {
+  const el=document.getElementById('customerDeliveryMap');
+  if(!el||!window.L) return;
+  if(window.__chamoCustomerMap){window.__chamoCustomerMap.remove();window.__chamoCustomerMap=null;}
+  const start=state.gpsCoordinates?[state.gpsCoordinates.latitude,state.gpsCoordinates.longitude]:[-15.78,-47.93];
+  const map=L.map(el).setView(start,state.gpsCoordinates?13:4);
+  window.__chamoCustomerMap=map;
+  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}).addTo(map);
+  window.__chamoDeliveryMarkers={pickup:null,destination:null};
+  map.on('click',e=>{
+    const point={latitude:e.latlng.lat,longitude:e.latlng.lng};
+    if(!state.deliveryPins.pickup) {
+      state.deliveryPins.pickup=point;
+      window.__chamoDeliveryMarkers.pickup=L.marker(e.latlng).addTo(map).bindPopup('Coleta').openPopup();
+    } else {
+      state.deliveryPins.destination=point;
+      if(window.__chamoDeliveryMarkers.destination) map.removeLayer(window.__chamoDeliveryMarkers.destination);
+      window.__chamoDeliveryMarkers.destination=L.marker(e.latlng).addTo(map).bindPopup('Destino').openPopup();
+    }
+  });
+  setTimeout(()=>map.invalidateSize(),150);
+}
+window.setDeliveryPickupGps = function(){
+  navigator.geolocation.getCurrentPosition(pos=>{
+    state.deliveryPins.pickup={latitude:pos.coords.latitude,longitude:pos.coords.longitude};
+    const map=window.__chamoCustomerMap;
+    if(map){
+      if(window.__chamoDeliveryMarkers?.pickup) map.removeLayer(window.__chamoDeliveryMarkers.pickup);
+      window.__chamoDeliveryMarkers.pickup=L.marker([pos.coords.latitude,pos.coords.longitude]).addTo(map).bindPopup('Coleta').openPopup();
+      map.setView([pos.coords.latitude,pos.coords.longitude],15);
+    }
+  },()=>alert('Não foi possível acessar o GPS. Marque a coleta manualmente no mapa.'),{enableHighAccuracy:true,timeout:20000});
+};
+window.submitDeliveryRequest = async function(){
+  if(!SERVIMAIS_CLOUD_ENABLED||!state.user?.id){alert('Entre na sua conta para publicar uma entrega.');return;}
+  const pickup=state.deliveryPins.pickup,dest=state.deliveryPins.destination;
+  const pickupAddress=document.getElementById('deliveryPickupAddress')?.value.trim();
+  const destinationAddress=document.getElementById('deliveryDestinationAddress')?.value.trim();
+  if(!pickup||!dest){alert('Marque os dois pontos no mapa: coleta e destino.');return;}
+  if(!pickupAddress||!destinationAddress){alert('Informe os dois endereços completos.');return;}
+  const num=id=>document.getElementById(id)?.value||null;
+  const button=document.querySelector('#customerDeliveryMap')?.parentElement?.querySelector('button.btn-yellow');
+  if(button){button.disabled=true;button.textContent='Calculando rota...';}
+  try{
+    const {data,error}=await servimaisSupabase.functions.invoke('create-delivery-request',{body:{
+      pickupAddress,destinationAddress,pickupLatitude:pickup.latitude,pickupLongitude:pickup.longitude,
+      destinationLatitude:dest.latitude,destinationLongitude:dest.longitude,
+      weightKg:num('deliveryWeightKg'),lengthCm:num('deliveryLengthCm'),widthCm:num('deliveryWidthCm'),
+      heightCm:num('deliveryHeightCm'),vehicleRequirement:num('deliveryVehicle'),
+      notes:num('deliveryNotes')
+    }});
+    if(error) throw error;
+    if(!data?.ok) throw new Error(data?.error||'Não foi possível criar a entrega.');
+    state.deliveryPins={pickup:null,destination:null};
+    await loadChamôCloudRequests();
+    alert('Entrega publicada! Rota: '+data.distanceKm.toFixed(1)+' km. Valor total: '+walletMoney(data.priceCents)+'. Chamô: 10%; profissional: 90%.');
+    state.contratanteTab='pedidos';render();
+  }catch(e){alert(e.message||'Falha ao publicar entrega.');}
+  finally{if(button){button.disabled=false;button.innerHTML='<i class="fas fa-route mr-2"></i> Calcular rota e publicar entrega';}}
+};
 
 function renderFreelancerPedidos() {
     const jobs = [
@@ -2038,43 +2244,57 @@ function renderFreelancerPedidos() {
 }
 
 function renderFreelancerGanhos() {
+    setTimeout(loadProfessionalWallet,100);
+    const w=state.professionalWalletSummary;
+    const held=w?.held_cents||0, available=w?.available_cents||0, reserved=w?.reserved_cents||0, score=w?.score||0;
+    const fee=(w?.anticipation_fee_bps??(score>=100?0:299))/100;
     return `
-        <div class="px-5 pt-3 pb-4">
-            <div class="grid-cols-3 gap-2-5 mb-4">
-                <div class="stat-card">
-                    <div class="value">R$ 180</div>
-                    <div class="label">Hoje</div>
-                </div>
-                <div class="stat-card">
-                    <div class="value">R$ 1.240</div>
-                    <div class="label">Esta semana</div>
-                </div>
-                <div class="stat-card">
-                    <div class="value">R$ 4.860</div>
-                    <div class="label">Este mês</div>
-                </div>
-            </div>
-            <div class="rounded-xl p-4 border" style="background:var(--card);border-color:var(--border);">
-                <div class="flex items-center justify-between mb-2">
-                    <span class="text-white-50 text-12">Últimos serviços</span>
-                    <span class="text-white-35 text-10">Ver todos</span>
-                </div>
-                <div class="flex items-center gap-3 py-2 border-b" style="border-color:var(--border);">
-                    <span class="text-white-50 text-11">Faxina - Beatriz M.</span>
-                    <span class="text-yellow text-13 font-bold ml-auto">R$ 90</span>
-                </div>
-                <div class="flex items-center gap-3 py-2 border-b" style="border-color:var(--border);">
-                    <span class="text-white-50 text-11">Limpeza - Renato A.</span>
-                    <span class="text-yellow text-13 font-bold ml-auto">R$ 150</span>
-                </div>
-                <div class="flex items-center gap-3 py-2">
-                    <span class="text-white-50 text-11">Organização - Camila S.</span>
-                    <span class="text-yellow text-13 font-bold ml-auto">R$ 70</span>
-                </div>
-            </div>
-        </div>
-    `;
+      <div class="px-5 pt-3 pb-4">
+        <section class="wallet-panel">
+          <h3 style="color:#fff;font-size:17px;font-weight:800">Carteira profissional</h3>
+          <p class="delivery-muted mt-1">Separada dos créditos que o cliente usa dentro do Chamô.</p>
+          <div class="grid-cols-2 gap-2 mt-3">
+            <div class="stat-card"><div class="value">${walletMoney(held)}</div><div class="label">A receber · prazo de 7 dias</div></div>
+            <div class="stat-card"><div class="value">${walletMoney(available)}</div><div class="label">Disponível</div></div>
+          </div>
+          <div class="delivery-card">
+            <div class="flex justify-between"><span class="delivery-muted">Pontuação</span><strong style="color:#fff">${score} / 100</strong></div>
+            <div class="flex justify-between mt-2"><span class="delivery-muted">Taxa de antecipação</span><strong style="color:var(--yellow)">${fee.toFixed(2).replace('.',',')}%</strong></div>
+            <div class="flex justify-between mt-2"><span class="delivery-muted">Saldo reservado</span><strong style="color:#fff">${walletMoney(reserved)}</strong></div>
+            <p class="delivery-muted mt-2">${score>=100?'Você atingiu 100 pontos: taxa do Chamô zerada.':'Com 100 pontos ou mais, a taxa de antecipação do Chamô será zero.'}</p>
+          </div>
+          <label class="delivery-muted block mt-4">Valor que deseja antecipar (R$)</label>
+          <input id="professionalAdvanceAmount" class="delivery-field" type="number" min="1" step="0.01" placeholder="Ex.: 50,00" oninput="previewProfessionalAdvance()" />
+          <div class="delivery-card">
+            <div class="flex justify-between"><span class="delivery-muted">Taxa estimada</span><strong id="advanceFeePreview" style="color:#fff">R$ 0,00</strong></div>
+            <div class="flex justify-between mt-2"><span class="delivery-muted">Valor líquido estimado</span><strong id="advanceNetPreview" style="color:#3ecf86">R$ 0,00</strong></div>
+          </div>
+          <button class="wallet-action mt-3" style="width:100%;opacity:.6" disabled><i class="fas fa-lock"></i> Saques aguardando integração bancária</button>
+          <p class="delivery-muted mt-2">A regra de 2,99% e a reserva de saldo estão preparadas no servidor. A transferência real só será habilitada quando o provedor de marketplace e a conta de repasse estiverem configurados e homologados.</p>
+          <button class="wallet-action primary mt-3" style="width:100%" onclick="loadProfessionalWallet(true)"><i class="fas fa-rotate"></i> Atualizar carteira</button>
+        </section>
+      </div>`;
 }
+window.loadProfessionalWallet = async function(){
+  if(!SERVIMAIS_CLOUD_ENABLED||!state.user?.id) return;
+  try{
+    const {data,error}=await servimaisSupabase.rpc('professional_wallet_summary');
+    if(error) throw error;
+    state.professionalWalletSummary=data;
+    const el=document.querySelector('.tab-content');
+    if(el&&state.freelancerTab==='ganhos'){const scroll=document.getElementById('homeScroll');if(scroll){const tabs=scroll.querySelector('.private-tabs');const content=scroll.querySelector('.tab-content');if(tabs&&content){tabs.remove();content.remove();scroll.insertAdjacentHTML('beforeend',renderFreelancerTabs()+renderFreelancerTabContent());}}}
+  }catch(e){console.error('Carteira profissional:',e);}
+};
+window.previewProfessionalAdvance = function(){
+  const amount=Math.max(0,Number(document.getElementById('professionalAdvanceAmount')?.value||0));
+  const score=state.professionalWalletSummary?.score||0;
+  const feeRate=score>=100?0:.0299;
+  const fee=Math.ceil(amount*100*feeRate);
+  const money=v=>walletMoney(Math.round(v*100));
+  const feeEl=document.getElementById('advanceFeePreview'),netEl=document.getElementById('advanceNetPreview');
+  if(feeEl)feeEl.textContent=money(fee/100);
+  if(netEl)netEl.textContent=money(Math.max(0,amount-fee/100));
+};
 
 function renderFreelancerPerfil() {
     const user = state.user;
@@ -2143,8 +2363,7 @@ function renderHomeContratanteTab() {
     const newTabs = renderContratanteTabs();
     const newContent = renderContratanteTabContent();
     scrollArea.insertAdjacentHTML('beforeend', newTabs + newContent);
-    // Rebind autocomplete
-    setTimeout(() => initAutocomplete(), 100);
+    setTimeout(() => { initAutocomplete(); if (state.contratanteTab === 'entregas') initCustomerDeliveryMap(); }, 100);
 }
 
 // ============================================================
@@ -2172,7 +2391,7 @@ function renderHomeFreelancerTab() {
     const newTabs = renderFreelancerTabs();
     const newContent = renderFreelancerTabContent();
     scrollArea.insertAdjacentHTML('beforeend', newTabs + newContent);
-    setTimeout(() => initAutocomplete(), 100);
+    setTimeout(() => { initAutocomplete(); if (state.freelancerTab === 'entregas') loadDeliveryMarketplace(); if (state.freelancerTab === 'ganhos') loadProfessionalWallet(); }, 100);
 }
 
 // ============================================================
@@ -2628,7 +2847,7 @@ window.startServiceRequest = async function(id) {
 };
 window.completeServiceRequest = async function(id) {
     if(!confirm('Confirmar que o serviço foi concluído? O valor será liberado para sua carteira e as regras ativas de Coins serão aplicadas.')) return;
-    try { const {data,error}=await servimaisSupabase.rpc('complete_service_request',{p_request_id:id}); if(error)throw error; await Promise.all([loadChamôCloudRequests(),loadWalletData()]); render(); alert(data?.already_completed ? 'Este serviço já estava concluído.' : 'Serviço concluído. O valor foi liberado para sua carteira.'); }
+    try { const {data,error}=await servimaisSupabase.rpc('complete_service_request',{p_request_id:id}); if(error)throw error; await Promise.all([loadChamôCloudRequests(),loadWalletData()]); if(window.loadProfessionalWallet) await loadProfessionalWallet(); render(); alert(data?.already_completed ? 'Este serviço já estava concluído.' : 'Serviço concluído. Seu recebível de 90% foi registrado e ficará disponível após 7 dias.'); }
     catch(e){alert(e.message || 'Não foi possível concluir o serviço.');}
 };
 window.cancelServiceRequest = async function(id) {
