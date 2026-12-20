@@ -1534,7 +1534,7 @@ input::placeholder,textarea::placeholder { font-size:14px; }
     var lastAttemptAt = 0;
     var timer = window.setInterval(function () {
         var screen = document.getElementById('screenContainer');
-        if (!screen || Date.now() - startedAt < 2600) return;
+        if (!screen || Date.now() - startedAt < 6000) return;
         if (typeof window.render !== 'function') return;
         if (!screen.querySelector('*') && Date.now() - lastAttemptAt >= 500) {
             lastAttemptAt = Date.now();
@@ -5431,25 +5431,7 @@ bootstrapChamo().catch(error => {
 </script>
 
 
-<style id="chamo-animation-unified-render">
-/* Animação única para splash, marca do login/home e martelinho dos alertas.
-   Sobrescreve definições duplicadas anteriores e mantém o movimento contínuo. */
-@keyframes chamo-hammer-loop-render {
-  0%,100% { transform:rotate(0deg) translateY(0); }
-  30% { transform:rotate(-20deg) translateY(-2px); }
-  48% { transform:rotate(7deg) translateY(1px); }
-  64% { transform:rotate(-5deg) translateY(0); }
-  80% { transform:rotate(0deg) translateY(0); }
-}
-.chamo-hammer,
-.chamo-logo-hammer,
-.chamo-alert-hammer {
-  transform-box:fill-box!important;
-  transform-origin:50% 78%!important;
-  animation:chamo-hammer-loop-render 1.15s ease-in-out infinite!important;
-  will-change:transform;
-}
-</style>
+
 
 </body>
 </html>
