@@ -4201,7 +4201,7 @@ function renderFeedPost(post){
 }
 function renderFeedScreen() {
  const posts=state.feedPosts||[],avatar=state.user?.avatar_url||'';
- let html=renderScreenHeader('Feed Chamô',"goToScreen('home)",'<button class="wallet-refresh" aria-label="Atualizar feed" onclick="refreshChamôFeed()"><i class="fas fa-rotate"></i></button>');
+ let html=renderScreenHeader('Feed Chamô',"goToScreen('home')",'<button class="wallet-refresh" aria-label="Atualizar feed" onclick="refreshChamôFeed()"><i class="fas fa-rotate"></i></button>');
  html+='<div class="scroll-area feed-scroll"><section class="feed-compose-v2"><div class="feed-compose-head">'+feedAvatar(avatar,state.user?.name||state.user?.full_name)+'<div><b>Mostre seu trabalho!</b><small>Compartilhe resultados e conquistas.</small></div></div>';
  html+='<textarea id="feedPostText" maxlength="3000" placeholder="Conte como foi seu serviço, mostre o antes e depois…"></textarea><div class="feed-upload-grid">';
  html+='<label class="feed-upload-tile"><i class="fas fa-image"></i><b>Foto do antes</b><small>Como estava</small><input id="feedBeforePhoto" type="file" accept="image/jpeg,image/png,image/webp"></label>';
