@@ -2543,7 +2543,7 @@ function renderFreelancerTabs() {
             <i class="fas ${t.icon}"></i> ${t.label}
         </button>`;
     });
-    html += `</div>`;
+    html += `<button type="button" class="private-tab contractor-focus-close" onclick="closeContractorFocusMode()" aria-label="Recolher tela" title="Recolher"><i class="fas fa-xmark"></i></button></div>`;
     return html;
 }
 
@@ -3156,6 +3156,8 @@ function renderHomeFreelancerTab() {
     const newTabs = renderFreelancerTabs();
     const newContent = renderFreelancerTabContent();
     scrollArea.insertAdjacentHTML('beforeend', newTabs + newContent);
+    // Todas as abas de Trabalhar abrem em tela expandida; o X e o gesto permitem recolher.
+    setContractorDeliveryFocusMode(true);
     scrollArea.scrollTo({top:0,behavior:'smooth'});
     setTimeout(() => { initAutocomplete(); }, 100);
 }
