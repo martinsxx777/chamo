@@ -1738,6 +1738,41 @@ async function loadChamôCloudUser(authUser) {
     await loadChamôCloudRequests();
 }
 
+// Compartilha GPS real do profissional somente enquanto estiver online e com entrega aceita/em andamento.
+window.syncChamoProfessionalDeliveryGps = function(){
+    const active=(state.online===true && state.user?.roles?.freelancer===true &&
+      (state.providerRequests||[]).some(r=>r.request_type==='delivery' &&
+        String(r.provider_id||'')===String(state.user.id) &&
+        ['aceito','em_andamento'].includes(String(r.status||'').toLowerCase())));
+    if(!active){
+        if(window.__chamoProfessionalGpsWatchId!=null && navigator.geolocation){
+            navigator.geolocation.clearWatch(window.__chamoProfessionalGpsWatchId);
+            window.__chamoProfessionalGpsWatchId=null;
+        }
+        if(servimaisSupabase && state.user?.id && window.__chamoProfessionalGpsWasActive){
+            servimaisSupabase.rpc('clear_professional_location').catch(e=>console.warn('Não foi possível limpar GPS do profissional:',e));
+        }
+        window.__chamoProfessionalGpsWasActive=false;
+        return;
+    }
+    if(window.__chamoProfessionalGpsWatchId!=null || !navigator.geolocation || !servimaisSupabase)return;
+    window.__chamoProfessionalGpsWasActive=true;
+    window.__chamoProfessionalGpsWatchId=navigator.geolocation.watchPosition(async pos=>{
+        try{
+            const {error}=await servimaisSupabase.rpc('publish_professional_location',{
+                p_latitude:pos.coords.latitude,
+                p_longitude:pos.coords.longitude,
+                p_heading:Number.isFinite(pos.coords.heading)?pos.coords.heading:null,
+                p_accuracy_m:Number.isFinite(pos.coords.accuracy)?Math.round(pos.coords.accuracy):null
+            });
+            if(error)console.warn('Falha ao publicar GPS da entrega:',error);
+        }catch(e){console.warn('Falha ao publicar GPS da entrega:',e);}
+    },err=>{
+        console.warn('GPS da entrega indisponível. Verifique a permissão de localização:',err);
+        window.__chamoProfessionalGpsError=err?.message||'Permissão de localização não concedida';
+    },{enableHighAccuracy:true,maximumAge:5000,timeout:20000});
+};
+
 async function loadChamôCloudRequests() {
     if (!servimaisSupabase || !state.user?.id) return;
     const { data, error } = await servimaisSupabase.rpc('list_my_service_requests');
@@ -1757,6 +1792,7 @@ async function loadChamôCloudRequests() {
         if (providerJobs.error) throw providerJobs.error;
         state.providerRequests = Array.isArray(providerJobs.data) ? providerJobs.data : [];
     } else state.providerRequests = [];
+    if(window.syncChamoProfessionalDeliveryGps) window.syncChamoProfessionalDeliveryGps();
 }
 
 async function bootstrapChamo() {
@@ -4845,6 +4881,7 @@ window.closeProfile = function() {
 
 window.toggleOnline = function() {
     state.online = !state.online;
+    if(window.syncChamoProfessionalDeliveryGps) window.syncChamoProfessionalDeliveryGps();
     // Força re-render da tab atual
     if (state.mode === 'trabalhar') {
         renderHomeFreelancerTab();
