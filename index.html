@@ -69,6 +69,27 @@
 .chamo-tracking-details{display:flex;flex-wrap:wrap;gap:7px;margin-top:9px}
 .chamo-tracking-chip{padding:7px 9px;border-radius:9px;background:#24354a;color:#eaf1fa;font-size:10px}
 .chamo-tracking-chip strong{color:#f7c84e}
+
+/* Melhorias de navegação do contratante e formulário de entrega em tela ampla */
+#homeScroll .customer-service-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+#homeScroll .customer-service-grid .category-item{min-height:104px;padding:14px 9px}
+#homeScroll .customer-service-grid .category-item span{font-size:12px;line-height:1.25;font-weight:700}
+#homeScroll .customer-service-grid .category-item i{font-size:23px}
+#homeScroll .customer-featured-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+.screen.delivery-focus-mode{isolation:isolate}
+.screen.delivery-focus-mode .top-bar,.screen.delivery-focus-mode .location-bar-wrapper,.screen.delivery-focus-mode .mode-pill,.screen.delivery-focus-mode .chamo-brand-hero,.screen.delivery-focus-mode .chamo-home-slides,.screen.delivery-focus-mode .bottom-nav{display:none!important}
+.screen.delivery-focus-mode #homeScroll{position:absolute;inset:0;width:100%;height:100%;max-height:100%;padding:0!important;margin:0!important;z-index:8;background:#0e0e10;overflow-y:auto;overscroll-behavior:contain;animation:chamoDeliveryExpand .28s ease-out}
+.screen.delivery-focus-mode #homeScroll>.private-tabs{position:sticky;top:0;z-index:12;background:rgba(14,14,16,.97);backdrop-filter:blur(12px);padding-top:10px;padding-bottom:10px;border-bottom:1px solid rgba(247,184,23,.18)}
+.screen.delivery-focus-mode #homeScroll>.tab-content{padding-bottom:calc(24px + env(safe-area-inset-bottom))}
+.screen.delivery-focus-mode .tab-content>.px-5.pt-3.pb-5{padding:10px 12px calc(30px + env(safe-area-inset-bottom))!important}
+.screen.delivery-focus-mode .tab-content>.px-5.pt-3.pb-5>.wallet-panel{padding:14px!important;border-radius:0!important;border-left:0!important;border-right:0!important;min-height:calc(100dvh - 54px)}
+.screen.delivery-focus-mode .delivery-field{min-height:46px;font-size:16px!important;padding:12px!important}
+.screen.delivery-focus-mode #customerDeliveryMap{height:32vh;min-height:210px;max-height:360px}
+.screen.delivery-focus-mode.delivery-keyboard-mode #customerDeliveryMap{height:19vh;min-height:125px}
+.screen.delivery-focus-mode.delivery-keyboard-mode .tab-content>.px-5.pt-3.pb-5>.wallet-panel{min-height:0}
+@keyframes chamoDeliveryExpand{from{opacity:.88;transform:translateY(18px) scale(.985)}to{opacity:1;transform:translateY(0) scale(1)}}
+@media(max-width:420px){#homeScroll .customer-service-grid{gap:8px}#homeScroll .customer-service-grid .category-item{min-height:96px}}
+@media(prefers-reduced-motion:reduce){.screen.delivery-focus-mode #homeScroll{animation:none}}
 </style>
     <style>
         * {
@@ -2056,6 +2077,50 @@ function renderContratanteTabs() {
     return html;
 }
 
+
+function setContractorDeliveryFocusMode(active){
+    const screen=document.getElementById('screenContainer');
+    const app=document.getElementById('app');
+    if(!screen)return;
+    screen.classList.toggle('delivery-focus-mode',!!active);
+    if(!active){screen.classList.remove('delivery-keyboard-mode');if(app)app.style.height='';return;}
+    const viewport=window.visualViewport;
+    if(app&&viewport)app.style.height=Math.round(viewport.height)+'px';
+}
+function ensureContractorDeliveryViewportListeners(){
+    if(window.__chamoDeliveryViewportListeners)return;
+    window.__chamoDeliveryViewportListeners=true;
+    const update=()=>{
+        const screen=document.getElementById('screenContainer');
+        const app=document.getElementById('app');
+        if(!screen?.classList.contains('delivery-focus-mode'))return;
+        const viewport=window.visualViewport;
+        if(viewport&&app)app.style.height=Math.round(viewport.height)+'px';
+    };
+    if(window.visualViewport){window.visualViewport.addEventListener('resize',update);window.visualViewport.addEventListener('scroll',update);}
+    document.addEventListener('focusin',event=>{
+        const screen=document.getElementById('screenContainer');
+        if(!screen?.classList.contains('delivery-focus-mode'))return;
+        const target=event.target;
+        if(!target?.matches?.('#homeScroll input,#homeScroll select,#homeScroll textarea'))return;
+        screen.classList.add('delivery-keyboard-mode');
+        setTimeout(()=>{
+            const scroll=document.getElementById('homeScroll');
+            if(!scroll||!target.isConnected)return;
+            const rect=target.getBoundingClientRect();
+            const bottom=window.visualViewport?.height||window.innerHeight;
+            if(rect.bottom>bottom-24)scroll.scrollBy({top:rect.bottom-(bottom-32),behavior:'smooth'});
+        },260);
+    },true);
+    document.addEventListener('focusout',()=>{
+        setTimeout(()=>{
+            const screen=document.getElementById('screenContainer');
+            if(screen&&!screen.querySelector('#homeScroll input:focus,#homeScroll select:focus,#homeScroll textarea:focus'))screen.classList.remove('delivery-keyboard-mode');
+        },180);
+    },true);
+}
+ensureContractorDeliveryViewportListeners();
+
 function renderContratanteTabContent() {
     const tab = state.contratanteTab;
     let html = `<div class="tab-content">`;
@@ -2199,7 +2264,7 @@ function renderCustomerDeliveries() {
 function renderServicosContent() {
     let html = `
         <div class="px-5 mt-4">
-            <div class="grid-cols-4">
+            <div class="grid-cols-4 customer-service-grid">
     `;
     categories.forEach(c => {
         const onClick = c.isMore ? "goToScreen('more')" : `openServiceForm('${c.name}')`;
@@ -2219,7 +2284,7 @@ function renderServicosContent() {
                 <h3 class="text-white font-bold text-16">Profissionais em destaque</h3>
                 <button onclick="goToScreen('category')" class="text-12-5 font-semibold" style="color:#2878F0;background:none;border:none;cursor:pointer;">Ver todos</button>
             </div>
-            <div class="grid-cols-3">
+            <div class="grid-cols-3 customer-featured-grid">
     `;
     featured.forEach(p => {
         html += `
@@ -3018,6 +3083,8 @@ function renderHomeContratanteTab() {
     const newTabs = renderContratanteTabs();
     const newContent = renderContratanteTabContent();
     scrollArea.insertAdjacentHTML('beforeend', newTabs + newContent);
+    setContractorDeliveryFocusMode(state.contratanteTab === 'entregas');
+    scrollArea.scrollTo({top:0,behavior:'smooth'});
     setTimeout(() => { initAutocomplete(); if (state.contratanteTab === 'entregas') initCustomerDeliveryMap(); }, 100);
 }
 
@@ -3074,7 +3141,7 @@ function renderSlides() {
     `).join('');
 
     return `
-        <div class="mx-5 rounded-2xl overflow-hidden relative" style="background:#2878F0;">
+        <div class="chamo-home-slides mx-5 rounded-2xl overflow-hidden relative" style="background:#2878F0;">
             <div class="slide-container">
                 <div class="slide-track" id="slideTrack" style="transform:translateX(-${state.slideIndex * 100}%)">
                     ${slidesHtml}
@@ -4214,6 +4281,7 @@ function render() {
     if (navigator.onLine === false) finalHtml = '<div style="padding:10px 14px;background:#5b3510;color:#ffe0a3;text-align:center;font-size:12px;font-weight:700;">Sem conexão com a internet. Ative os dados móveis ou conecte-se ao Wi-Fi para usar os recursos online.</div>' + finalHtml;
     if (state.notificationOpen) finalHtml += renderNotificationModal();
     container.innerHTML = finalHtml;
+    setContractorDeliveryFocusMode(screen === 'home' && state.mode === 'contratar' && state.contratanteTab === 'entregas');
 
     const scrollArea = container.querySelector('.scroll-area');
     if (scrollArea) scrollArea.scrollTop = 0;
