@@ -2098,6 +2098,25 @@ window.loadDeliveryMarketplace = async function(forceGps=false) {
     const count=document.getElementById('deliveryResultCount'); if(count) count.textContent='—';
   }
 };
+window.showDeliveryRoute = function(id){
+  const row=(state.providerRequests||[]).find(r=>String(r.id)===String(id));
+  const el=document.getElementById('deliveryRouteMap-'+id);
+  if(!row||!el||!row.delivery_route_geojson||!window.L) return;
+  const opening=el.style.display==='none'||!el.style.display;
+  el.style.display=opening?'block':'none';
+  if(!opening){if(window.__chamoRouteMaps?.[id]){window.__chamoRouteMaps[id].remove();delete window.__chamoRouteMaps[id];}return;}
+  window.__chamoRouteMaps=window.__chamoRouteMaps||{};
+  const coords=row.delivery_route_geojson.coordinates||[];
+  const center=coords.length?[coords[Math.floor(coords.length/2)][1],coords[Math.floor(coords.length/2)][0]]:[-15.78,-47.93];
+  const map=L.map(el).setView(center,13);
+  window.__chamoRouteMaps[id]=map;
+  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}).addTo(map);
+  const line=L.geoJSON(row.delivery_route_geojson,{style:{color:'#F7B817',weight:5,opacity:.9}}).addTo(map);
+  if(Number.isFinite(Number(row.pickup_latitude))&&Number.isFinite(Number(row.pickup_longitude))) L.marker([row.pickup_latitude,row.pickup_longitude]).addTo(map).bindPopup('Coleta');
+  if(Number.isFinite(Number(row.destination_latitude))&&Number.isFinite(Number(row.destination_longitude))) L.marker([row.destination_latitude,row.destination_longitude]).addTo(map).bindPopup('Destino');
+  map.fitBounds(line.getBounds(),{padding:[20,20]});
+  setTimeout(()=>map.invalidateSize(),100);
+};
 window.acceptProviderService = async function(id){
   const input=document.getElementById('providerPrice-'+id);
   const amount=Number(input?.value||0);
@@ -2202,6 +2221,9 @@ function renderFreelancerPedidos() {
           action=`<button class="wallet-action primary mt-3" style="width:100%" onclick="startServiceRequest('${r.id}')">Iniciar serviço</button>`;
         } else if(assigned&&status==='em_andamento') {
           action=`<button class="wallet-action primary mt-3" style="width:100%" onclick="completeServiceRequest('${r.id}')">Concluir serviço</button>`;
+        }
+        if(delivery&&assigned&&r.delivery_route_geojson) {
+          action += `<button class="wallet-action mt-2" style="width:100%" onclick="showDeliveryRoute('${r.id}')"><i class="fas fa-route"></i> Ver rota completa</button><div id="deliveryRouteMap-${r.id}" class="chamo-map mt-2" style="display:none"></div>`;
         }
         html += `<article class="delivery-card">
           <div class="flex justify-between gap-2"><strong style="color:#fff">${esc(r.service_title||'Solicitação')}</strong><span class="delivery-muted">${delivery?'Entrega':'Serviço'}</span></div>
