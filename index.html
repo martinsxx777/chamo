@@ -5154,7 +5154,7 @@ window.submitAuth = async function() {
                 throw new Error('Informe o nome da empresa e um CNPJ válido.');
             const { data, error } = await servimaisSupabase.auth.signUp({
                 email: state.authEmail.trim(), password: state.authPassword,
-                options: { emailRedirectTo: 'https://chamo-service.vercel.app/', data: {
+                options: { emailRedirectTo: 'https://chamo-alternativo-testes.onrender.com/', data: {
                     full_name: state.authName.trim(), roles: { ...state.authRoles },
                     company_name: state.authRoles.empresa ? state.authCompanyName.trim() : '',
                     cnpj: state.authRoles.empresa ? state.authCnpj.replace(/\D/g, '') : ''
@@ -5411,6 +5411,27 @@ bootstrapChamo().finally(() => {
     }, remainingAnimation);
 });
 </script>
+
+
+<style id="chamo-animation-unified-render">
+/* Animação única para splash, marca do login/home e martelinho dos alertas.
+   Sobrescreve definições duplicadas anteriores e mantém o movimento contínuo. */
+@keyframes chamo-hammer-loop-render {
+  0%,100% { transform:rotate(0deg) translateY(0); }
+  30% { transform:rotate(-20deg) translateY(-2px); }
+  48% { transform:rotate(7deg) translateY(1px); }
+  64% { transform:rotate(-5deg) translateY(0); }
+  80% { transform:rotate(0deg) translateY(0); }
+}
+.chamo-hammer,
+.chamo-logo-hammer,
+.chamo-alert-hammer {
+  transform-box:fill-box!important;
+  transform-origin:50% 78%!important;
+  animation:chamo-hammer-loop-render 1.15s ease-in-out infinite!important;
+  will-change:transform;
+}
+</style>
 
 </body>
 </html>
