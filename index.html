@@ -1932,6 +1932,7 @@ function renderFavoritosContent() {
 function renderFreelancerTabs() {
     const tabs = [
         { key: "pedidos", label: "Pedidos", icon: "fa-clipboard-list" },
+        { key: "entregas", label: "Entregas", icon: "fa-box" },
         { key: "ganhos", label: "Ganhos", icon: "fa-coins" },
         { key: "perfil", label: "Perfil", icon: "fa-user-cog" },
     ];
@@ -1952,6 +1953,8 @@ function renderFreelancerTabContent() {
 
     if (tab === "pedidos") {
         html += renderFreelancerPedidos();
+    } else if (tab === "entregas") {
+        html += renderFreelancerDeliveries();
     } else if (tab === "ganhos") {
         html += renderFreelancerGanhos();
     } else if (tab === "perfil") {
@@ -2036,6 +2039,49 @@ function renderFreelancerPedidos() {
     html += `</div>`;
     return html;
 }
+
+function renderFreelancerDeliveries() {
+    return `
+      <div class="px-5 pt-3 pb-4">
+        <section class="wallet-panel mb-3">
+          <div class="flex items-center gap-2 mb-2">
+            <span class="wallet-coin"><i class="fas fa-box"></i></span>
+            <div><h3 style="font-size:16px;color:#fff;font-weight:800">Entregas disponíveis</h3><p class="wallet-muted">Área de entregadores Chamô</p></div>
+          </div>
+          <div class="rounded-xl p-3 mb-3" style="background:#202024;border:1px solid rgba(247,184,23,.2)">
+            <p style="font-size:12px;color:#fff;font-weight:700"><i class="fas fa-circle-info" style="color:var(--yellow)"></i> Ainda não há entregas conectadas a esta tela.</p>
+            <p class="wallet-muted mt-1">As solicitações reais só aparecerão quando a tabela de entregas, localização e fluxo de aceite estiverem conectados. Nenhuma corrida fictícia será exibida.</p>
+          </div>
+          <h3 style="font-size:14px;color:#fff;font-weight:800;margin-bottom:10px">Simulador de preço</h3>
+          <p class="wallet-muted mb-3">Tarifa-base definida: R$ 5,00 por km. Peso e volume ajudam a definir o veículo adequado; não acrescentam cobrança automática nesta primeira regra.</p>
+          <label class="wallet-muted" for="deliveryKm">Distância estimada (km)</label>
+          <input id="deliveryKm" class="wallet-input mb-2" type="number" min="0" step="0.1" value="10" oninput="updateDeliveryQuote()" />
+          <label class="wallet-muted" for="deliveryWeight">Peso do pacote (kg)</label>
+          <input id="deliveryWeight" class="wallet-input mb-2" type="number" min="0" step="0.1" placeholder="Ex.: 5" oninput="updateDeliveryQuote()" />
+          <label class="wallet-muted" for="deliveryLength">Comprimento (cm)</label>
+          <input id="deliveryLength" class="wallet-input mb-2" type="number" min="0" step="1" placeholder="Ex.: 40" oninput="updateDeliveryQuote()" />
+          <div class="grid-cols-2 mb-2">
+            <div><label class="wallet-muted" for="deliveryWidth">Largura (cm)</label><input id="deliveryWidth" class="wallet-input" type="number" min="0" step="1" placeholder="Ex.: 30" oninput="updateDeliveryQuote()" /></div>
+            <div><label class="wallet-muted" for="deliveryHeight">Altura (cm)</label><input id="deliveryHeight" class="wallet-input" type="number" min="0" step="1" placeholder="Ex.: 20" oninput="updateDeliveryQuote()" /></div>
+          </div>
+          <div class="rounded-xl p-3 mt-3" style="background:#171719;border:1px solid rgba(247,184,23,.25)">
+            <div class="flex items-center justify-between"><span class="wallet-muted">Preço estimado</span><strong id="deliveryGross" style="font-size:21px;color:var(--yellow)">R$ 50,00</strong></div>
+            <div class="flex items-center justify-between mt-2"><span class="wallet-muted">Comissão Chamô (10%)</span><strong id="deliveryFee" style="color:#fff">R$ 5,00</strong></div>
+            <div class="flex items-center justify-between mt-2"><span class="wallet-muted">Profissional (90%)</span><strong id="deliveryNet" style="color:#3ecf86">R$ 45,00</strong></div>
+            <div class="flex items-center justify-between mt-2"><span class="wallet-muted">Volume cúbico</span><strong id="deliveryVolume" style="color:#fff">0,000 m³</strong></div>
+          </div>
+          <p class="wallet-muted mt-3">Estimativa ilustrativa: a distância real deverá vir do cálculo de rota GPS. O valor final, limites de peso/volume e veículo compatível ainda serão validados pelo Chamô.</p>
+        </section>
+      </div>`;
+}
+window.updateDeliveryQuote = function() {
+    const read = id => Math.max(0, Number(document.getElementById(id)?.value || 0));
+    const km = read('deliveryKm'), l = read('deliveryLength'), w = read('deliveryWidth'), h = read('deliveryHeight');
+    const gross = km * 5, fee = gross * .10, net = gross - fee, volume = (l*w*h)/1000000;
+    const money = value => value.toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
+    const set = (id,value) => { const el=document.getElementById(id); if(el) el.textContent=value; };
+    set('deliveryGross',money(gross)); set('deliveryFee',money(fee)); set('deliveryNet',money(net)); set('deliveryVolume',volume.toFixed(3).replace('.',',')+' m³');
+};
 
 function renderFreelancerGanhos() {
     return `
@@ -2853,6 +2899,14 @@ function renderWalletScreen() {
             <button class="wallet-action" onclick="refreshWallet()"><i class="fas fa-rotate"></i></button>
           </div>
           <p class="wallet-muted" style="margin-top:12px;color:#bcb6a5">Crédito para usar dentro do Chamô. Não permite saque ou transferência.</p>
+        </section>
+        <section class="wallet-panel mb-4">
+          <div class="flex items-center gap-2 mb-2"><span class="wallet-coin"><i class="fas fa-calendar-check"></i></span><h3 style="font-size:15px;color:#fff;font-weight:800">Regras de recebimento profissional</h3></div>
+          <div class="flex items-center justify-between py-2"><span class="wallet-muted">Comissão Chamô por serviço, corrida ou entrega</span><strong style="color:var(--yellow)">10%</strong></div>
+          <div class="flex items-center justify-between py-2"><span class="wallet-muted">Liberação padrão</span><strong style="color:#fff">7 dias</strong></div>
+          <div class="flex items-center justify-between py-2"><span class="wallet-muted">Antecipação abaixo de 100 estrelas</span><strong style="color:#fff">2,99%</strong></div>
+          <div class="flex items-center justify-between py-2"><span class="wallet-muted">Antecipação com 100 estrelas ou mais</span><strong style="color:#3ecf86">Sem taxa Chamô</strong></div>
+          <p class="wallet-muted mt-2">Estas são as regras comerciais definidas. A movimentação e o saque ainda dependem da integração financeira e da validação jurídica/regulatória.</p>
         </section>
         <section class="wallet-panel mb-4">
           <div style="display:flex;align-items:center;gap:12px">
