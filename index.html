@@ -10,7 +10,13 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
 <style>
-  .chamo-map{height:300px;width:100%;border-radius:14px;overflow:hidden;background:#171719;border:1px solid rgba(247,184,23,.25);z-index:1}
+  .chamo-map{height:clamp(390px,58vh,620px);min-height:390px;width:100%;border-radius:18px;overflow:hidden;background:#171719;border:1px solid rgba(247,184,23,.42);z-index:1;box-shadow:0 12px 34px rgba(0,0,0,.28)}
+        .provider-opportunity-map-panel{padding:14px!important;background:linear-gradient(160deg,#151d29,#10151d)!important}
+        .provider-map-controls{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+        .provider-map-legend{display:flex;gap:14px;flex-wrap:wrap;align-items:center;margin:10px 2px 0;color:#c8d0dc;font-size:11px}
+        .provider-map-legend span{display:flex;align-items:center;gap:6px}
+        .provider-map-dot{width:11px;height:11px;border-radius:50%;display:inline-block}
+        @media(max-width:420px){.chamo-map{height:54vh;min-height:360px}.provider-opportunity-map-panel{padding:11px!important}}
   .delivery-field{width:100%;background:#202024;color:#fff;border:1px solid rgba(247,184,23,.25);border-radius:10px;padding:11px;margin-top:5px}
   .delivery-muted{font-size:12px;color:#aaa;line-height:1.45}
   .delivery-card{background:#1b1b1f;border:1px solid rgba(247,184,23,.2);border-radius:12px;padding:12px;margin-top:10px}
@@ -1466,7 +1472,7 @@ let state = {
     avatarFlipped: false,
     // Tabs privativas
     contratanteTab: "servicos", // "servicos" | "pedidos" | "favoritos"
-    freelancerTab: "pedidos", // "pedidos" | "entregas" | "ganhos" | "perfil"
+    freelancerTab: "mapa", // Mapa geral é a tela inicial de quem trabalha
     deliveryRadiusKm: 10,
     deliveryOrders: [],
     nearbyRadiusKm: 10,
@@ -2025,8 +2031,8 @@ function renderFavoritosContent() {
 
 function renderFreelancerTabs() {
     const tabs = [
-        { key: "pedidos", label: "Pedidos", icon: "fa-clipboard-list" },
-        { key: "mapa", label: "Mapa de serviços", icon: "fa-map-location-dot" },
+        { key: "mapa", label: "Mapa de oportunidades", icon: "fa-map-location-dot" },
+        { key: "pedidos", label: "Meus pedidos", icon: "fa-clipboard-list" },
         { key: "entregas", label: "Entregas", icon: "fa-box" },
         { key: "ganhos", label: "Carteira", icon: "fa-wallet" },
         { key: "perfil", label: "Perfil", icon: "fa-user-cog" },
@@ -2064,27 +2070,32 @@ function renderFreelancerTabContent() {
 
 
 function renderFreelancerMapTab() {
-    setTimeout(() => loadNearbyMarketplace(), 160);
+    setTimeout(() => loadNearbyMarketplace(), 180);
     return `
-      <div class="px-5 pt-3 pb-4">
-        <section class="wallet-panel">
-          <div class="flex items-center justify-between mb-2">
-            <div><h3 style="font-size:17px;color:#fff;font-weight:800">Oportunidades em toda a região</h3><p class="delivery-muted">Entregas e serviços de todas as categorias, publicados por clientes reais.</p></div>
-            <i class="fas fa-map-location-dot" style="color:var(--yellow);font-size:22px"></i>
+      <div class="px-3 pt-2 pb-4">
+        <section class="wallet-panel provider-opportunity-map-panel">
+          <div class="flex items-center justify-between gap-2 mb-2">
+            <div><h3 style="font-size:19px;color:#fff;font-weight:900">Mapa de oportunidades</h3><p class="delivery-muted">Serviços e entregas disponíveis perto de você, em um só mapa.</p></div>
+            <i class="fas fa-map-location-dot" style="color:var(--yellow);font-size:28px"></i>
           </div>
-          <label class="delivery-muted block mt-3">Categoria</label>
-          <select id="nearbyCategory" class="delivery-field" onchange="changeNearbyCategory(this.value)">
-            <option value="all" ${state.nearbyCategory==='all'?'selected':''}>Todas as categorias</option>
-            <option value="service" ${state.nearbyCategory==='service'?'selected':''}>Serviços em geral</option>
-            <option value="delivery" ${state.nearbyCategory==='delivery'?'selected':''}>Entregas</option>
-          </select>
-          <label class="delivery-muted block mt-3">Raio de busca</label>
-          <select id="nearbyRadius" class="delivery-field" onchange="changeNearbyRadius(this.value)">
-            ${[1,2,3,4,5,6,7,8,9,10,20,30,40,50,60,70,80].map(n=>`<option value="${n}" ${state.nearbyRadiusKm===n?'selected':''}>${n} km</option>`).join('')}
-          </select>
-          <button class="wallet-action primary mt-2" style="width:100%" onclick="loadNearbyMarketplace(true)"><i class="fas fa-location-crosshairs"></i> Atualizar minha localização</button>
-          <div id="nearbyMarketplaceMap" class="chamo-map mt-3"></div>
-          <div class="flex justify-between mt-4"><strong style="color:#fff">Serviços disponíveis</strong><span id="nearbyResultCount" class="delivery-muted">Buscando...</span></div>
+          <div id="nearbyMarketplaceMap" class="chamo-map mt-2"></div>
+          <div class="provider-map-legend">
+            <span><i class="provider-map-dot" style="background:#F7B817"></i> Serviços</span>
+            <span><i class="provider-map-dot" style="background:#2878F0"></i> Entregas</span>
+            <span><i class="fas fa-location-crosshairs" style="color:#40c98a"></i> Você</span>
+          </div>
+          <div class="provider-map-controls mt-3">
+            <div><label class="delivery-muted">Categoria</label><select id="nearbyCategory" class="delivery-field" onchange="changeNearbyCategory(this.value)">
+              <option value="all" ${state.nearbyCategory==='all'?'selected':''}>Todas</option>
+              <option value="service" ${state.nearbyCategory==='service'?'selected':''}>Serviços</option>
+              <option value="delivery" ${state.nearbyCategory==='delivery'?'selected':''}>Entregas</option>
+            </select></div>
+            <div><label class="delivery-muted">Raio de busca</label><select id="nearbyRadius" class="delivery-field" onchange="changeNearbyRadius(this.value)">
+              ${[1,2,3,4,5,6,7,8,9,10,20,30,40,50,60,70,80].map(n=>`<option value="${n}" ${state.nearbyRadiusKm===n?'selected':''}>${n} km</option>`).join('')}
+            </select></div>
+          </div>
+          <button class="wallet-action primary mt-3" style="width:100%" onclick="loadNearbyMarketplace(true)"><i class="fas fa-location-crosshairs"></i> Atualizar minha localização</button>
+          <div class="flex justify-between mt-4"><strong style="color:#fff">Oportunidades no raio</strong><span id="nearbyResultCount" class="delivery-muted">Buscando...</span></div>
           <div id="nearbyMarketplaceList"><p class="delivery-muted mt-3">Carregando oportunidades reais...</p></div>
         </section>
       </div>`;
@@ -3973,9 +3984,9 @@ window.loadNearbyMarketplace=async function(forceGps=false){
    state.nearbyRequests.forEach(r=>{
     if(!Number.isFinite(Number(r.pickup_latitude_approx))||!Number.isFinite(Number(r.pickup_longitude_approx)))return;
     const delivery=r.request_type==='delivery';
-    const icon=L.divIcon({className:'chamo-opportunity-marker',html:'<span><i class="fas '+(delivery?'fa-box':'fa-screwdriver-wrench')+'"></i></span>',iconSize:[34,34],iconAnchor:[17,17]});
+    const icon=L.divIcon({className:'chamo-opportunity-marker',html:'<span style="background:'+(delivery?'#2878F0':'#F7B817')+';color:#fff"><i class="fas '+(delivery?'fa-box':'fa-screwdriver-wrench')+'"></i></span>',iconSize:[38,38],iconAnchor:[19,19]});
     L.marker([r.pickup_latitude_approx,r.pickup_longitude_approx],{icon}).addTo(map)
-      .bindPopup('<strong>'+esc(r.service_title||'Oportunidade disponível')+'</strong><br><small>'+(delivery?'Entrega':'Serviço')+' · localização aproximada</small>');
+      .bindPopup('<strong>'+esc(r.service_title||'Oportunidade disponível')+'</strong><br><small>'+(delivery?'Entrega':'Serviço')+' · '+Number(r.distance_km||0).toFixed(1).replace('.',',')+' km · localização aproximada</small>');
    });
    setTimeout(()=>map.invalidateSize(),120);
   }
@@ -4200,7 +4211,7 @@ window.setMode = function(mode) {
     state.mode = mode;
     // Reset tabs ao mudar de modo
     state.contratanteTab = "servicos";
-    state.freelancerTab = "pedidos";
+    state.freelancerTab = "mapa";
     render();
 };
 
