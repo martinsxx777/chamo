@@ -3118,7 +3118,7 @@ window.loadSupportConversation=async function(){
  try{
   const {data,error}=await servimaisSupabase.from('chamo_support_conversations').select('id,user_id,subject,status,created_at,updated_at,closed_at,expires_at').eq('user_id',state.user.id).order('updated_at',{ascending:false}).limit(1).maybeSingle();
   if(error)throw error;state.supportConversation=data||null;
-  if(data){const {data:msgs,error:me}=await servimaisSupabase.from('chamo_support_messages').select('id,sender_id,body,created_at').eq('conversation_id',data.id).order('created_at',{ascending:true}).limit(200);if(me)throw me;state.supportMessages=msgs||[];}
+  if(data){const {data:msgs,error:me}=await servimaisSupabase.from('chamo_support_messages').select('id,sender_id,body,created_at').eq('conversation_id',data.id).order('created_at',{ascending:true}).limit(200);if(me)throw me;state.supportMessages=msgs||[];subscribeSupportChannel();}
   else state.supportMessages=[];
  }catch(e){state.supportError=e.message||'Não foi possível carregar o suporte.';}
  finally{state.supportLoading=false;if(state.screen==='support')render();}
