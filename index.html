@@ -4,6 +4,9 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <title>Chamô</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet" />
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
     <style>
         * {
@@ -1196,6 +1199,48 @@ button:focus-visible,input:focus-visible,textarea:focus-visible {
 @media(prefers-reduced-motion:reduce) {
   .chamo-hammer,.chamo-logo-hammer { animation:none!important; }
 }
+
+
+:root { --chamo-font-body:'DM Sans','Trebuchet MS',sans-serif; --chamo-font-display:'Manrope','DM Sans',sans-serif; }
+html,body,button,input,textarea,select,option { font-family:var(--chamo-font-body)!important; font-optical-sizing:auto; }
+body { font-size:15px; line-height:1.48; letter-spacing:.005em; }
+h1,h2,h3,h4,h5,h6,.logo,.screen-header,.menu-intro h3 { font-family:var(--chamo-font-display)!important; letter-spacing:-.025em; }
+input,textarea,select { font-size:15px!important; line-height:1.45; }
+input::placeholder,textarea::placeholder { font-size:14px; }
+.text-10 { font-size:11.5px!important; line-height:1.4!important; }
+.text-10-5 { font-size:12px!important; line-height:1.45!important; }
+.text-11 { font-size:12.5px!important; line-height:1.4!important; }
+.text-11-5 { font-size:13px!important; line-height:1.4!important; }
+.text-12 { font-size:13.5px!important; line-height:1.45!important; }
+.text-12-5 { font-size:14px!important; line-height:1.45!important; }
+.text-13 { font-size:14px!important; line-height:1.45!important; }
+.text-13-5 { font-size:14.5px!important; line-height:1.45!important; }
+.text-14 { font-size:15px!important; line-height:1.45!important; }
+.text-15 { font-size:16px!important; line-height:1.4!important; }
+.text-16 { font-size:17px!important; line-height:1.4!important; }
+.text-17 { font-size:18px!important; line-height:1.35!important; }
+.text-18 { font-size:19px!important; line-height:1.35!important; }
+.text-20 { font-size:21px!important; line-height:1.3!important; }
+.text-22 { font-size:23px!important; line-height:1.25!important; }
+.nav-item { font-size:11.5px!important; }
+.category-item span { font-size:12.5px!important; line-height:1.3!important; }
+.menu-copy strong { font-size:15px!important; }
+.menu-copy span,.menu-copy small { font-size:13px!important; line-height:1.4!important; }
+.avatar-label { font:700 12px var(--chamo-font-display)!important; }
+.feed-muted,.feed-post,.feed-compose label { font-size:14px!important; line-height:1.55!important; }
+/* Login: identidade Chamô com painel de marca e campos mais confortáveis */
+#authScroll { padding:16px 18px calc(26px + env(safe-area-inset-bottom))!important; background:radial-gradient(ellipse at 50% 0%,rgba(247,184,23,.13),transparent 42%); }
+#authScroll > div:first-child { position:relative; overflow:hidden; padding:25px 16px 22px!important; margin:0 0 17px; border:1px solid rgba(247,184,23,.24); border-radius:24px; background:linear-gradient(145deg,rgba(28,35,48,.98),rgba(12,19,31,.98)); box-shadow:0 16px 38px rgba(0,0,0,.24); }
+#authScroll > div:first-child .logo { font-family:var(--chamo-font-display)!important; font-size:34px!important; font-weight:800; letter-spacing:-1.7px!important; }
+#authScroll > div:first-child .chamo-brand-symbol { width:49px; height:47px; }
+#authScroll > div:first-child p:first-of-type { color:#C0C9D7!important; font-size:14px!important; line-height:1.5; }
+#authScroll > div:first-child p:last-of-type { margin-top:10px; color:#9AA9BD!important; font-size:11.5px!important; }
+#authScroll > div:nth-child(2) { padding:5px; border-radius:16px!important; background:#121F31!important; }
+#authScroll .input-with-icon,#authScroll .input-no-render,#authScroll .input-dark { min-height:52px; border-radius:15px; }
+#authScroll label { font-size:13.5px!important; font-weight:650; color:#D6DFEB!important; }
+#authScroll .btn-yellow { min-height:53px; border-radius:16px; font-family:var(--chamo-font-display)!important; font-size:16px; }
+#authScroll .chamo-legal-note { font-size:12px; line-height:1.55; }
+@media(max-width:430px) { #authScroll { padding-left:16px!important; padding-right:16px!important; } #authScroll > div:first-child { padding:22px 13px 20px!important; } .nav-item { font-size:10.5px!important; } }
 
 </style>
 </head>
