@@ -1393,6 +1393,10 @@ let state = {
     rateStars: 0,
     rateText: "",
     openChat: null,
+    notificationOpen: false,
+    notificationItems: [],
+    notificationLoading: false,
+    navigationStack: [],
     chatMessages: {
         1: [{ from: "them", text: "Chego em 15 minutos!" }, { from: "me", text: "Perfeito, te espero." }],
         2: [{ from: "them", text: "Combinado, até amanhã." }],
@@ -1416,6 +1420,11 @@ let state = {
     showServiceForm: false,
     serviceFormData: { title: "", description: "", date: "", time: "", quantity: 1 },
     isLocating: false,
+    locationGranted: false,
+    locationAttempted: false,
+    gpsCoordinates: null,
+    locationError: "",
+    networkOnline: navigator.onLine !== false,
     avatarFlipped: false,
     // Tabs privativas
     contratanteTab: "servicos", // "servicos" | "pedidos" | "favoritos"
@@ -1423,7 +1432,7 @@ let state = {
     // Localização
     useGooglePlaces: true,
     placeAutocomplete: null,
-    wallet: { account: null, transactions: [], rewards: [], topups: [], loading: false, amount: '30' },
+    wallet: { account: null, transactions: [], rewards: [], topups: [], loading: false, amount: '30', cpfCnpj: '' },
     walletPix: null,
     walletBusy: false,
     providerRequests: [],
@@ -1435,7 +1444,8 @@ function saveAppData() {
             user: (!SERVIMAIS_CLOUD_ENABLED && state.user) ? { name: state.user.name, email: state.user.email, roles: state.user.roles || {}, companyName: state.user.companyName || '' } : null,
             mode: state.mode, screen: state.screen, address: state.address,
             favorites: state.favorites, pedidosC: state.pedidosC, pedidosF: state.pedidosF,
-            myReviewsGiven: state.myReviewsGiven, online: state.online
+            myReviewsGiven: state.myReviewsGiven, online: state.online,
+            gpsCoordinates: state.gpsCoordinates, address: state.address
         }));
     } catch (error) { console.warn('Não foi possível salvar os dados locais.', error); }
 }
@@ -1449,6 +1459,7 @@ function restoreAppData() {
         if (!SERVIMAIS_CLOUD_ENABLED && saved.user && typeof saved.user === 'object') state.user = saved.user;
         if (['contratar', 'trabalhar'].includes(saved.mode)) state.mode = saved.mode;
         if (typeof saved.address === 'string') state.address = saved.address;
+        if (saved.gpsCoordinates && Number.isFinite(saved.gpsCoordinates.latitude) && Number.isFinite(saved.gpsCoordinates.longitude)) state.gpsCoordinates = saved.gpsCoordinates;
         if (Array.isArray(saved.favorites)) state.favorites = saved.favorites;
         if (Array.isArray(saved.pedidosC)) state.pedidosC = saved.pedidosC;
         if (Array.isArray(saved.pedidosF)) state.pedidosF = saved.pedidosF;
@@ -1487,6 +1498,7 @@ async function loadChamôCloudUser(authUser) {
         roles,
         companyName: profile?.company_name || metadata.company_name || '',
         cnpj: profile?.cnpj || metadata.cnpj || '',
+        cpfCnpj: profile?.cpf_cnpj || profile?.cnpj || metadata.cpf_cnpj || metadata.cnpj || '',
         companyVerified: profile?.company_verified === true,
         faceVerified: false,
         docVerified: false
@@ -1520,7 +1532,7 @@ async function bootstrapChamo() {
         try {
             const { data: { session }, error } = await servimaisSupabase.auth.getSession();
             if (error) throw error;
-            if (session?.user) await loadChamôCloudUser(session.user);
+            if (session?.user) { await loadChamôCloudUser(session.user); state.locationGranted = false; }
         } catch (error) {
             console.error('Falha ao restaurar sessão Chamô:', error);
             alert('Não foi possível conectar à sua conta. Entre novamente.');
@@ -1541,6 +1553,27 @@ function isValidCNPJ(value) {
     const first = calc(cnpj.slice(0, 12), [5,4,3,2,9,8,7,6,5,4,3,2]);
     const second = calc(cnpj.slice(0, 12) + first, [6,5,4,3,2,9,8,7,6,5,4,3,2]);
     return cnpj.endsWith(String(first) + String(second));
+}
+
+function isValidCPF(value) {
+    const cpf = String(value || '').replace(/\D/g, '');
+    if (cpf.length !== 11 || /^(\d)\1{10}$/.test(cpf)) return false;
+    const calc = (base, factor) => {
+        const sum = base.split('').reduce((acc, digit, index) => acc + Number(digit) * (factor - index), 0);
+        const result = (sum * 10) % 11;
+        return result === 10 ? 0 : result;
+    };
+    return calc(cpf.slice(0, 9), 10) === Number(cpf[9]) &&
+        calc(cpf.slice(0, 10), 11) === Number(cpf[10]);
+}
+function isValidCpfCnpj(value) {
+    const digits = String(value || '').replace(/\D/g, '');
+    return digits.length === 11 ? isValidCPF(digits) : digits.length === 14 ? isValidCNPJ(digits) : false;
+}
+function maskCpfCnpj(value) {
+    const digits = String(value || '').replace(/\D/g, '').slice(0, 14);
+    if (digits.length <= 11) return digits.replace(/(\d{3})(\d)/, '$1.$2').replace(/(\d{3})(\d)/, '$1.$2').replace(/(\d{3})(\d{1,2})$/, '$1-$2');
+    return digits.replace(/^(\d{2})(\d)/, '$1.$2').replace(/^(\d{2})\.(\d{3})(\d)/, '$1.$2.$3').replace(/\.(\d{3})(\d)/, '.$1/$2').replace(/(\d{4})(\d{1,2})$/, '$1-$2');
 }
 
 function isValidEmail(value) {
@@ -2680,7 +2713,7 @@ function renderMensagensScreen() {
     `;
     chats.forEach(c => {
         html += `
-            <button onclick="state.openChat=${c.id};render()" class="flex items-center gap-3 py-3 border-b" style="border-color:rgba(247,184,23,.34);background:none;border-left:none;border-right:none;border-top:none;cursor:pointer;width:100%;text-align:left;">
+            <button onclick="openChat(${c.id})" class="flex items-center gap-3 py-3 border-b" style="border-color:rgba(247,184,23,.34);background:none;border-left:none;border-right:none;border-top:none;cursor:pointer;width:100%;text-align:left;">
                 ${avatarHtml(c.seed, 46)}
                 <div class="flex-1 min-w-0 text-left">
                     <div class="flex items-center justify-between">
@@ -2830,6 +2863,12 @@ function renderWalletScreen() {
           <p class="wallet-muted" style="margin-top:9px">Coins são pontos de benefício. Não são dinheiro, não podem ser sacados nem transferidos.</p>
         </section>
         <section class="wallet-panel mb-4">
+          <div class="flex items-center gap-3 mb-3"><span class="wallet-coin"><i class="fas fa-id-card"></i></span><div><h3 style="font-size:15px;color:#fff;font-weight:800">Documento do titular</h3><p class="wallet-muted">Informe o CPF ou CNPJ para emitir o Pix.</p></div></div>
+          <label for="walletCpfCnpj" class="wallet-muted" style="display:block;margin-bottom:7px">CPF ou CNPJ</label>
+          <input id="walletCpfCnpj" class="wallet-input" inputmode="numeric" autocomplete="off" maxlength="18" placeholder="000.000.000-00 ou 00.000.000/0000-00" value="${walletEscape(maskCpfCnpj(state.wallet.cpfCnpj || state.user?.cpfCnpj || ''))}" oninput="state.wallet.cpfCnpj=maskCpfCnpj(this.value);this.value=state.wallet.cpfCnpj" />
+          <p class="wallet-muted" style="margin-top:8px">O documento é usado somente para identificar o titular da cobrança Pix.</p>
+        </section>
+        <section class="wallet-panel mb-4">
           <div class="flex items-center justify-between mb-3"><div><h3 style="font-size:15px;color:#fff;font-weight:800">Adicionar saldo com Pix</h3><p class="wallet-muted">Escolha um valor entre R$ 10 e R$ 2.000.</p></div><i class="fab fa-pix" style="font-size:25px;color:#31c48d"></i></div>
           <div class="grid-cols-3 mb-3">
             ${[30,50,100].map(v=>`<button class="wallet-refresh" style="border-color:${Number(state.wallet.amount)===v?'#2878F0':'#35353a'};color:${Number(state.wallet.amount)===v?'#ffda73':'#eee'}" onclick="setWalletAmount(${v})">R$ ${v}</button>`).join('')}
@@ -2856,9 +2895,12 @@ async function createWalletPix(){
     if(!SERVIMAIS_CLOUD_ENABLED||!state.user?.id){alert('Entre na sua conta para adicionar saldo.');return;}
     const amount=Number(String(state.wallet.amount).replace(',','.'));
     if(!Number.isFinite(amount)||amount<10||amount>2000){alert('Informe um valor entre R$ 10,00 e R$ 2.000,00.');return;}
+    const cpfCnpj=String(state.wallet.cpfCnpj || state.user?.cpfCnpj || '').replace(/\D/g,'');
+    if(!isValidCpfCnpj(cpfCnpj)){alert('Informe um CPF ou CNPJ válido para gerar o Pix.');document.getElementById('walletCpfCnpj')?.focus();return;}
+    state.wallet.cpfCnpj=maskCpfCnpj(cpfCnpj);
     state.walletBusy=true;render();
     try{
-        const {data,error}=await servimaisSupabase.functions.invoke('asaas-create-pix',{body:{amountCents:Math.round(amount*100)}});
+        const {data,error}=await servimaisSupabase.functions.invoke('asaas-create-pix',{body:{amountCents:Math.round(amount*100),cpfCnpj}});
         if(error) throw error;
         if(data?.error) throw new Error(data.error);
         state.walletPix={...data,amountCents:Math.round(amount*100)};
@@ -3025,6 +3067,85 @@ window.getCurrentLocation = function() {
 };
 
 // ============================================================
+// LOCALIZAÇÃO OBRIGATÓRIA APÓS AUTENTICAÇÃO
+// ============================================================
+
+function renderLocationRequiredScreen() {
+    const offline = navigator.onLine === false;
+    return `
+      <div style="min-height:100%;display:flex;align-items:center;justify-content:center;padding:28px 22px;background:#080d19;color:#fff;">
+        <div style="width:100%;max-width:420px;text-align:center;background:#111a2b;border:1px solid rgba(245,185,20,.35);border-radius:24px;padding:28px 22px;box-shadow:0 18px 55px rgba(0,0,0,.35);">
+          <div style="width:72px;height:72px;margin:0 auto 18px;border-radius:22px;background:rgba(245,185,20,.13);display:grid;place-items:center;color:#f5b914;font-size:30px;"><i class="fas fa-location-crosshairs"></i></div>
+          <div style="font:800 24px Manrope,Arial,sans-serif;margin-bottom:10px;">Ative sua localização</div>
+          <p style="color:#c2cada;font-size:15px;line-height:1.55;margin-bottom:18px;">Para conectar contratantes e prestadores próximos, o Chamô precisa identificar sua localização pelo GPS assim que você entra.</p>
+          <div style="text-align:left;background:#0b1321;border-radius:14px;padding:14px;margin-bottom:18px;font-size:13px;line-height:1.6;color:#dce3ef;">
+            <div><i class="fas fa-location-dot" style="color:#f5b914;margin-right:8px;"></i>GPS do aparelho: necessário</div>
+            <div><i class="fas fa-wifi" style="color:#f5b914;margin-right:8px;"></i>Internet: necessária para atualizar o aplicativo</div>
+            <div style="color:#9eabc0;margin-top:6px;">A autorização é solicitada pelo próprio Android ou navegador. O Chamô não consegue ligar o GPS ou os dados móveis por você.</div>
+          </div>
+          ${offline ? '<p style="color:#ffcc70;font-size:13px;margin-bottom:14px;">Você está sem conexão. Ative os dados móveis ou conecte-se ao Wi-Fi e tente novamente.</p>' : ''}
+          ${state.locationError ? '<p style="color:#ffcc70;font-size:13px;margin-bottom:14px;">'+esc(state.locationError)+'</p>' : ''}
+          <button onclick="requestMandatoryLocation()" style="width:100%;border:0;border-radius:14px;padding:16px;background:#f5b914;color:#151515;font-size:16px;font-weight:800;">${state.isLocating ? 'Buscando GPS…' : 'Permitir e localizar agora'}</button>
+          <p style="font-size:11px;color:#8996aa;margin-top:14px;">Se a permissão já foi bloqueada, abra as configurações do navegador e permita o acesso à localização para este site.</p>
+        </div>
+      </div>`;
+}
+
+window.requestMandatoryLocation = async function() {
+    if (state.isLocating) return;
+    if (!navigator.geolocation) {
+        state.locationError = 'Este navegador não oferece suporte ao GPS. Abra o Chamô em um navegador atualizado.';
+        render(); return;
+    }
+    if (navigator.onLine === false) {
+        state.locationError = 'Sem internet. Ative os dados móveis ou conecte-se ao Wi-Fi.';
+        render(); return;
+    }
+    state.isLocating = true;
+    state.locationAttempted = true;
+    state.locationError = '';
+    render();
+    navigator.geolocation.getCurrentPosition(async function(position) {
+        const latitude = position.coords.latitude;
+        const longitude = position.coords.longitude;
+        state.gpsCoordinates = { latitude, longitude, accuracy: position.coords.accuracy, capturedAt: new Date().toISOString() };
+        state.user.gpsLatitude = latitude;
+        state.user.gpsLongitude = longitude;
+        state.address = `Localização GPS: ${latitude.toFixed(5)}, ${longitude.toFixed(5)}`;
+        state.locationGranted = true;
+        state.isLocating = false;
+        state.locationError = '';
+        saveAppData();
+        if (SERVIMAIS_CLOUD_ENABLED && state.user?.id && servimaisSupabase?.auth) {
+            const { error } = await servimaisSupabase.auth.updateUser({ data: {
+                gps_latitude: latitude, gps_longitude: longitude,
+                gps_accuracy_meters: Math.round(position.coords.accuracy),
+                gps_updated_at: state.gpsCoordinates.capturedAt
+            }});
+            if (error) console.warn('Não foi possível sincronizar a localização com o perfil:', error);
+        }
+        render();
+    }, function(error) {
+        state.isLocating = false;
+        state.locationGranted = false;
+        if (error.code === error.PERMISSION_DENIED) state.locationError = 'Permissão de localização negada. Nas configurações do aparelho/navegador, permita a localização para chamo-service.vercel.app e tente novamente.';
+        else if (error.code === error.POSITION_UNAVAILABLE) state.locationError = 'O GPS não conseguiu determinar sua posição. Ative a localização do aparelho e tente em local aberto.';
+        else if (error.code === error.TIMEOUT) state.locationError = 'A busca pelo GPS demorou demais. Verifique se a localização do aparelho está ligada e tente novamente.';
+        else state.locationError = 'Não foi possível obter o GPS. Confira as permissões e tente novamente.';
+        render();
+    }, { enableHighAccuracy: true, timeout: 25000, maximumAge: 0 });
+};
+
+window.addEventListener('online', function() {
+    state.networkOnline = true;
+    if (state.user && !state.locationGranted && !state.locationAttempted) requestMandatoryLocation();
+});
+window.addEventListener('offline', function() {
+    state.networkOnline = false;
+    if (state.user) render();
+});
+
+// ============================================================
 // MAIN RENDER
 // ============================================================
 
@@ -3046,6 +3167,12 @@ function render() {
     if (!user) {
         container.innerHTML = renderAuthScreen();
         bindAuthInputs();
+        return;
+    }
+
+    if (!state.locationGranted) {
+        container.innerHTML = renderLocationRequiredScreen();
+        if (!state.isLocating && !state.locationAttempted && navigator.onLine !== false) setTimeout(() => requestMandatoryLocation(), 250);
         return;
     }
 
@@ -3147,6 +3274,8 @@ function render() {
         finalHtml = modePill + content + bottomNav;
     }
 
+    if (navigator.onLine === false) finalHtml = '<div style="padding:10px 14px;background:#5b3510;color:#ffe0a3;text-align:center;font-size:12px;font-weight:700;">Sem conexão com a internet. Ative os dados móveis ou conecte-se ao Wi-Fi para usar os recursos online.</div>' + finalHtml;
+    if (state.notificationOpen) finalHtml += renderNotificationModal();
     container.innerHTML = finalHtml;
 
     const scrollArea = container.querySelector('.scroll-area');
@@ -3270,7 +3399,62 @@ function bindFormInputs() {
 // MENU, DOCUMENTOS LEGAIS E TIMELINE
 // ============================================================
 window.openAppMenu = function() { state.screen = 'menu'; render(); };
-window.showNotifications = function() { alert('Você não tem notificações novas.'); };
+function renderNotificationModal() {
+    const items = state.notificationItems || [];
+    const rows = items.map(item => {
+        const labels = { created:'Novo pedido', accepted:'Pedido aceito', started:'Serviço iniciado', completed:'Serviço concluído', cancelled:'Pedido cancelado', payment_confirmed:'Pagamento confirmado', note:'Mensagem do pedido' };
+        const related = [...(state.pedidosC || []), ...(state.providerRequests || [])].find(r => String(r.id) === String(item.service_request_id));
+        return `<button type="button" onclick="closeNotifications();goToScreen('pedidos')" style="width:100%;display:flex;gap:12px;text-align:left;padding:13px 0;border-bottom:1px solid rgba(255,255,255,.07);color:#fff;">
+          <span style="width:38px;height:38px;flex-shrink:0;border-radius:13px;background:rgba(247,184,23,.12);color:#f7b817;display:grid;place-items:center;"><i class="fas fa-${item.event_type==='payment_confirmed'?'receipt':item.event_type==='note'?'comment-dots':'bell'}"></i></span>
+          <span style="min-width:0;flex:1;"><strong style="display:block;font-size:12px;">${labels[item.event_type] || 'Atualização do pedido'}</strong><span style="display:block;font-size:11px;color:rgba(255,255,255,.72);line-height:1.45;margin-top:4px;">${walletEscape(item.message || related?.service || 'Seu pedido recebeu uma atualização.')}</span><small style="display:block;color:rgba(255,255,255,.38);font-size:10px;margin-top:5px;">${new Date(item.created_at).toLocaleString('pt-BR')}</small></span>
+          <i class="fas fa-chevron-right" style="font-size:11px;color:rgba(255,255,255,.3);align-self:center;"></i>
+        </button>`;
+    }).join('');
+    return `
+      <div role="dialog" aria-modal="true" aria-labelledby="chamoNotificationsTitle"
+        onclick="if(event.target===this)closeNotifications()"
+        style="position:fixed;inset:0;z-index:9999;background:rgba(3,5,10,.78);backdrop-filter:blur(8px);display:flex;align-items:flex-end;justify-content:center;padding:16px;">
+        <section style="width:min(100%,520px);max-height:82vh;overflow:auto;background:#111318;border:1px solid rgba(247,184,23,.28);border-radius:24px 24px 18px 18px;box-shadow:0 24px 80px rgba(0,0,0,.55);padding:20px;color:#fff;">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:18px;">
+            <div style="display:flex;align-items:center;gap:12px;">
+              <div style="width:42px;height:42px;border-radius:14px;background:rgba(247,184,23,.13);display:grid;place-items:center;color:#f7b817;font-size:18px;"><i class="fas fa-bell"></i></div>
+              <div><p style="font-size:10px;letter-spacing:1.5px;color:#f7b817;font-weight:800;margin:0 0 3px;">CENTRAL CHAMÔ</p><h2 id="chamoNotificationsTitle" style="font-size:19px;font-weight:800;margin:0;">Notificações</h2></div>
+            </div>
+            <button type="button" aria-label="Fechar notificações" onclick="closeNotifications()" style="width:36px;height:36px;border:1px solid rgba(255,255,255,.12);border-radius:50%;background:#1b1e25;color:#fff;font-size:17px;"><i class="fas fa-times"></i></button>
+          </div>
+          ${state.notificationLoading ? '<p style="text-align:center;color:rgba(255,255,255,.55);padding:28px 8px;font-size:12px;">Carregando atualizações…</p>' : rows || `<div style="border:1px solid rgba(255,255,255,.08);background:linear-gradient(145deg,rgba(247,184,23,.07),rgba(255,255,255,.02));border-radius:18px;padding:26px 18px;text-align:center;"><div style="width:58px;height:58px;border-radius:20px;background:rgba(247,184,23,.12);color:#f7b817;display:grid;place-items:center;font-size:24px;margin:0 auto 14px;"><i class="fas fa-inbox"></i></div><h3 style="font-size:15px;font-weight:800;margin:0 0 7px;">Tudo em dia por aqui</h3><p style="font-size:12px;line-height:1.6;color:rgba(255,255,255,.62);margin:0;">As atualizações dos seus pedidos aparecerão nesta central.</p></div>`}
+          <p style="font-size:10px;color:rgba(255,255,255,.35);text-align:center;margin:14px 0 0;">Atualizações reais dos pedidos vinculados à sua conta.</p>
+        </section>
+      </div>`;
+}
+window.showNotifications = async function() {
+    state.notificationOpen = true;
+    state.notificationLoading = true;
+    window.history.pushState({ chamoNotifications: true }, '', window.location.href);
+    render();
+    try {
+        if (SERVIMAIS_CLOUD_ENABLED && state.user?.id) {
+            const ids = [...new Set([...(state.pedidosC || []), ...(state.providerRequests || [])].map(r => r.id).filter(Boolean))];
+            if (ids.length) {
+                const { data, error } = await servimaisSupabase.from('service_updates')
+                    .select('id,service_request_id,event_type,message,created_at')
+                    .in('service_request_id', ids).order('created_at', { ascending: false }).limit(30);
+                if (error) throw error;
+                state.notificationItems = Array.isArray(data) ? data : [];
+            } else state.notificationItems = [];
+        } else state.notificationItems = [];
+    } catch (error) {
+        console.warn('Falha ao carregar notificações do Chamô:', error);
+        state.notificationItems = [];
+    } finally {
+        state.notificationLoading = false;
+        if (state.notificationOpen) render();
+    }
+};
+window.closeNotifications = function() {
+    state.notificationOpen = false;
+    render();
+};
 window.openLegal = async function(type) {
     state.legalType = ['terms_of_use','privacy_policy','company_policies'].includes(type) ? type : 'terms_of_use';
     state.screen = 'legal';
@@ -3336,14 +3520,53 @@ window.publishChamôPost=async function(){
 // ACTIONS
 // ============================================================
 
+if (!window.__chamoHistoryInitialized) {
+    window.history.replaceState({ chamoRoot: true }, '', window.location.href);
+    window.history.pushState({ chamoRoot: true }, '', window.location.href);
+    window.__chamoHistoryInitialized = true;
+}
+window.addEventListener('popstate', function() {
+    if (state.notificationOpen) {
+        state.notificationOpen = false;
+    } else if (state.openChat) {
+        state.openChat = null;
+        state.draft = '';
+    } else if (state.showServiceForm) {
+        state.showServiceForm = false;
+        state.selectedService = null;
+    } else if (state.profileId) {
+        state.profileId = null;
+    } else if (state.rateTarget) {
+        state.rateTarget = null;
+        state.rateStars = 0;
+    } else if (state.navigationStack.length) {
+        state.screen = state.navigationStack.pop();
+    } else if (state.screen !== 'home') {
+        state.screen = 'home';
+    }
+    window.history.pushState({ chamoRoot: true }, '', window.location.href);
+    render();
+});
 window.goToScreen = function(screen) {
+    if (screen !== state.screen) {
+        state.navigationStack.push(state.screen);
+        if (state.navigationStack.length > 30) state.navigationStack.shift();
+        window.history.pushState({ chamoScreen: screen }, '', window.location.href);
+    }
     state.screen = screen;
     state.profileId = null;
     state.showServiceForm = false;
+    state.openChat = null;
     render();
     if (screen === 'wallet') loadWalletData().then(render);
     if (screen === 'feed') loadChamôFeed().then(render);
     if (screen === 'pedidos' && SERVIMAIS_CLOUD_ENABLED) loadChamôCloudRequests().then(render).catch(e => console.warn('Falha ao atualizar pedidos:',e));
+};
+window.openChat = function(id) {
+    state.openChat = Number(id);
+    state.draft = '';
+    window.history.pushState({ chamoChat: Number(id) }, '', window.location.href);
+    render();
 };
 
 window.setMode = function(mode) {
@@ -3463,7 +3686,7 @@ window.submitAuth = async function() {
         if (isLogin) {
             state.user = { name: state.authEmail.split('@')[0] || 'Usuário', email: state.authEmail,
                 roles: { contratante: true, freelancer: true }, faceVerified: false, docVerified: false };
-            state.mode = 'contratar'; state.screen = 'home'; render(); return;
+            state.mode = 'contratar'; state.screen = 'home'; state.locationGranted = false; render(); return;
         }
         if (!state.authName.trim()) { alert('Informe seu nome completo.'); return; }
         if (!state.authRoles.contratante && !state.authRoles.freelancer && !state.authRoles.empresa) return;
@@ -3475,7 +3698,7 @@ window.submitAuth = async function() {
             companyName: state.authRoles.empresa ? state.authCompanyName.trim() : '',
             cnpj: state.authRoles.empresa ? state.authCnpj.replace(/\D/g, '') : '' };
         state.mode = (state.authRoles.contratante || state.authRoles.empresa) ? 'contratar' : 'trabalhar';
-        state.screen = 'home'; render(); return;
+        state.screen = 'home'; state.locationGranted = false; render(); return;
     }
 
     try {
@@ -3487,6 +3710,7 @@ window.submitAuth = async function() {
             });
             if (error) throw error;
             await loadChamôCloudUser(data.user);
+            state.locationGranted = false;
             state.authPassword = '';
             render();
         } else {
@@ -3507,6 +3731,7 @@ window.submitAuth = async function() {
             state.authPassword = '';
             if (data.session && data.user) {
                 await loadChamôCloudUser(data.user);
+                state.locationGranted = false;
                 render();
             } else {
                 state.authMode = 'login';
