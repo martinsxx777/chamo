@@ -1843,17 +1843,19 @@ async function loadChamôCloudRequests() {
 
 async function bootstrapChamo() {
     restoreAppData();
+    // Mostra login/home imediatamente; restauração da sessão segue em segundo plano.
+    render();
     if (SERVIMAIS_CLOUD_ENABLED) {
         try {
             const { data: { session }, error } = await servimaisSupabase.auth.getSession();
             if (error) throw error;
-            if (session?.user) { await loadChamôCloudUser(session.user); state.locationGranted = false; }
+            if (session?.user) await loadChamôCloudUser(session.user);
         } catch (error) {
             console.error('Falha ao restaurar sessão Chamô:', error);
-            alert('Não foi possível conectar à sua conta. Entre novamente.');
+            // Falha de rede não pode bloquear a entrada nem abrir um alerta modal.
         }
+        render();
     }
-    render();
     if (state.user && state.screen === 'wallet') await loadWalletData();
 }
 
@@ -4361,7 +4363,6 @@ function render() {
 
     if (navigator.onLine === false) finalHtml = '<div style="padding:10px 14px;background:#5b3510;color:#ffe0a3;text-align:center;font-size:12px;font-weight:700;">Sem conexão com a internet. Ative os dados móveis ou conecte-se ao Wi-Fi para usar os recursos online.</div>' + finalHtml;
     if (state.notificationOpen) finalHtml += renderNotificationModal();
-    if (window.__chamoActiveAlert) finalHtml += renderChamoBlockingAlert(window.__chamoActiveAlert);
     container.innerHTML = finalHtml;
     setContractorDeliveryFocusMode(screen === 'home' && state.mode === 'contratar' && state.contratanteTab === 'entregas');
 
@@ -5375,7 +5376,7 @@ function renderCategoryScreen() {
 </svg></div><div style="font-size:10px;letter-spacing:2px;color:#f7b817;font-weight:900;margin-bottom:8px">CHAMÔ • AVISO IMPORTANTE</div><h2 style="font-size:22px;font-weight:900;margin:0 0 9px">'+walletEscape(a.title)+'</h2><p style="font-size:13px;line-height:1.55;color:#d5deea;margin:0">'+walletEscape(a.message)+'</p><div class="chamo-alert-count"><span></span></div><small style="color:#9eacbf;font-size:10px">'+(locked?'Este aviso ficará em destaque por 10 segundos.':'Aviso liberado. Consulte também a Central de Notificações.')+'</small><div class="chamo-alert-actions"><button class="chamo-alert-primary" onclick="openChamoAlertTarget()">'+(a.actionLabel||'Ver pedido')+'</button>'+(locked?'':'<button class="chamo-alert-secondary" onclick="dismissChamoAlert()">Fechar</button>')+'</div></section></div>';};
  window.dismissChamoAlert=function(){if(Date.now()<(window.__chamoActiveAlert?.unlockAt||0))return;window.__chamoActiveAlert=null;if(window.__chamoAlertTimer)clearTimeout(window.__chamoAlertTimer);render();};
  window.openChamoAlertTarget=function(){const a=window.__chamoActiveAlert;if(Date.now()<(a?.unlockAt||0))return;if(a?.target==='mapa'){state.mode='trabalhar';state.screen='home';state.freelancerTab='mapa';}else{state.screen='home';if(state.mode==='trabalhar')state.freelancerTab='pedidos';else state.contratanteTab='pedidos';}window.__chamoActiveAlert=null;render();};
- window.showChamoAlert=function(a){const alertData={...a,unlockAt:Date.now()+10000};window.__chamoActiveAlert=alertData;window.playChamoAlertSound(a.kind||'important');try{if('Notification'in window&&Notification.permission==='granted'&&document.hidden)new Notification(a.title,{body:a.message,tag:'chamo-'+(a.tag||Date.now()),icon:'/favicon.ico',renotify:false});}catch(e){}if(window.__chamoAlertTimer)clearTimeout(window.__chamoAlertTimer);render();window.__chamoAlertTimer=setTimeout(()=>{if(window.__chamoActiveAlert===alertData)render();},10000);};
+ window.showChamoAlert=function(a){window.playChamoAlertSound(a.kind||'important');try{if('Notification'in window&&Notification.permission==='granted'){new Notification(a.title,{body:a.message,tag:'chamo-'+(a.tag||Date.now()),icon:'/favicon.ico',renotify:false});}}catch(e){console.warn('Notificação Chamô:',e);}};window.__chamoActiveAlert=alertData;window.playChamoAlertSound(a.kind||'important');try{if('Notification'in window&&Notification.permission==='granted'&&document.hidden)new Notification(a.title,{body:a.message,tag:'chamo-'+(a.tag||Date.now()),icon:'/favicon.ico',renotify:false});}catch(e){}if(window.__chamoAlertTimer)clearTimeout(window.__chamoAlertTimer);render();window.__chamoAlertTimer=setTimeout(()=>{if(window.__chamoActiveAlert===alertData)render();},10000);};
  window.enableChamoNotifications=async function(){if(window.chamoUnlockAlertAudio)window.chamoUnlockAlertAudio();if(!('Notification'in window)){alert('Este navegador não oferece notificações.');return false;}if(!window.isSecureContext){alert('As notificações exigem conexão HTTPS.');return false;}try{const permission=await Notification.requestPermission();if(permission!=='granted'){alert('Permissão não concedida. Libere as notificações nas configurações do navegador.');return false;}if('serviceWorker'in navigator){try{await navigator.serviceWorker.register('/service-worker.js',{scope:'/'});}catch(e){console.warn('Registro do Service Worker:',e);}}alert('Permissão ativada neste aparelho. Os alertas em tempo real funcionam enquanto o Chamô estiver conectado. Para receber avisos com o site totalmente fechado, ainda falta configurar o envio push no servidor.');return true;}catch(e){console.warn(e);alert('Não foi possível ativar as notificações.');return false;}};
  window.startChamoRealtimeAlerts=function(){if(!servimaisSupabase||!state.user?.id||window.__chamoRealtimeChannel)return;const uid=String(state.user.id);window.__chamoRealtimeChannel=servimaisSupabase.channel('chamo-alerts-'+uid).on('postgres_changes',{event:'*',schema:'public',table:'service_requests'},payload=>{const row=payload.new||{},old=payload.old||{};const customer=String(row.requester_id||old.requester_id||'')===uid;const provider=String(row.provider_id||old.provider_id||'')===uid;if((state.user?.roles?.freelancer===true||provider)&&String(row.requester_id||'')!==uid&&payload.eventType==='INSERT'&&String(row.status||'pendente').toLowerCase()==='pendente'){window.showChamoAlert({title:'Nova oportunidade no mapa',message:(row.service_title||'Novo serviço')+' • '+(row.service_address||'Confira a localização.')+' Você foi notificado de um novo pedido disponível.',kind:'new',target:'mapa',actionLabel:'Ver no mapa',tag:row.id});loadChamôCloudRequests().then(()=>{if(state.mode==='trabalhar'&&state.screen==='home')renderHomeFreelancerTab();}).catch(console.warn);return;}if(provider&&payload.eventType==='UPDATE'&&String(old.provider_id||'')!==uid&&String(row.provider_id||'')===uid){window.showChamoAlert({title:'Pedido direcionado a você',message:(row.service_title||'Um pedido')+' foi atribuído ao seu perfil. Confira os detalhes.',kind:'new',target:'pedidos',actionLabel:'Ver pedido',tag:row.id});loadChamôCloudRequests().catch(console.warn);return;}if(customer&&payload.eventType==='UPDATE'){const before=String(old.status||'').toLowerCase(),after=String(row.status||'').toLowerCase();if(!after||before===after)return;const map={aceito:{title:'Profissional aceitou seu pedido',message:'Seu pedido foi aceito. Acompanhe a continuidade.',kind:'accepted'},em_andamento:{title:'Serviço em andamento',message:'O profissional iniciou o atendimento.',kind:'started'},concluido:{title:'Serviço concluído',message:'O atendimento foi marcado como concluído.',kind:'completed'},completed:{title:'Serviço concluído',message:'O atendimento foi marcado como concluído.',kind:'completed'},cancelado:{title:'Pedido cancelado',message:'Houve uma atualização importante.',kind:'cancelled'},cancelled:{title:'Pedido cancelado',message:'Houve uma atualização importante.',kind:'cancelled'}};const info=map[after];if(info)window.showChamoAlert({...info,message:info.message+' '+(row.service_title||''),target:'pedidos',tag:row.id});loadChamôCloudRequests().then(()=>{if(state.mode==='contratar'&&state.screen==='home')renderHomeContratanteTab();}).catch(console.warn);}}).subscribe(status=>{if(status==='CHANNEL_ERROR'||status==='TIMED_OUT')console.warn('Canal de alertas Chamô:',status);});};
 
@@ -5398,17 +5399,14 @@ function stopSlideTimer() {
 document.addEventListener('visibilitychange', () => document.hidden ? stopSlideTimer() : startSlideTimer());
 startSlideTimer();
 
-// A animação de abertura termina quando o app já estiver pronto.
-// Mantém a animação original por pelo menos 2,6 s, sem temporizador de 6/7 s
-// e sem forçar logout, resetar estado ou substituir uma sessão restaurada.
-const chamoSplashStartedAt = performance.now();
-bootstrapChamo().finally(() => {
-    const elapsed = performance.now() - chamoSplashStartedAt;
-    const remainingAnimation = Math.max(0, 2600 - elapsed);
-    window.setTimeout(() => {
-        const splash = document.getElementById('chamo-splash');
-        if (splash) splash.classList.add('is-gone');
-    }, remainingAnimation);
+// A abertura mantém sua animação; a entrada no app não espera a rede.
+window.setTimeout(() => {
+    const splash = document.getElementById('chamo-splash');
+    if (splash) splash.classList.add('is-gone');
+}, 2600);
+bootstrapChamo().catch(error => {
+    console.error('Falha não bloqueante ao iniciar o Chamô:', error);
+    render();
 });
 </script>
 
