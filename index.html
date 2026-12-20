@@ -2038,7 +2038,7 @@ function renderCustomerDeliveries() {
           </select>
           <div class="grid-cols-2 gap-2 mt-3">
             <div><label class="delivery-muted">Peso (kg)</label><input id="deliveryWeightKg" class="delivery-field" type="number" min="0.1" step="0.1" placeholder="Ex.: 5" /></div>
-            <div><label class="delivery-muted">Veículo necessário</label><select id="deliveryVehicle" class="delivery-field"><option value="qualquer">A definir</option><option value="moto">Moto</option><option value="carro">Carro</option><option value="utilitario">Utilitário</option><option value="van">Van</option></select></div>
+            <div><label class="delivery-muted">Veículo necessário</label><select id="deliveryVehicle" class="delivery-field"><option value="qualquer">A definir</option><option value="bike">Bicicleta — R$ 7,00 fixos</option><option value="moto">Moto</option><option value="carro">Carro</option><option value="utilitario">Utilitário</option><option value="van">Van</option></select></div>
           </div>
           <div class="grid-cols-3 gap-2 mt-2">
             <div><label class="delivery-muted">Comprimento (cm)</label><input id="deliveryLengthCm" class="delivery-field" type="number" min="0.1" placeholder="40" /></div>
@@ -2048,7 +2048,7 @@ function renderCustomerDeliveries() {
           <label class="delivery-muted block mt-3">Observações</label>
           <textarea id="deliveryNotes" class="delivery-field" rows="2" placeholder="O que será transportado?"></textarea>
           <button class="btn-yellow mt-4" style="width:100%" onclick="submitDeliveryRequest()"><i class="fas fa-route mr-2"></i> Calcular rota e publicar entrega</button>
-          <p class="delivery-muted mt-2">A distância é calculada pela rota viária. O profissional verá apenas uma localização aproximada até aceitar o pedido.</p>
+          <p class="delivery-muted mt-2">A bicicleta custa R$ 7,00 fixos por entrega, sem cobrança por km, peso ou volume. Moto e veículos maiores seguem a tarifa por km. O profissional verá apenas uma localização aproximada até aceitar o pedido.</p>
         </section>
       </div>`;
 }
@@ -2182,9 +2182,9 @@ function renderFavoritosContent() {
 
 function renderFreelancerTabs() {
     const tabs = [
+        { key: "entregas", label: "Entregas", icon: "fa-box" },
         { key: "mapa", label: "Mapa de oportunidades", icon: "fa-map-location-dot" },
         { key: "pedidos", label: "Meus pedidos", icon: "fa-clipboard-list" },
-        { key: "entregas", label: "Entregas", icon: "fa-box" },
         { key: "ganhos", label: "Carteira", icon: "fa-wallet" },
         { key: "perfil", label: "Perfil", icon: "fa-user-cog" },
     ];
@@ -4497,12 +4497,35 @@ window.closeProfile = function() {
     render();
 };
 
+window.__chamoProfessionalGpsWatchId = window.__chamoProfessionalGpsWatchId || null;
+window.stopProfessionalLocationSharing = async function() {
+    if (window.__chamoProfessionalGpsWatchId !== null && navigator.geolocation) {
+        navigator.geolocation.clearWatch(window.__chamoProfessionalGpsWatchId);
+        window.__chamoProfessionalGpsWatchId = null;
+    }
+    if (servimaisSupabase && state.user?.id) {
+        try { await servimaisSupabase.from('professional_live_locations').delete().eq('professional_id', state.user.id); } catch (_) {}
+    }
+};
+window.startProfessionalLocationSharing = function() {
+    if (!state.online || !state.user?.id || !servimaisSupabase || !navigator.geolocation || window.__chamoProfessionalGpsWatchId !== null) return;
+    window.__chamoProfessionalGpsWatchId = navigator.geolocation.watchPosition(async pos => {
+        try {
+            await servimaisSupabase.rpc('publish_professional_location', {
+                p_latitude: pos.coords.latitude, p_longitude: pos.coords.longitude,
+                p_heading: Number.isFinite(pos.coords.heading) ? pos.coords.heading : null,
+                p_accuracy_m: pos.coords.accuracy || null
+            });
+        } catch (e) { console.warn('Não foi possível atualizar a localização profissional.', e); }
+    }, err => console.warn('GPS profissional indisponível:', err.message), {
+        enableHighAccuracy: true, maximumAge: 5000, timeout: 20000
+    });
+};
 window.toggleOnline = function() {
     state.online = !state.online;
-    // Força re-render da tab atual
-    if (state.mode === 'trabalhar') {
-        renderHomeFreelancerTab();
-    }
+    if (state.online) window.startProfessionalLocationSharing();
+    else window.stopProfessionalLocationSharing();
+    if (state.mode === 'trabalhar') renderHomeFreelancerTab();
     render();
 };
 
