@@ -4,6 +4,9 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <title>Chamô</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet" />
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
     <style>
         * {
@@ -1026,6 +1029,219 @@ label { color:#B7C9E2; }
  .category-item i { width:40px;height:40px; }
 }
 
+
+/* ============================================================
+   CHAMÔ MASTER MOBILE — camada visual sem remover funções
+   ============================================================ */
+:root {
+  --yellow:#F7B817;
+  --chamo-gold:#F7B817;
+  --chamo-ink:#0B0B0E;
+  --chamo-surface:#17171B;
+  --chamo-surface-raised:#202025;
+  --chamo-line:rgba(247,184,23,.22);
+  --chamo-muted:#A4A4AC;
+}
+html { background:#08080A; -webkit-text-size-adjust:100%; }
+body { background:radial-gradient(ellipse at 50% -12%,rgba(247,184,23,.075),transparent 42%),#08080A; }
+.app-container {
+  background:var(--chamo-ink);
+  box-shadow:0 28px 80px rgba(0,0,0,.55);
+}
+.screen { min-height:0; }
+.scroll-area {
+  overscroll-behavior:contain;
+  scrollbar-width:none;
+  padding-bottom:calc(12px + env(safe-area-inset-bottom));
+}
+.top-bar {
+  min-height:58px;
+  padding:10px 18px;
+  background:rgba(11,11,14,.94);
+  border-bottom:1px solid rgba(255,255,255,.035);
+}
+.top-bar .logo { gap:8px; font-size:20px; letter-spacing:-.7px; }
+.chamo-brand-symbol { flex:none; overflow:visible; }
+.chamo-logo-hammer {
+  transform-box:fill-box;
+  transform-origin:50% 82%;
+  animation:chamo-logo-hammer-tap 1.45s cubic-bezier(.35,.02,.25,1) infinite;
+  will-change:transform;
+}
+@keyframes chamo-logo-hammer-tap {
+  0%,100% { transform:rotate(0deg); }
+  34% { transform:rotate(-20deg); }
+  52% { transform:rotate(7deg); }
+  68% { transform:rotate(-5deg); }
+  82% { transform:rotate(0deg); }
+}
+.chamo-hammer {
+  transform-box:fill-box;
+  transform-origin:50% 82%;
+  animation:chamo-hammer-tap 1.45s cubic-bezier(.35,.02,.25,1) infinite;
+}
+@keyframes chamo-hammer-tap {
+  0%,100% { transform:rotate(0deg); }
+  34% { transform:rotate(-18deg); }
+  52% { transform:rotate(6deg); }
+  68% { transform:rotate(-4deg); }
+  82% { transform:rotate(0deg); }
+}
+.category-item {
+  min-width:0;
+  min-height:100px;
+  padding:13px 7px;
+  gap:9px;
+  border-radius:17px;
+  border-color:var(--chamo-line);
+  background:linear-gradient(155deg,#1d1d22,#151519);
+  box-shadow:0 5px 16px rgba(0,0,0,.12);
+}
+.category-item i {
+  display:grid;
+  place-items:center;
+  width:42px;
+  height:42px;
+  margin:0;
+  border-radius:14px;
+  background:rgba(247,184,23,.10);
+  font-size:19px;
+}
+.category-item span { font-size:11px; font-weight:650; line-height:1.25; }
+.service-card,.job-card,.stat-card {
+  border-radius:18px;
+  border-color:var(--chamo-line);
+  background:linear-gradient(155deg,#1d1d22,#151519);
+}
+.service-card { min-height:112px; padding:15px; }
+.service-card i { display:block; width:42px; height:42px; line-height:42px; text-align:center; border-radius:14px; background:rgba(247,184,23,.10); font-size:20px; }
+.btn-yellow,.btn-outline-yellow,.btn-green {
+  min-height:48px;
+  border-radius:15px;
+  font-weight:750;
+  letter-spacing:.05px;
+  touch-action:manipulation;
+}
+.btn-yellow { box-shadow:0 8px 22px rgba(247,184,23,.15); }
+.input-with-icon,.input-dark,.input-no-render,.wallet-input {
+  min-height:48px;
+  border-radius:14px;
+  background:#151519;
+  border-color:rgba(255,255,255,.10);
+}
+.private-tabs {
+  position:sticky;
+  top:0;
+  z-index:8;
+  padding:8px 14px;
+  background:rgba(11,11,14,.96);
+  backdrop-filter:blur(14px);
+  border-bottom:1px solid rgba(255,255,255,.055);
+}
+.private-tab {
+  min-height:42px;
+  border-radius:13px;
+}
+.bottom-nav {
+  min-height:68px;
+  padding:8px 6px calc(7px + env(safe-area-inset-bottom));
+  background:rgba(11,11,14,.97);
+  border-top:1px solid rgba(247,184,23,.16);
+  backdrop-filter:blur(16px);
+}
+.nav-item { min-height:48px; gap:4px; font-size:10px; }
+.nav-item i { font-size:19px; }
+.screen-header {
+  min-height:58px;
+  background:rgba(11,11,14,.96);
+  border-bottom:1px solid rgba(255,255,255,.045);
+}
+.menu-link {
+  min-height:68px;
+  border-radius:17px;
+  border-color:var(--chamo-line);
+  background:linear-gradient(145deg,#1d1d22,#151519);
+}
+.menu-icon { border-radius:14px; }
+.wallet-panel,.wallet-reward,.wallet-hero { border-radius:20px; }
+.slide-container { border-radius:20px; }
+.slide-item { min-height:156px; display:flex; flex-direction:column; justify-content:center; }
+.empty-state { border-radius:20px; }
+button,a,[role="button"] { -webkit-tap-highlight-color:transparent; }
+button:focus-visible,input:focus-visible,textarea:focus-visible {
+  outline:2px solid rgba(247,184,23,.8);
+  outline-offset:2px;
+}
+@media(max-width:430px) {
+  body { padding:0!important; }
+  .app-container {
+    width:100%;
+    max-width:none;
+    height:100dvh;
+    min-height:100dvh;
+    border:0;
+    border-radius:0;
+    box-shadow:none;
+  }
+  .scroll-area { padding-bottom:calc(14px + env(safe-area-inset-bottom)); }
+  .top-bar { padding-left:16px; padding-right:16px; }
+  .category-item { min-height:96px; }
+  .grid-cols-3 { gap:8px; }
+  .grid-cols-4 { gap:8px; }
+  .service-card { padding:13px; }
+}
+@media(max-width:360px) {
+  .grid-cols-4 { grid-template-columns:repeat(3,minmax(0,1fr)); }
+  .category-item { min-height:92px; }
+  .nav-item { font-size:9px; }
+  .nav-item i { font-size:18px; }
+}
+@media(prefers-reduced-motion:reduce) {
+  .chamo-hammer,.chamo-logo-hammer { animation:none!important; }
+}
+
+
+:root { --chamo-font-body:'DM Sans','Trebuchet MS',sans-serif; --chamo-font-display:'Manrope','DM Sans',sans-serif; }
+html,body,button,input,textarea,select,option { font-family:var(--chamo-font-body)!important; font-optical-sizing:auto; }
+body { font-size:15px; line-height:1.48; letter-spacing:.005em; }
+h1,h2,h3,h4,h5,h6,.logo,.screen-header,.menu-intro h3 { font-family:var(--chamo-font-display)!important; letter-spacing:-.025em; }
+input,textarea,select { font-size:15px!important; line-height:1.45; }
+input::placeholder,textarea::placeholder { font-size:14px; }
+.text-10 { font-size:11.5px!important; line-height:1.4!important; }
+.text-10-5 { font-size:12px!important; line-height:1.45!important; }
+.text-11 { font-size:12.5px!important; line-height:1.4!important; }
+.text-11-5 { font-size:13px!important; line-height:1.4!important; }
+.text-12 { font-size:13.5px!important; line-height:1.45!important; }
+.text-12-5 { font-size:14px!important; line-height:1.45!important; }
+.text-13 { font-size:14px!important; line-height:1.45!important; }
+.text-13-5 { font-size:14.5px!important; line-height:1.45!important; }
+.text-14 { font-size:15px!important; line-height:1.45!important; }
+.text-15 { font-size:16px!important; line-height:1.4!important; }
+.text-16 { font-size:17px!important; line-height:1.4!important; }
+.text-17 { font-size:18px!important; line-height:1.35!important; }
+.text-18 { font-size:19px!important; line-height:1.35!important; }
+.text-20 { font-size:21px!important; line-height:1.3!important; }
+.text-22 { font-size:23px!important; line-height:1.25!important; }
+.nav-item { font-size:11.5px!important; }
+.category-item span { font-size:12.5px!important; line-height:1.3!important; }
+.menu-copy strong { font-size:15px!important; }
+.menu-copy span,.menu-copy small { font-size:13px!important; line-height:1.4!important; }
+.avatar-label { font:700 12px var(--chamo-font-display)!important; }
+.feed-muted,.feed-post,.feed-compose label { font-size:14px!important; line-height:1.55!important; }
+/* Login: identidade Chamô com painel de marca e campos mais confortáveis */
+#authScroll { padding:16px 18px calc(26px + env(safe-area-inset-bottom))!important; background:radial-gradient(ellipse at 50% 0%,rgba(247,184,23,.13),transparent 42%); }
+#authScroll > div:first-child { position:relative; overflow:hidden; padding:25px 16px 22px!important; margin:0 0 17px; border:1px solid rgba(247,184,23,.24); border-radius:24px; background:linear-gradient(145deg,rgba(28,35,48,.98),rgba(12,19,31,.98)); box-shadow:0 16px 38px rgba(0,0,0,.24); }
+#authScroll > div:first-child .logo { font-family:var(--chamo-font-display)!important; font-size:34px!important; font-weight:800; letter-spacing:-1.7px!important; }
+#authScroll > div:first-child .chamo-brand-symbol { width:49px; height:47px; }
+#authScroll > div:first-child p:first-of-type { color:#C0C9D7!important; font-size:14px!important; line-height:1.5; }
+#authScroll > div:first-child p:last-of-type { margin-top:10px; color:#9AA9BD!important; font-size:11.5px!important; }
+#authScroll > div:nth-child(2) { padding:5px; border-radius:16px!important; background:#121F31!important; }
+#authScroll .input-with-icon,#authScroll .input-no-render,#authScroll .input-dark { min-height:52px; border-radius:15px; }
+#authScroll label { font-size:13.5px!important; font-weight:650; color:#D6DFEB!important; }
+#authScroll .btn-yellow { min-height:53px; border-radius:16px; font-family:var(--chamo-font-display)!important; font-size:16px; }
+#authScroll .chamo-legal-note { font-size:12px; line-height:1.55; }
+@media(max-width:430px) { #authScroll { padding-left:16px!important; padding-right:16px!important; } #authScroll > div:first-child { padding:22px 13px 20px!important; } .nav-item { font-size:10.5px!important; } }
+
 </style>
 </head>
 <body>
@@ -1426,11 +1642,11 @@ function toggleAvatar3D() {
 
 function renderLogo(size = 19) {
     return `<div class="logo chamo-logo-visible">
-        <svg width="${size+7}" height="${size+3}" viewBox="0 0 26 22" fill="none" aria-label="Chamô">
+        <svg class="chamo-brand-symbol" width="${size+7}" height="${size+5}" viewBox="0 0 28 26" fill="none" aria-label="Chamô">
             <path d="M1 11L13 2L25 11" stroke="#F7B817" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" />
             <path d="M6 10.5V21H20V10.5" stroke="#F7B817" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" />
-            <g class="chamo-logo-hammer" style="transform-box:fill-box;transform-origin:50% 75%">
-              <g transform="translate(7.5 7.2) scale(.42)" fill="none" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <g class="chamo-logo-hammer">
+              <g transform="translate(5.8 5.3) scale(.68)" fill="none" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
                 <path d="m15 12-9.373 9.373a1 1 0 0 1-3.001-3L12 9"/>
                 <path d="m18 15 4-4"/>
                 <path d="m21.5 11.5-1.914-1.914A2 2 0 0 1 19 8.172v-.344a2 2 0 0 0-.586-1.414l-1.657-1.657A6 6 0 0 0 12.516 3H9l1.243 1.243A6 6 0 0 1 12 8.485V10l2 2h1.172a2 2 0 0 1 1.414.586L18.5 14.5"/>
