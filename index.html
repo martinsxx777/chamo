@@ -1430,7 +1430,7 @@ let state = {
     // Localização
     useGooglePlaces: true,
     placeAutocomplete: null,
-    wallet: { account: null, transactions: [], rewards: [], topups: [], loading: false, amount: '30' },
+    wallet: { account: null, transactions: [], rewards: [], topups: [], loading: false, amount: '30', cpfCnpj: '' },
     walletPix: null,
     walletBusy: false,
     providerRequests: [],
@@ -1496,6 +1496,7 @@ async function loadChamôCloudUser(authUser) {
         roles,
         companyName: profile?.company_name || metadata.company_name || '',
         cnpj: profile?.cnpj || metadata.cnpj || '',
+        cpfCnpj: profile?.cpf_cnpj || profile?.cnpj || metadata.cpf_cnpj || metadata.cnpj || '',
         companyVerified: profile?.company_verified === true,
         faceVerified: false,
         docVerified: false
@@ -1550,6 +1551,27 @@ function isValidCNPJ(value) {
     const first = calc(cnpj.slice(0, 12), [5,4,3,2,9,8,7,6,5,4,3,2]);
     const second = calc(cnpj.slice(0, 12) + first, [6,5,4,3,2,9,8,7,6,5,4,3,2]);
     return cnpj.endsWith(String(first) + String(second));
+}
+
+function isValidCPF(value) {
+    const cpf = String(value || '').replace(/\D/g, '');
+    if (cpf.length !== 11 || /^(\d)\1{10}$/.test(cpf)) return false;
+    const calc = (base, factor) => {
+        const sum = base.split('').reduce((acc, digit, index) => acc + Number(digit) * (factor - index), 0);
+        const result = (sum * 10) % 11;
+        return result === 10 ? 0 : result;
+    };
+    return calc(cpf.slice(0, 9), 10) === Number(cpf[9]) &&
+        calc(cpf.slice(0, 10), 11) === Number(cpf[10]);
+}
+function isValidCpfCnpj(value) {
+    const digits = String(value || '').replace(/\D/g, '');
+    return digits.length === 11 ? isValidCPF(digits) : digits.length === 14 ? isValidCNPJ(digits) : false;
+}
+function maskCpfCnpj(value) {
+    const digits = String(value || '').replace(/\D/g, '').slice(0, 14);
+    if (digits.length <= 11) return digits.replace(/(\d{3})(\d)/, '$1.$2').replace(/(\d{3})(\d)/, '$1.$2').replace(/(\d{3})(\d{1,2})$/, '$1-$2');
+    return digits.replace(/^(\d{2})(\d)/, '$1.$2').replace(/^(\d{2})\.(\d{3})(\d)/, '$1.$2.$3').replace(/\.(\d{3})(\d)/, '.$1/$2').replace(/(\d{4})(\d{1,2})$/, '$1-$2');
 }
 
 function isValidEmail(value) {
@@ -2839,6 +2861,12 @@ function renderWalletScreen() {
           <p class="wallet-muted" style="margin-top:9px">Coins são pontos de benefício. Não são dinheiro, não podem ser sacados nem transferidos.</p>
         </section>
         <section class="wallet-panel mb-4">
+          <div class="flex items-center gap-3 mb-3"><span class="wallet-coin"><i class="fas fa-id-card"></i></span><div><h3 style="font-size:15px;color:#fff;font-weight:800">Documento do titular</h3><p class="wallet-muted">Informe o CPF ou CNPJ para emitir o Pix.</p></div></div>
+          <label for="walletCpfCnpj" class="wallet-muted" style="display:block;margin-bottom:7px">CPF ou CNPJ</label>
+          <input id="walletCpfCnpj" class="wallet-input" inputmode="numeric" autocomplete="off" maxlength="18" placeholder="000.000.000-00 ou 00.000.000/0000-00" value="${walletEscape(maskCpfCnpj(state.wallet.cpfCnpj || state.user?.cpfCnpj || ''))}" oninput="state.wallet.cpfCnpj=maskCpfCnpj(this.value);this.value=state.wallet.cpfCnpj" />
+          <p class="wallet-muted" style="margin-top:8px">O documento é usado somente para identificar o titular da cobrança Pix.</p>
+        </section>
+        <section class="wallet-panel mb-4">
           <div class="flex items-center justify-between mb-3"><div><h3 style="font-size:15px;color:#fff;font-weight:800">Adicionar saldo com Pix</h3><p class="wallet-muted">Escolha um valor entre R$ 10 e R$ 2.000.</p></div><i class="fab fa-pix" style="font-size:25px;color:#31c48d"></i></div>
           <div class="grid-cols-3 mb-3">
             ${[30,50,100].map(v=>`<button class="wallet-refresh" style="border-color:${Number(state.wallet.amount)===v?'#2878F0':'#35353a'};color:${Number(state.wallet.amount)===v?'#ffda73':'#eee'}" onclick="setWalletAmount(${v})">R$ ${v}</button>`).join('')}
@@ -2865,9 +2893,12 @@ async function createWalletPix(){
     if(!SERVIMAIS_CLOUD_ENABLED||!state.user?.id){alert('Entre na sua conta para adicionar saldo.');return;}
     const amount=Number(String(state.wallet.amount).replace(',','.'));
     if(!Number.isFinite(amount)||amount<10||amount>2000){alert('Informe um valor entre R$ 10,00 e R$ 2.000,00.');return;}
+    const cpfCnpj=String(state.wallet.cpfCnpj || state.user?.cpfCnpj || '').replace(/\D/g,'');
+    if(!isValidCpfCnpj(cpfCnpj)){alert('Informe um CPF ou CNPJ válido para gerar o Pix.');document.getElementById('walletCpfCnpj')?.focus();return;}
+    state.wallet.cpfCnpj=maskCpfCnpj(cpfCnpj);
     state.walletBusy=true;render();
     try{
-        const {data,error}=await servimaisSupabase.functions.invoke('asaas-create-pix',{body:{amountCents:Math.round(amount*100)}});
+        const {data,error}=await servimaisSupabase.functions.invoke('asaas-create-pix',{body:{amountCents:Math.round(amount*100),cpfCnpj}});
         if(error) throw error;
         if(data?.error) throw new Error(data.error);
         state.walletPix={...data,amountCents:Math.round(amount*100)};
