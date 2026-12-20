@@ -1393,6 +1393,8 @@ let state = {
     rateStars: 0,
     rateText: "",
     openChat: null,
+    notificationOpen: false,
+    navigationStack: [],
     chatMessages: {
         1: [{ from: "them", text: "Chego em 15 minutos!" }, { from: "me", text: "Perfeito, te espero." }],
         2: [{ from: "them", text: "Combinado, até amanhã." }],
@@ -2687,7 +2689,7 @@ function renderMensagensScreen() {
     `;
     chats.forEach(c => {
         html += `
-            <button onclick="state.openChat=${c.id};render()" class="flex items-center gap-3 py-3 border-b" style="border-color:rgba(247,184,23,.34);background:none;border-left:none;border-right:none;border-top:none;cursor:pointer;width:100%;text-align:left;">
+            <button onclick="openChat(${c.id})" class="flex items-center gap-3 py-3 border-b" style="border-color:rgba(247,184,23,.34);background:none;border-left:none;border-right:none;border-top:none;cursor:pointer;width:100%;text-align:left;">
                 ${avatarHtml(c.seed, 46)}
                 <div class="flex-1 min-w-0 text-left">
                     <div class="flex items-center justify-between">
@@ -3240,6 +3242,7 @@ function render() {
     }
 
     if (navigator.onLine === false) finalHtml = '<div style="padding:10px 14px;background:#5b3510;color:#ffe0a3;text-align:center;font-size:12px;font-weight:700;">Sem conexão com a internet. Ative os dados móveis ou conecte-se ao Wi-Fi para usar os recursos online.</div>' + finalHtml;
+    if (state.notificationOpen) finalHtml += renderNotificationModal();
     container.innerHTML = finalHtml;
 
     const scrollArea = container.querySelector('.scroll-area');
@@ -3363,7 +3366,37 @@ function bindFormInputs() {
 // MENU, DOCUMENTOS LEGAIS E TIMELINE
 // ============================================================
 window.openAppMenu = function() { state.screen = 'menu'; render(); };
-window.showNotifications = function() { alert('Você não tem notificações novas.'); };
+function renderNotificationModal() {
+    return `
+      <div role="dialog" aria-modal="true" aria-labelledby="chamoNotificationsTitle"
+        onclick="if(event.target===this)closeNotifications()"
+        style="position:fixed;inset:0;z-index:9999;background:rgba(3,5,10,.78);backdrop-filter:blur(8px);display:flex;align-items:flex-end;justify-content:center;padding:16px;">
+        <section style="width:min(100%,520px);max-height:82vh;overflow:auto;background:#111318;border:1px solid rgba(247,184,23,.28);border-radius:24px 24px 18px 18px;box-shadow:0 24px 80px rgba(0,0,0,.55);padding:20px;color:#fff;">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:18px;">
+            <div style="display:flex;align-items:center;gap:12px;">
+              <div style="width:42px;height:42px;border-radius:14px;background:rgba(247,184,23,.13);display:grid;place-items:center;color:#f7b817;font-size:18px;"><i class="fas fa-bell"></i></div>
+              <div><p style="font-size:10px;letter-spacing:1.5px;color:#f7b817;font-weight:800;margin:0 0 3px;">CENTRAL CHAMÔ</p><h2 id="chamoNotificationsTitle" style="font-size:19px;font-weight:800;margin:0;">Notificações</h2></div>
+            </div>
+            <button type="button" aria-label="Fechar notificações" onclick="closeNotifications()" style="width:36px;height:36px;border:1px solid rgba(255,255,255,.12);border-radius:50%;background:#1b1e25;color:#fff;font-size:17px;"><i class="fas fa-times"></i></button>
+          </div>
+          <div style="border:1px solid rgba(255,255,255,.08);background:linear-gradient(145deg,rgba(247,184,23,.07),rgba(255,255,255,.02));border-radius:18px;padding:26px 18px;text-align:center;">
+            <div style="width:58px;height:58px;border-radius:20px;background:rgba(247,184,23,.12);color:#f7b817;display:grid;place-items:center;font-size:24px;margin:0 auto 14px;"><i class="fas fa-inbox"></i></div>
+            <h3 style="font-size:15px;font-weight:800;margin:0 0 7px;">Tudo em dia por aqui</h3>
+            <p style="font-size:12px;line-height:1.6;color:rgba(255,255,255,.62);margin:0;">Quando houver atualizações dos seus pedidos, mensagens ou avisos importantes, elas aparecerão nesta central.</p>
+          </div>
+          <p style="font-size:10px;color:rgba(255,255,255,.35);text-align:center;margin:14px 0 0;">As notificações serão exibidas dentro do aplicativo.</p>
+        </section>
+      </div>`;
+}
+window.showNotifications = function() {
+    state.notificationOpen = true;
+    window.history.pushState({ chamoNotifications: true }, '', window.location.href);
+    render();
+};
+window.closeNotifications = function() {
+    state.notificationOpen = false;
+    render();
+};
 window.openLegal = async function(type) {
     state.legalType = ['terms_of_use','privacy_policy','company_policies'].includes(type) ? type : 'terms_of_use';
     state.screen = 'legal';
@@ -3429,14 +3462,53 @@ window.publishChamôPost=async function(){
 // ACTIONS
 // ============================================================
 
+if (!window.__chamoHistoryInitialized) {
+    window.history.replaceState({ chamoRoot: true }, '', window.location.href);
+    window.history.pushState({ chamoRoot: true }, '', window.location.href);
+    window.__chamoHistoryInitialized = true;
+}
+window.addEventListener('popstate', function() {
+    if (state.notificationOpen) {
+        state.notificationOpen = false;
+    } else if (state.openChat) {
+        state.openChat = null;
+        state.draft = '';
+    } else if (state.showServiceForm) {
+        state.showServiceForm = false;
+        state.selectedService = null;
+    } else if (state.profileId) {
+        state.profileId = null;
+    } else if (state.rateTarget) {
+        state.rateTarget = null;
+        state.rateStars = 0;
+    } else if (state.navigationStack.length) {
+        state.screen = state.navigationStack.pop();
+    } else if (state.screen !== 'home') {
+        state.screen = 'home';
+    }
+    window.history.pushState({ chamoRoot: true }, '', window.location.href);
+    render();
+});
 window.goToScreen = function(screen) {
+    if (screen !== state.screen) {
+        state.navigationStack.push(state.screen);
+        if (state.navigationStack.length > 30) state.navigationStack.shift();
+        window.history.pushState({ chamoScreen: screen }, '', window.location.href);
+    }
     state.screen = screen;
     state.profileId = null;
     state.showServiceForm = false;
+    state.openChat = null;
     render();
     if (screen === 'wallet') loadWalletData().then(render);
     if (screen === 'feed') loadChamôFeed().then(render);
     if (screen === 'pedidos' && SERVIMAIS_CLOUD_ENABLED) loadChamôCloudRequests().then(render).catch(e => console.warn('Falha ao atualizar pedidos:',e));
+};
+window.openChat = function(id) {
+    state.openChat = Number(id);
+    state.draft = '';
+    window.history.pushState({ chamoChat: Number(id) }, '', window.location.href);
+    render();
 };
 
 window.setMode = function(mode) {
