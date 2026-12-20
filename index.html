@@ -824,9 +824,9 @@ input, textarea, select { border-radius:14px!important; }
 @keyframes chamo-line-in { to{width:150px} }
 .chamo-brand-hero { margin:0 18px 18px; overflow:hidden; border-radius:22px; border:1px solid rgba(247,184,23,.25); box-shadow:0 12px 32px rgba(0,0,0,.26); }
 .chamo-brand-hero img { display:block; width:100%; height:auto; aspect-ratio:3/2; object-fit:cover; }
-.chamo-brand-poster-fallback{aspect-ratio:3/2;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;background:radial-gradient(ellipse at 50% 35%,rgba(247,184,23,.23),transparent 58%),linear-gradient(135deg,#262117,#111114 70%);color:#fff}.chamo-poster-mark{font-size:64px;font-weight:950;line-height:1;color:#2878F0;text-shadow:0 0 25px rgba(247,184,23,.2)}.chamo-poster-mark span{font-size:35px;margin-left:-8px}.chamo-brand-poster-fallback strong{font-size:28px;letter-spacing:-1px}.chamo-brand-poster-fallback small{font-size:9px;letter-spacing:3px;color:#bcb6a5}
+.chamo-brand-poster-fallback{aspect-ratio:3/2;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;background:radial-gradient(ellipse at 50% 35%,rgba(247,184,23,.23),transparent 58%),linear-gradient(135deg,#262117,#111114 70%);color:#fff}.chamo-poster-mark{font-size:64px;font-weight:950;line-height:1;color:#F7B817;text-shadow:0 0 25px rgba(247,184,23,.2)}.chamo-poster-mark span{font-size:35px;margin-left:-8px}.chamo-brand-poster-fallback strong{font-size:28px;letter-spacing:-1px}.chamo-brand-poster-fallback small{font-size:9px;letter-spacing:3px;color:#bcb6a5}
 @media (prefers-reduced-motion: reduce) { *,*::before,*::after { animation-duration:.01ms!important; animation-iteration-count:1!important; scroll-behavior:auto!important; transition-duration:.01ms!important; } #chamo-splash { display:flex!important; } .chamo-hammer,.chamo-logo-hammer { animation:none!important; } }
-.logo.chamo-logo-visible,.logo.chamo-logo-visible span { color:#2878F0!important; }
+.logo.chamo-logo-visible,.logo.chamo-logo-visible span { color:#F7B817!important; }
 .chamo-logo-hammer { animation:chamo-logo-hammer-tap 1.05s ease-in-out infinite; }
 @keyframes chamo-logo-hammer-tap { 0%,100%{transform:rotate(0)} 38%{transform:rotate(-18deg)} 58%{transform:rotate(6deg)} 76%{transform:rotate(-4deg)} }
 /* Acabamento dourado consistente sem alterar o layout. */
@@ -917,6 +917,27 @@ label { color:#B7C9E2; }
 .menu-link:active,.nav-item:active,.header-menu-btn:active { transform:scale(.98); }
 @media(max-width:390px){.nav-item{font-size:9px}.nav-item i{font-size:17px}.menu-copy strong{font-size:12.5px}}
 
+
+/* Chamô — identidade dourada e acabamento visual dos favoritos. */
+#chamo-splash { background:radial-gradient(ellipse at 50% 43%,#302713 0%,#11100d 49%,#050506 100%); }
+.chamo-house-mark { filter:drop-shadow(0 0 24px rgba(247,184,23,.48)); }
+.chamo-hammer,.chamo-logo-hammer { transform-box:fill-box; transform-origin:52% 72%; }
+.chamo-hammer { animation:chamo-hammer-lift-hit 1.15s .55s cubic-bezier(.22,.75,.25,1) infinite; }
+@keyframes chamo-hammer-lift-hit { 0%,100%{transform:rotate(0) translateY(0)} 28%{transform:rotate(-23deg) translateY(-3px)} 48%{transform:rotate(8deg) translateY(1px)} 62%{transform:rotate(-5deg)} 76%{transform:rotate(0)} }
+.chamo-logo-hammer { animation:chamo-logo-lift-hit 1.15s ease-in-out infinite; }
+@keyframes chamo-logo-lift-hit { 0%,100%{transform:rotate(0) translateY(0)} 30%{transform:rotate(-20deg) translateY(-1px)} 52%{transform:rotate(7deg)} 68%{transform:rotate(-3deg)} }
+.logo.chamo-logo-visible,.logo.chamo-logo-visible span { color:#F7B817!important; }
+.chamo-poster-mark { color:#F7B817!important; }
+#favoritosScroll > div[onclick^="openProfile"], .px-5.pt-3.pb-4 > div[onclick^="openProfile"] {
+ background:linear-gradient(135deg,rgba(247,184,23,.13),rgba(255,255,255,.035) 62%,rgba(247,184,23,.07))!important;
+ border:1px solid rgba(255,211,91,.62)!important; border-radius:19px!important;
+ box-shadow:0 8px 22px rgba(0,0,0,.20),inset 0 1px 0 rgba(255,239,190,.10);
+ backdrop-filter:blur(12px); -webkit-backdrop-filter:blur(12px);
+ transition:border-color .22s ease,background .22s ease,transform .22s ease,box-shadow .22s ease;
+}
+#favoritosScroll button[onclick*="toggleFavorite"], .px-5.pt-3.pb-4 button[onclick*="toggleFavorite"],
+#favoritosScroll button[onclick*="toggleFavorite"] i, .px-5.pt-3.pb-4 button[onclick*="toggleFavorite"] i { color:#F7B817!important; }
+
 </style>
 </head>
 <body>
@@ -927,12 +948,13 @@ label { color:#B7C9E2; }
     <div class="chamo-mark-stage">
       <div class="chamo-letter-c">C</div>
       <svg class="chamo-house-mark" viewBox="0 0 120 120" fill="none" aria-hidden="true">
-        <path d="M12 54L60 14L108 54" stroke="#2878F0" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
-        <path d="M25 49V103H95V49" stroke="#2878F0" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
-        <g class="chamo-hammer" style="transform-box:fill-box;transform-origin:52% 70%;">
-          <path d="M43 82L72 53M65 49L79 63M39 86L50 99" stroke="#fff" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M12 54L60 14L108 54" stroke="#F7B817" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M25 49V103H95V49" stroke="#F7B817" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+        <g class="chamo-hammer" style="transform-box:fill-box;transform-origin:52% 72%;">
+          <path d="M18 5L22 9L17 14L13 10Z" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M15 12L5 22" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round"/>
         </g>
-        <path d="M38 100H82" stroke="#2878F0" stroke-width="7" stroke-linecap="round"/>
+        <path d="M38 100H82" stroke="#F7B817" stroke-width="7" stroke-linecap="round"/>
       </svg>
     </div>
     <div class="chamo-splash-name">Cham<span>ô</span></div>
@@ -1314,14 +1336,14 @@ function toggleAvatar3D() {
 function renderLogo(size = 19) {
     return `<div class="logo chamo-logo-visible">
         <svg width="${size+7}" height="${size+3}" viewBox="0 0 26 22" fill="none" aria-label="Chamô">
-            <path d="M1 11L13 2L25 11" stroke="#2878F0" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" />
-            <path d="M6 10.5V21H20V10.5" stroke="#2878F0" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" />
+            <path d="M1 11L13 2L25 11" stroke="#F7B817" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" />
+            <path d="M6 10.5V21H20V10.5" stroke="#F7B817" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" />
             <g class="chamo-logo-hammer" style="transform-box:fill-box;transform-origin:50% 85%">
-              <path d="M10 16L15.4 10.7M14.3 9.7L17.2 12.6" stroke="#FFF0B8" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
-              <path d="M13.8 9.1L16.2 7.2L18.2 9.2L16.3 11.2Z" fill="#2878F0" stroke="#2878F0" stroke-width=".7" stroke-linejoin="round" />
+              <path d="M10 16L15.4 10.7M14.3 9.7L17.2 12.6" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+              <path d="M13.8 9.1L16.2 7.2L18.2 9.2L16.3 11.2Z" fill="none" stroke="#FFFFFF" stroke-width=".7" stroke-linejoin="round" />
             </g>
         </svg>
-        <span style="color:#2878F0!important;text-shadow:0 0 12px rgba(247,184,23,.16)">Cham<span style="color:#2878F0">ô</span></span>
+        <span style="color:#F7B817!important;text-shadow:0 0 12px rgba(247,184,23,.16)">Cham<span style="color:#F7B817">ô</span></span>
     </div>`;
 }
 
@@ -1550,7 +1572,7 @@ function renderFavoritosContent() {
                         <div class="mt-0-5">${starRow(p.rating, p.count)}</div>
                     </div>
                     <button onclick="event.stopPropagation();toggleFavorite('${p.id}')" style="background:none;border:none;cursor:pointer;color:#2878F0;font-size:17px;">
-                        <i class="fas fa-heart" style="color:#2878F0;"></i>
+                        <i class="fas fa-heart" style="color:#F7B817;"></i>
                     </button>
                 </div>
             `;
@@ -3377,7 +3399,7 @@ bootstrapChamo();
 window.setTimeout(() => {
     const splash = document.getElementById('chamo-splash');
     if (splash) splash.classList.add('is-gone');
-}, 1600);
+}, 6000);
 </script>
 
 </body>
