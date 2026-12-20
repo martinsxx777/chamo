@@ -2399,7 +2399,7 @@ function renderFreelancerPedidos() {
         </article>`;
       });
     } else {
-      html += `<div class="empty-state"><i class="fas fa-cloud"></i><h4>Modo demonstração</h4><p>Pedidos de exemplo não são pedidos reais. Entre na conta conectada para ver solicitações reais.</p></div>`;
+      html += `<div class="empty-state"><i class="fas fa-cloud"></i><h4>Nenhuma solicitação disponível</h4><p>Quando houver pedidos reais, eles aparecerão aqui.</p></div>`;
     }
     html += `</div>`;
     return html;
@@ -2582,7 +2582,7 @@ function renderHomeContratante() {
         ${renderTopBar("openAppMenu()", "showNotifications()")}
         ${renderLocationBarWithButton(state.address)}
         <div class="scroll-area pb-3" id="homeScroll">
-            <section class="customer-welcome"><div><span class="customer-eyebrow">CHAMÔ · FAST SERVICES</span><h2>O que você precisa hoje?</h2><p>Escolha o que você precisa e encontre o profissional certo.</p></div><span class="customer-welcome-icon"><i class="fas fa-location-arrow"></i></span></section>
+            <div class="chamo-brand-hero chamo-brand-poster-fallback" role="img" aria-label="Chamô Fast Services — profissionais qualificados, atendimento rápido e serviços em um só lugar"><div class="chamo-poster-mark">C<span>⌂</span></div><strong>Chamô</strong><small>FAST SERVICES</small></div>
             ${renderSlides()}
             ${renderContratanteTabs()}
             ${renderContratanteTabContent()}
@@ -2657,7 +2657,7 @@ function renderSlides() {
     `).join('');
 
     return `
-        <div class="mx-5 rounded-2xl overflow-hidden relative" style="background:linear-gradient(135deg,#F3E3C3 0%,#E7C98E 52%,#D9B36B 100%);border:1px solid rgba(111,75,31,.22);box-shadow:0 10px 24px rgba(52,35,15,.14);">
+        <div class="mx-5 rounded-2xl overflow-hidden relative" style="background:#2878F0;">
             <div class="slide-container">
                 <div class="slide-track" id="slideTrack" style="transform:translateX(-${state.slideIndex * 100}%)">
                     ${slidesHtml}
