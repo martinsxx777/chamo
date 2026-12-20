@@ -3072,6 +3072,8 @@ window.requestMandatoryLocation = async function() {
         const latitude = position.coords.latitude;
         const longitude = position.coords.longitude;
         state.gpsCoordinates = { latitude, longitude, accuracy: position.coords.accuracy, capturedAt: new Date().toISOString() };
+        state.user.gpsLatitude = latitude;
+        state.user.gpsLongitude = longitude;
         state.address = `Localização GPS: ${latitude.toFixed(5)}, ${longitude.toFixed(5)}`;
         state.locationGranted = true;
         state.isLocating = false;
@@ -3235,6 +3237,7 @@ function render() {
         finalHtml = modePill + content + bottomNav;
     }
 
+    if (navigator.onLine === false) finalHtml = '<div style="padding:10px 14px;background:#5b3510;color:#ffe0a3;text-align:center;font-size:12px;font-weight:700;">Sem conexão com a internet. Ative os dados móveis ou conecte-se ao Wi-Fi para usar os recursos online.</div>' + finalHtml;
     container.innerHTML = finalHtml;
 
     const scrollArea = container.querySelector('.scroll-area');
