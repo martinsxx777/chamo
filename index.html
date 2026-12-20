@@ -1709,9 +1709,15 @@ async function loadChamôCloudUser(authUser) {
         cnpj: profile?.cnpj || metadata.cnpj || '',
         cpfCnpj: profile?.cpf_cnpj || profile?.cnpj || metadata.cpf_cnpj || metadata.cnpj || '',
         companyVerified: profile?.company_verified === true,
+        vehicleType: profile?.vehicle_type || '',
+        vehicleModel: profile?.vehicle_model || '',
+        vehiclePlate: profile?.vehicle_plate || '',
+        deliveryVerification: {status:'not_submitted'},
         faceVerified: false,
         docVerified: false
     };
+    const {data:vehicleVerification,error:vehicleVerificationError}=await servimaisSupabase.rpc('get_my_delivery_vehicle_verification');
+    if(!vehicleVerificationError && vehicleVerification) state.user.deliveryVerification=vehicleVerification;
     const {data:adminFlag,error:adminFlagError}=await servimaisSupabase.rpc('chamo_is_admin');
     state.user.isAdmin=!adminFlagError && adminFlag===true;
     state.mode = (roles.contratante || roles.empresa) ? 'contratar' : 'trabalhar';
@@ -2078,7 +2084,7 @@ function renderCustomerDeliveries() {
           </select>
           <div class="grid-cols-2 gap-2 mt-3">
             <div><label class="delivery-muted">Peso (kg)</label><input id="deliveryWeightKg" class="delivery-field" type="number" min="0.1" step="0.1" placeholder="Ex.: 5" /></div>
-            <div><label class="delivery-muted">Veículo necessário</label><select id="deliveryVehicle" class="delivery-field"><option value="qualquer">A definir</option><option value="moto">Moto</option><option value="carro">Carro</option><option value="utilitario">Utilitário</option><option value="van">Van</option></select></div>
+            <div><label class="delivery-muted">Modalidade de entrega</label><select id="deliveryVehicle" class="delivery-field" required><option value="moto">Moto</option><option value="bike">Bicicleta · R$ 7,00 fixos</option><option value="carro">Carro</option><option value="utilitario">Utilitário</option><option value="van">Van</option><option value="outro">Outro veículo motorizado</option></select></div>
           </div>
           <div class="grid-cols-3 gap-2 mt-2">
             <div><label class="delivery-muted">Comprimento (cm)</label><input id="deliveryLengthCm" class="delivery-field" type="number" min="0.1" placeholder="40" /></div>
@@ -2088,7 +2094,7 @@ function renderCustomerDeliveries() {
           <label class="delivery-muted block mt-3">Observações</label>
           <textarea id="deliveryNotes" class="delivery-field" rows="2" placeholder="O que será transportado?"></textarea>
           <button class="btn-yellow mt-4" style="width:100%" onclick="submitDeliveryRequest()"><i class="fas fa-route mr-2"></i> Calcular rota e publicar entrega</button>
-          <p class="delivery-muted mt-2">A distância é calculada pela rota viária. O profissional verá apenas uma localização aproximada até aceitar o pedido.</p>
+          <p class="delivery-muted mt-2">Bicicleta: R$ 7,00 fixos, sem cobrança por quilômetro. Moto, carro, utilitário, van e outros veículos motorizados: R$ 5,00 por km. Profissionais motorizados só recebem entregas após aprovação de identidade, CNH, CRLV e comprovante de regularidade do veículo.</p>
         </section>
       </div>`;
 }
@@ -2297,31 +2303,120 @@ function renderFreelancerMapTab() {
 }
 
 function renderFreelancerDeliveries() {
-    setTimeout(() => loadDeliveryMarketplace(), 150);
+    const v=state.user?.deliveryVerification||{status:'not_submitted'};
+    const bike=state.user?.vehicleType==='bike';
+    const approved=v.status==='approved' && v.vehicle_type===state.user?.vehicleType;
+    const canReceive=bike||approved;
+    if(canReceive) setTimeout(()=>loadDeliveryMarketplace(),150);
+    const statusText={not_submitted:'Ainda não enviado',pending:'Em análise',approved:'Aprovado',rejected:'Reprovado'};
     return `
       <div class="px-5 pt-3 pb-4">
         <section class="wallet-panel">
           <div class="flex items-center justify-between mb-2">
-            <div><h3 style="font-size:17px;color:#fff;font-weight:800">Entregas disponíveis</h3><p class="delivery-muted">Solicitações de entrega publicadas por clientes próximos</p></div>
-            <i class="fas fa-map-location-dot" style="color:var(--yellow);font-size:22px"></i>
+            <div><h3 style="font-size:17px;color:#fff;font-weight:800">Entregas</h3><p class="delivery-muted">Escolha sua modalidade e siga a orientação para liberar o recebimento.</p></div>
+            <i class="fas fa-box" style="color:var(--yellow);font-size:22px"></i>
           </div>
-          <label class="delivery-muted">Raio de busca</label>
-          <select id="deliveryRadiusSelect" class="delivery-field" onchange="changeDeliveryRadius(this.value)">
-            ${[1,2,3,4,5,6,7,8,9,10,20,30,40,50,60,70,80].map(n=>`<option value="${n}" ${state.deliveryRadiusKm===n?'selected':''}>${n} km</option>`).join('')}
-          </select>
-          <button class="wallet-action primary mt-2" style="width:100%" onclick="loadDeliveryMarketplace(true)"><i class="fas fa-location-crosshairs"></i> Atualizar pelo meu GPS</button>
-          
-          <div class="flex items-center justify-between mt-4"><strong style="color:#fff">Entregas disponíveis</strong><span id="deliveryResultCount" class="delivery-muted">Buscando...</span></div>
-          <div id="providerDeliveryList"><p class="delivery-muted mt-3">Buscando pedidos reais na sua região...</p></div>
+          <div class="delivery-card">
+            <strong style="color:#fff">Etapa 1 · Escolha como vai entregar</strong>
+            <p class="delivery-muted mt-1">Bicicleta: liberação imediata, sem CNH, placa ou documentos do veículo.</p>
+            <button class="wallet-action ${bike?'secondary':'primary'} mt-2" style="width:100%" onclick="activateBikeDeliveries()">${bike?'Bicicleta selecionada':'Ativar entregas de bicicleta'}</button>
+            <p class="delivery-muted mt-2">Moto, carro, utilitário, van e outro veículo motorizado: exige cadastro completo e aprovação documental antes de aparecerem entregas disponíveis.</p>
+          </div>
+          ${!bike? `
+          <div class="delivery-card mt-3">
+            <div class="flex items-center justify-between gap-2"><strong style="color:#fff">Etapa 2 · Documentação do veículo motorizado</strong><span class="badge ${v.status==='approved'?'badge-green':v.status==='rejected'?'badge-red':'badge-yellow'}">${statusText[v.status]||'Não enviado'}</span></div>
+            ${v.status==='pending'?'<p class="delivery-muted mt-2">Recebemos seus documentos. Enquanto a equipe analisa, você continua podendo trabalhar nas outras modalidades, mas não pode aceitar entregas motorizadas.</p>':''}
+            ${v.status==='approved'?'<p class="delivery-muted mt-2">Documentação aprovada. Veículo: '+esc(v.vehicle_type)+' · '+esc(v.vehicle_model)+' · placa '+esc(v.vehicle_plate)+'.</p>':''}
+            ${v.status==='rejected'?'<p class="delivery-muted mt-2" style="color:#ffb4a9">Pendência: '+esc(v.review_notes||'Revise os documentos e envie novamente.')+'</p>':''}
+            <ol class="delivery-muted mt-3" style="padding-left:20px;list-style:decimal">
+              <li>Informe nome completo, CPF e número da CNH válida.</li>
+              <li>Envie documento de identidade, CNH e CRLV digital do veículo.</li>
+              <li>Envie também consulta/certidão atualizada do Detran que demonstre a situação regular, sem multas ou restrições pendentes.</li>
+              <li>Aguarde a análise. A entrega motorizada só é liberada após aprovação.</li>
+            </ol>
+            <p class="delivery-muted mt-2">Aceitamos PDF, JPG, PNG ou WebP, até 10 MB por arquivo. Os documentos ficam em armazenamento privado e só você e a administração podem acessá-los.</p>
+            <label class="delivery-muted block mt-3">Nome completo</label><input id="deliveryVerifyFullName" class="delivery-field" maxlength="120" value="${esc(v.full_name||state.user?.name||'')}" placeholder="Nome conforme documento">
+            <label class="delivery-muted block mt-2">CPF</label><input id="deliveryVerifyCpf" class="delivery-field" inputmode="numeric" maxlength="14" value="${esc(v.cpf||'')}" placeholder="000.000.000-00">
+            <label class="delivery-muted block mt-2">Número da CNH</label><input id="deliveryVerifyCnh" class="delivery-field" inputmode="numeric" maxlength="11" value="${esc(v.cnh_number||'')}" placeholder="Número de registro da CNH">
+            <label class="delivery-muted block mt-2">Tipo de veículo</label><select id="deliveryVerifyVehicleType" class="delivery-field">
+              <option value="moto" ${v.vehicle_type==='moto'?'selected':''}>Moto</option><option value="carro" ${v.vehicle_type==='carro'?'selected':''}>Carro</option><option value="utilitario" ${v.vehicle_type==='utilitario'?'selected':''}>Utilitário</option><option value="van" ${v.vehicle_type==='van'?'selected':''}>Van</option><option value="outro" ${v.vehicle_type==='outro'?'selected':''}>Outro veículo motorizado</option>
+            </select>
+            <label class="delivery-muted block mt-2">Modelo / identificação</label><input id="deliveryVerifyModel" class="delivery-field" maxlength="60" value="${esc(v.vehicle_model||'')}" placeholder="Ex.: Honda CG 160">
+            <label class="delivery-muted block mt-2">Placa</label><input id="deliveryVerifyPlate" class="delivery-field" maxlength="10" value="${esc(v.vehicle_plate||'')}" placeholder="ABC1D23">
+            <label class="delivery-muted block mt-3">Documento de identidade (RG ou documento oficial)</label><input id="deliveryVerifyIdentityFile" class="delivery-field" type="file" accept=".pdf,image/jpeg,image/png,image/webp">
+            <label class="delivery-muted block mt-3">CNH (frente/verso ou CNH digital)</label><input id="deliveryVerifyCnhFile" class="delivery-field" type="file" accept=".pdf,image/jpeg,image/png,image/webp">
+            <label class="delivery-muted block mt-3">CRLV digital do veículo</label><input id="deliveryVerifyCrlvFile" class="delivery-field" type="file" accept=".pdf,image/jpeg,image/png,image/webp">
+            <label class="delivery-muted block mt-3">Consulta/certidão de regularidade do Detran (multas e restrições)</label><input id="deliveryVerifyRegularityFile" class="delivery-field" type="file" accept=".pdf,image/jpeg,image/png,image/webp">
+            <button class="wallet-action primary mt-3" style="width:100%" onclick="submitDeliveryVehicleVerification()">Enviar documentos para análise</button>
+            <p class="delivery-muted mt-2">A análise documental é feita pela administração. O envio do CRLV, sozinho, não comprova ausência de multas; por isso pedimos a consulta de regularidade do Detran.</p>
+          </div>`:`
+          <div class="delivery-card mt-3"><strong style="color:#fff">Etapa 2 · Acesso liberado para bicicleta</strong><p class="delivery-muted mt-1">Você pode receber entregas de bicicleta sem enviar documentos de veículo.</p></div>`}
+          ${canReceive?`
+          <div class="delivery-card mt-3">
+            <strong style="color:#fff">Entregas disponíveis</strong>
+            <label class="delivery-muted block mt-2">Raio de busca</label>
+            <select id="deliveryRadiusSelect" class="delivery-field" onchange="changeDeliveryRadius(this.value)">
+              ${[1,2,3,4,5,6,7,8,9,10,20,30,40,50,60,70,80].map(n=>`<option value="${n}" ${state.deliveryRadiusKm===n?'selected':''}>${n} km</option>`).join('')}
+            </select>
+            <button class="wallet-action primary mt-2" style="width:100%" onclick="loadDeliveryMarketplace(true)"><i class="fas fa-location-crosshairs"></i> Atualizar pelo meu GPS</button>
+            <div class="flex items-center justify-between mt-4"><strong style="color:#fff">Pedidos próximos</strong><span id="deliveryResultCount" class="delivery-muted">Buscando...</span></div>
+            <div id="providerDeliveryList"><p class="delivery-muted mt-3">Buscando pedidos reais na sua região...</p></div>
+          </div>`:'<div class="delivery-card mt-3"><strong style="color:#fff">Entregas motorizadas bloqueadas</strong><p class="delivery-muted mt-1">Conclua o cadastro e aguarde a aprovação dos documentos. Isso não bloqueia suas outras modalidades de serviço.</p></div>'}
         </section>
       </div>`;
 }
+window.activateBikeDeliveries=async function(){
+ try{
+  const {error}=await servimaisSupabase.rpc('set_professional_vehicle',{p_vehicle_type:'bike',p_vehicle_model:'Bicicleta',p_vehicle_plate:''});
+  if(error)throw error;
+  state.user.vehicleType='bike';state.user.vehicleModel='Bicicleta';state.user.vehiclePlate='';
+  alert('Entregas de bicicleta liberadas. Você não precisa enviar CNH, placa ou CRLV.');
+  renderHomeFreelancerTab();
+ }catch(e){alert(e.message||'Não foi possível ativar entregas de bicicleta.');}
+};
+window.submitDeliveryVehicleVerification=async function(){
+ const get=id=>document.getElementById(id);
+ const values={fullName:get('deliveryVerifyFullName')?.value.trim(),cpf:get('deliveryVerifyCpf')?.value.trim(),cnh:get('deliveryVerifyCnh')?.value.trim(),type:get('deliveryVerifyVehicleType')?.value,model:get('deliveryVerifyModel')?.value.trim(),plate:get('deliveryVerifyPlate')?.value.trim()};
+ if(!values.fullName||!values.cpf||!values.cnh||!values.model||!values.plate){alert('Preencha todos os dados pessoais e do veículo.');return;}
+ const specs=[['identity','deliveryVerifyIdentityFile','Documento de identidade'],['cnh','deliveryVerifyCnhFile','CNH'],['crlv','deliveryVerifyCrlvFile','CRLV'],['regularity','deliveryVerifyRegularityFile','Certidão do Detran']];
+ const files={};for(const [key,id,label] of specs){files[key]=get(id)?.files?.[0];if(!files[key]){alert('Anexe o arquivo: '+label+'.');return;}if(files[key].size>10*1024*1024){alert(label+': o arquivo deve ter até 10 MB.');return;}if(!['application/pdf','image/jpeg','image/png','image/webp'].includes(files[key].type)){alert(label+': formato não permitido.');return;}}
+ const button=document.querySelector('button[onclick="submitDeliveryVehicleVerification()"]');if(button){button.disabled=true;button.textContent='Enviando documentos...';}
+ const uploaded=[];
+ try{
+  const paths={};const base=state.user.id+'/delivery-verification/'+Date.now()+'-'+crypto.randomUUID();
+  for(const [key,id] of specs){const file=files[key];const ext=file.type==='application/pdf'?'pdf':file.type==='image/png'?'png':file.type==='image/webp'?'webp':'jpg';const path=base+'-'+key+'.'+ext;
+   const {error}=await servimaisSupabase.storage.from('chamo-identity').upload(path,file,{contentType:file.type,upsert:false});
+   if(error)throw error;paths[key]=path;uploaded.push(path);
+  }
+  const {error}=await servimaisSupabase.rpc('submit_delivery_vehicle_verification',{
+   p_full_name:values.fullName,p_cpf:values.cpf,p_cnh_number:values.cnh,p_vehicle_type:values.type,
+   p_vehicle_model:values.model,p_vehicle_plate:values.plate,
+   p_identity_path:paths.identity,p_cnh_path:paths.cnh,p_crlv_path:paths.crlv,p_regularity_path:paths.regularity
+  });
+  if(error)throw error;
+  const {data}=await servimaisSupabase.rpc('get_my_delivery_vehicle_verification');
+  state.user.deliveryVerification=data||{status:'pending'};
+  alert('Documentos enviados. Sua documentação ficará em análise. Você continuará podendo trabalhar nas outras modalidades, mas as entregas motorizadas só serão liberadas após aprovação.');
+  renderHomeFreelancerTab();
+ }catch(e){
+  if(uploaded.length)try{await servimaisSupabase.storage.from('chamo-identity').remove(uploaded);}catch(_){}
+  alert(e.message||'Não foi possível enviar os documentos.');
+ }finally{if(button){button.disabled=false;button.textContent='Enviar documentos para análise';}}
+};
 
 window.changeDeliveryRadius = function(value) {
   state.deliveryRadiusKm = Number(value) || 10;
   loadDeliveryMarketplace();
 };
 window.loadDeliveryMarketplace = async function(forceGps=false) {
+  const verification=state.user?.deliveryVerification||{status:'not_submitted'};
+  const deliveryAllowed=state.user?.vehicleType==='bike'||(verification.status==='approved'&&verification.vehicle_type===state.user?.vehicleType);
+  if(!deliveryAllowed){
+    const list=document.getElementById('providerDeliveryList');
+    if(list)list.innerHTML='<p class="delivery-muted mt-3">Entregas motorizadas bloqueadas até a aprovação documental. Você pode continuar usando as outras modalidades.</p>';
+    const count=document.getElementById('deliveryResultCount');if(count)count.textContent='Aguardando aprovação';
+    return;
+  }
   if (!SERVIMAIS_CLOUD_ENABLED || !state.user?.id) {
     const list=document.getElementById('providerDeliveryList');
     if(list) list.innerHTML='<p class="delivery-muted mt-3">Entre na sua conta para consultar entregas reais.</p>';
@@ -2460,6 +2555,8 @@ window.submitDeliveryRequest = async function(){
   const destinationAddress=document.getElementById('deliveryDestinationAddress')?.value.trim();
   if(!pickup||!dest){alert('Marque os dois pontos no mapa: coleta e destino.');return;}
   if(!pickupAddress||!destinationAddress){alert('Informe os dois endereços completos.');return;}
+  const deliveryVehicle=document.getElementById('deliveryVehicle')?.value;
+  if(!['bike','moto','carro','utilitario','van','outro'].includes(deliveryVehicle)){alert('Escolha a modalidade de entrega.');return;}
   const num=id=>document.getElementById(id)?.value||null;
   const button=document.querySelector('#customerDeliveryMap')?.parentElement?.querySelector('button.btn-yellow');
   if(button){button.disabled=true;button.textContent='Calculando rota...';}
@@ -2468,7 +2565,7 @@ window.submitDeliveryRequest = async function(){
       pickupAddress,destinationAddress,pickupLatitude:pickup.latitude,pickupLongitude:pickup.longitude,
       destinationLatitude:dest.latitude,destinationLongitude:dest.longitude,
       weightKg:num('deliveryWeightKg'),lengthCm:num('deliveryLengthCm'),widthCm:num('deliveryWidthCm'),
-      heightCm:num('deliveryHeightCm'),vehicleRequirement:num('deliveryVehicle'),
+      heightCm:num('deliveryHeightCm'),vehicleRequirement:deliveryVehicle,
       notes:'Tipo de encomenda: '+(num('deliveryPackageType')||'Pacote comum')+'\\n'+(num('deliveryNotes')||'')
     }});
     if(error) throw error;
