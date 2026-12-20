@@ -2088,6 +2088,20 @@ function renderContratanteTabs() {
 }
 
 
+function centerActivePrivateTab(){
+    requestAnimationFrame(()=>{
+        const bar=document.querySelector('#homeScroll>.private-tabs');
+        const active=bar?.querySelector('.private-tab.active');
+        if(!bar||!active)return;
+        const barRect=bar.getBoundingClientRect();
+        const activeRect=active.getBoundingClientRect();
+        const target=bar.scrollLeft+(activeRect.left-barRect.left)-(bar.clientWidth-active.clientWidth)/2;
+        const max=Math.max(0,bar.scrollWidth-bar.clientWidth);
+        bar.scrollTo({left:Math.max(0,Math.min(max,target)),behavior:'smooth'});
+    });
+}
+
+
 function setContractorDeliveryFocusMode(active){
     const screen=document.getElementById('screenContainer');
     const app=document.getElementById('app');
@@ -3129,6 +3143,7 @@ function renderHomeContratanteTab() {
     const newTabs = renderContratanteTabs();
     const newContent = renderContratanteTabContent();
     scrollArea.insertAdjacentHTML('beforeend', newTabs + newContent);
+    centerActivePrivateTab();
     // Qualquer aba do contratante abre no topo, sem deixar o conteúdo preso abaixo do cabeçalho e dos slides.
     setContractorDeliveryFocusMode(true);
     scrollArea.scrollTo({top:0,behavior:'smooth'});
@@ -3160,6 +3175,7 @@ function renderHomeFreelancerTab() {
     const newTabs = renderFreelancerTabs();
     const newContent = renderFreelancerTabContent();
     scrollArea.insertAdjacentHTML('beforeend', newTabs + newContent);
+    centerActivePrivateTab();
     // Todas as abas de Trabalhar abrem em tela expandida; o X e o gesto permitem recolher.
     setContractorDeliveryFocusMode(true);
     scrollArea.scrollTo({top:0,behavior:'smooth'});
