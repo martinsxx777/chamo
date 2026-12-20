@@ -52,7 +52,7 @@
             display: none;
         }
         :root {
-            --yellow: #2878F0;
+            --yellow: #F7B817;
             --bg: #0E0E10;
             --card: #19191C;
             --card2: #212125;
@@ -792,7 +792,7 @@
         @media (max-height: 700px) { .app-container { height: 100dvh; min-height: 560px; } }
     
 /* CHAMÔ — identidade visual e microinterações */
-:root { --yellow:#2878F0; --yellow-soft:#69A7FF; --bg:#0B0B0D; --card:#17171A; --border:rgba(247,184,23,.38); }
+:root { --yellow:#F7B817; --yellow-soft:#FFD86A; --bg:#0B0B0D; --card:#17171A; --border:rgba(247,184,23,.38); }
 .app-container { border-radius:38px; box-shadow:0 28px 90px rgba(0,0,0,.72),0 0 0 1px rgba(255,255,255,.055); }
 button, .btn-yellow, .category-card, .pro-card { -webkit-tap-highlight-color:transparent; transition:transform .22s cubic-bezier(.2,.8,.2,1), box-shadow .22s ease, filter .22s ease; }
 button:active, .btn-yellow:active { transform:scale(.965); }
@@ -875,7 +875,7 @@ input, textarea, select, .input-dark, .input-no-render { font-size:16px !importa
     
 
 /* Chamô — identidade azul profundo e refinamento dos campos */
-:root { --yellow:#2878F0; --yellow-soft:#69A7FF; --bg:#07111F; --card:#101D30; --card2:#172941; --border:rgba(65,139,255,.30); --chamo-blue:#2878F0; --chamo-blue-light:#69A7FF; --chamo-navy:#081426; }
+:root { --yellow:#F7B817; --yellow-soft:#FFD86A; --bg:#07111F; --card:#101D30; --card2:#172941; --border:rgba(65,139,255,.30); --chamo-blue:#2878F0; --chamo-blue-light:#69A7FF; --chamo-navy:#081426; }
 body { background:#050D19; color:#EAF2FF; }
 .app-container { background:linear-gradient(180deg,#091629 0%,#07111F 100%); }
 .bottom-nav { background:rgba(7,17,31,.98); border-top:1px solid rgba(65,139,255,.24); padding:9px 3px max(8px,env(safe-area-inset-bottom)); gap:1px; }
@@ -921,7 +921,7 @@ label { color:#B7C9E2; }
 /* Chamô — identidade dourada e acabamento visual dos favoritos. */
 #chamo-splash { background:radial-gradient(ellipse at 50% 43%,#302713 0%,#11100d 49%,#050506 100%); }
 .chamo-house-mark { filter:drop-shadow(0 0 24px rgba(247,184,23,.48)); }
-.chamo-hammer { transform-box:fill-box; transform-origin:56px 12px; }
+.chamo-hammer { transform-box:fill-box; transform-origin:50% 78%; }
 .chamo-hammer { animation:chamo-hammer-lift-hit 1.15s .55s cubic-bezier(.22,.75,.25,1) infinite; }
 @keyframes chamo-hammer-lift-hit { 0%,100%{transform:rotate(0) translateY(0)} 28%{transform:rotate(-23deg) translateY(-3px)} 48%{transform:rotate(8deg) translateY(1px)} 62%{transform:rotate(-5deg)} 76%{transform:rotate(0)} }
 .chamo-logo-hammer { animation:chamo-logo-lift-hit 1.15s ease-in-out infinite; }
@@ -1038,9 +1038,10 @@ label { color:#B7C9E2; }
       <svg class="chamo-house-mark" viewBox="0 0 120 120" fill="none" aria-hidden="true">
         <path d="M12 54L60 14L108 54" stroke="#F7B817" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
         <path d="M25 49V103H95V49" stroke="#F7B817" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
-        <g class="chamo-hammer" style="transform-box:fill-box;transform-origin:56px 12px;">
-          <path d="M48 2H67V11H48Z" fill="none" stroke="#FFFFFF" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
-          <path d="M56 11L43 25" fill="none" stroke="#FFFFFF" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+        <g class="chamo-hammer" transform="translate(42 1) scale(1.5)" fill="none" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="m15 12-8.5 8.5a2.12 2.12 0 0 1-3-3L12 9"/>
+          <path d="M17.64 15 22 10.64"/>
+          <path d="m20.91 11.7-1.7-1.7a2.4 2.4 0 0 0-3.4 0l-2.1 2.1a2.4 2.4 0 0 0 0 3.4l1.7 1.7"/>
         </g>
         <path d="M38 100H82" stroke="#F7B817" stroke-width="7" stroke-linecap="round"/>
       </svg>
