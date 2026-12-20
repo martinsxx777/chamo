@@ -2309,7 +2309,7 @@ function renderPedidosContent(mode) {
         list.forEach(p => {
             const name = mode === 'contratar' ? p.pro : p.cliente;
             const seed = mode === 'contratar' ? getProSeed(p.proId) : p.clienteSeed;
-            const statusText = p.status === 'andamento' ? 'Em andamento' : (p.status === 'pendente' ? 'Aguardando' : 'Concluído');
+            const statusText = ['andamento','em_andamento'].includes(String(p.status||'').toLowerCase()) ? 'Em andamento' : (p.status === 'pendente' ? 'Aguardando' : (p.status === 'aceito' ? 'Aceito' : (p.status === 'concluido' ? 'Concluído' : String(p.status||'Atualizando'))));
             const statusColor = p.status === 'concluido' ? '#3ECF6E' : '#2878F0';
             const statusBg = p.status === 'concluido' ? 'rgba(62,207,110,0.15)' : 'rgba(245,185,20,0.15)';
             const isRated = p.avaliado;
