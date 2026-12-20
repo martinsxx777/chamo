@@ -1854,14 +1854,18 @@ function renderCustomerDeliveries() {
           </div>
           <p class="delivery-muted mt-3 mb-2">Toque no mapa primeiro no ponto de coleta e depois no destino.</p>
           <div id="customerDeliveryMap" class="chamo-map"></div>
+          <label class="delivery-muted block mt-3">Tipo de encomenda</label>
+          <select id="deliveryPackageType" class="delivery-field">
+            <option value="Pacote comum">Pacote comum</option><option value="Documento">Documento</option><option value="Caixa">Caixa</option><option value="Alimento">Alimento</option><option value="Objeto frágil">Objeto frágil</option><option value="Móvel ou eletrodoméstico">Móvel ou eletrodoméstico</option><option value="Outro">Outro</option>
+          </select>
           <div class="grid-cols-2 gap-2 mt-3">
             <div><label class="delivery-muted">Peso (kg)</label><input id="deliveryWeightKg" class="delivery-field" type="number" min="0.1" step="0.1" placeholder="Ex.: 5" /></div>
             <div><label class="delivery-muted">Veículo necessário</label><select id="deliveryVehicle" class="delivery-field"><option value="qualquer">A definir</option><option value="moto">Moto</option><option value="carro">Carro</option><option value="utilitario">Utilitário</option><option value="van">Van</option></select></div>
           </div>
           <div class="grid-cols-3 gap-2 mt-2">
-            <div><label class="delivery-muted">Comp. cm</label><input id="deliveryLengthCm" class="delivery-field" type="number" min="0.1" placeholder="40" /></div>
-            <div><label class="delivery-muted">Larg. cm</label><input id="deliveryWidthCm" class="delivery-field" type="number" min="0.1" placeholder="30" /></div>
-            <div><label class="delivery-muted">Alt. cm</label><input id="deliveryHeightCm" class="delivery-field" type="number" min="0.1" placeholder="20" /></div>
+            <div><label class="delivery-muted">Comprimento (cm)</label><input id="deliveryLengthCm" class="delivery-field" type="number" min="0.1" placeholder="40" /></div>
+            <div><label class="delivery-muted">Largura (cm)</label><input id="deliveryWidthCm" class="delivery-field" type="number" min="0.1" placeholder="30" /></div>
+            <div><label class="delivery-muted">Altura (cm)</label><input id="deliveryHeightCm" class="delivery-field" type="number" min="0.1" placeholder="20" /></div>
           </div>
           <label class="delivery-muted block mt-3">Observações</label>
           <textarea id="deliveryNotes" class="delivery-field" rows="2" placeholder="O que será transportado?"></textarea>
@@ -2238,7 +2242,7 @@ window.submitDeliveryRequest = async function(){
       destinationLatitude:dest.latitude,destinationLongitude:dest.longitude,
       weightKg:num('deliveryWeightKg'),lengthCm:num('deliveryLengthCm'),widthCm:num('deliveryWidthCm'),
       heightCm:num('deliveryHeightCm'),vehicleRequirement:num('deliveryVehicle'),
-      notes:num('deliveryNotes')
+      notes:'Tipo de encomenda: '+(num('deliveryPackageType')||'Pacote comum')+'\\n'+(num('deliveryNotes')||'')
     }});
     if(error) throw error;
     if(!data?.ok) throw new Error(data?.error||'Não foi possível criar a entrega.');
@@ -3881,7 +3885,7 @@ window.loadNearbyMarketplace=async function(forceGps=false){
   if(el&&window.L){
    const map=L.map(el).setView([c.latitude,c.longitude],state.nearbyRadiusKm<=5?13:state.nearbyRadiusKm<=10?12:state.nearbyRadiusKm<=30?10:8);
    window.__chamoNearbyMap=map;
-   L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}).addTo(map);
+   L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png',{maxZoom:19,attribution:'© OpenStreetMap © CARTO'}).addTo(map);
    L.circle([c.latitude,c.longitude],{radius:state.nearbyRadiusKm*1000,color:'#F7B817',fillOpacity:.04}).addTo(map);
    L.marker([c.latitude,c.longitude]).addTo(map).bindPopup('Você está aqui');
    state.nearbyRequests.forEach(r=>{
@@ -4309,6 +4313,18 @@ window.closeServiceForm = function() {
     render();
 };
 
+async function geocodeChamôServiceAddress(address) {
+    const response = await fetch('https://photon.komoot.io/api/?q=' + encodeURIComponent(address + ', Brasil') + '&limit=1&lang=pt');
+    if (!response.ok) throw new Error('Não foi possível localizar esse endereço no mapa.');
+    const payload = await response.json();
+    const feature = payload?.features?.[0];
+    const coords = feature?.geometry?.coordinates;
+    if (!Array.isArray(coords) || !Number.isFinite(Number(coords[0])) || !Number.isFinite(Number(coords[1]))) {
+        throw new Error('Endereço não localizado. Confira rua, número, bairro e cidade.');
+    }
+    return { latitude: Number(coords[1]), longitude: Number(coords[0]) };
+}
+
 window.submitServiceRequest = async function() {
     const title = (document.getElementById('formTitle')?.value || state.selectedService || '').trim();
     const desc = (document.getElementById('formDesc')?.value || '').trim();
@@ -4324,12 +4340,15 @@ window.submitServiceRequest = async function() {
     state.address = address;
     let newOrder;
     if (SERVIMAIS_CLOUD_ENABLED && state.user?.id) {
+        let serviceCoordinates;
+        try { serviceCoordinates = await geocodeChamôServiceAddress(address); }
+        catch (geoError) { alert(geoError.message || 'Não foi possível localizar o endereço.'); return; }
         const scheduledFor = date ? new Date(`${date}T${time || '09:00'}:00`).toISOString() : null;
         const { data, error } = await servimaisSupabase.from('service_requests').insert({
             requester_id: state.user.id, service_title: title, description: desc || null,
             quantity, service_address: address, scheduled_for: scheduledFor,
-            pickup_latitude: state.gpsCoordinates?.latitude ?? null,
-            pickup_longitude: state.gpsCoordinates?.longitude ?? null
+            pickup_latitude: serviceCoordinates.latitude,
+            pickup_longitude: serviceCoordinates.longitude
         }).select('*').single();
         if (error) { alert('Não foi possível salvar a solicitação: ' + error.message); return; }
         newOrder = { id: data.id, pro: 'Aguardando profissional', proId: '',
