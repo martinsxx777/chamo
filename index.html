@@ -2058,9 +2058,10 @@ window.loadCustomerOpportunityMap=async function(){
     try{
       const {data,error}=await servimaisSupabase.rpc('list_my_service_requests');
       if(error)throw error;
+      const hasCoord=v=>v!==null&&v!==undefined&&v!==''&&Number.isFinite(Number(v));
       const rows=(Array.isArray(data)?data:[]).filter(r=>
-        (Number.isFinite(Number(r.pickup_latitude))&&Number.isFinite(Number(r.pickup_longitude)))||
-        (Number.isFinite(Number(r.destination_latitude))&&Number.isFinite(Number(r.destination_longitude)))
+        (hasCoord(r.pickup_latitude)&&hasCoord(r.pickup_longitude))||
+        (hasCoord(r.destination_latitude)&&hasCoord(r.destination_longitude))
       );
       if(window.__chamoCustomerOpportunityMap){window.__chamoCustomerOpportunityMap.remove();window.__chamoCustomerOpportunityMap=null;}
       const initial=state.gpsCoordinates?[state.gpsCoordinates.latitude,state.gpsCoordinates.longitude]:[-15.78,-47.93];
@@ -2076,8 +2077,8 @@ window.loadCustomerOpportunityMap=async function(){
         const delivery=r.request_type==='delivery';
         const title=safeText(r.service_title||(delivery?'Entrega':'Serviço'));
         const statusText=safeText(r.status||'pendente');
-        const start=Number.isFinite(Number(r.pickup_latitude))&&Number.isFinite(Number(r.pickup_longitude))?[Number(r.pickup_latitude),Number(r.pickup_longitude)]:null;
-        const end=Number.isFinite(Number(r.destination_latitude))&&Number.isFinite(Number(r.destination_longitude))?[Number(r.destination_latitude),Number(r.destination_longitude)]:null;
+        const start=hasCoord(r.pickup_latitude)&&hasCoord(r.pickup_longitude)?[Number(r.pickup_latitude),Number(r.pickup_longitude)]:null;
+        const end=hasCoord(r.destination_latitude)&&hasCoord(r.destination_longitude)?[Number(r.destination_latitude),Number(r.destination_longitude)]:null;
         const color=delivery?'#3b91ff':'#f7b817';
         const icon=L.divIcon({className:'chamo-opportunity-marker',html:'<span style="background:'+color+';color:#fff"><i class="fas '+(delivery?'fa-box':'fa-screwdriver-wrench')+'"></i></span>',iconSize:[38,38],iconAnchor:[19,19]});
         if(start){L.marker(start,{icon}).addTo(map).bindPopup('<strong>'+title+'</strong><br><small>'+(delivery?'Entrega':'Serviço')+' · '+statusText+'</small><br><small>Coleta/endereço do pedido</small>');bounds.push(start);}
@@ -2089,7 +2090,6 @@ window.loadCustomerOpportunityMap=async function(){
       setTimeout(()=>map.invalidateSize(true),250);
       if(list)list.innerHTML=rows.length?rows.map(r=>{
         const delivery=r.request_type==='delivery';
-        const hasCoords=Number.isFinite(Number(r.pickup_latitude))&&Number.isFinite(Number(r.pickup_longitude));
         return '<article class="customer-opportunity-map-item"><b>'+(delivery?'📦 ':'🛠️ ')+safeText(r.service_title|| (delivery?'Entrega':'Serviço'))+'</b><small>'+safeText(delivery?(r.address||r.service_address||'Coleta cadastrada'):(r.service_address||'Endereço cadastrado'))+' · '+safeText(r.status||'pendente')+'</small></article>';
       }).join(''):'<div class="empty-state"><i class="fas fa-map-location-dot"></i><h4>Nenhuma solicitação com localização</h4><p>Quando você publicar um serviço ou entrega com endereço localizado, o marcador aparecerá aqui. Não exibimos pontos de exemplo.</p></div>';
       if(status&&rows.length===0)status.textContent='Mapa real carregado. Ainda não há solicitações suas com coordenadas para marcar.';
