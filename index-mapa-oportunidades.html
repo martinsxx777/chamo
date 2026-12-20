@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#091321">
+<title>Chamô • Solicitar entrega</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
+<style>
+:root{--bg:#081321;--panel:#101e2e;--panel2:#142438;--gold:#d8ad50;--gold2:#f0cf7c;--text:#f6f7fa;--muted:#9eacbc;--line:#26384b;--green:#49c58b}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 85% -10%,#1b3047 0,transparent 40%),var(--bg);color:var(--text);font:15px/1.45 Inter,system-ui,-apple-system,Segoe UI,sans-serif}
+.wrap{max-width:1080px;margin:auto;padding:22px 18px 60px}.top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:24px}.brand{display:flex;align-items:center;gap:11px}.logo{width:42px;height:42px;border:2px solid var(--gold);border-radius:12px;display:grid;place-items:center;color:#fff;position:relative;box-shadow:0 0 20px #d8ad5020}.logo svg{width:27px;height:27px}.brand b{font-size:20px;letter-spacing:1.5px}.brand small{display:block;color:var(--muted);font-size:11px;letter-spacing:1.6px}.pill{border:1px solid #39516a;color:#c9d5e2;border-radius:30px;padding:7px 11px;font-size:12px}
+h1{font-size:clamp(25px,4vw,36px);line-height:1.1;margin:0 0 8px}h1 span{color:var(--gold2)}.intro{color:var(--muted);margin:0 0 22px;max-width:680px}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:18px;align-items:start}.card{background:linear-gradient(145deg,#132337,#0e1b2a);border:1px solid var(--line);border-radius:18px;padding:19px;box-shadow:0 12px 32px #0002;margin-bottom:15px}.section-head{display:flex;align-items:center;gap:10px;margin:0 0 15px}.num{width:27px;height:27px;border-radius:9px;background:#d8ad501b;border:1px solid #d8ad5060;color:var(--gold2);display:grid;place-items:center;font-weight:700;font-size:13px}.section-head h2{font-size:16px;margin:0}.section-head p{margin:2px 0 0;color:var(--muted);font-size:12px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.field{display:flex;flex-direction:column;gap:6px}.field.full{grid-column:1/-1}label{font-size:12px;color:#cbd5df;font-weight:600}input,select,textarea{width:100%;background:#091726;border:1px solid #30465c;color:var(--text);border-radius:10px;padding:12px 12px;font:inherit;outline:none;min-width:0}input:focus,select:focus,textarea:focus{border-color:var(--gold);box-shadow:0 0 0 3px #d8ad5019}input::placeholder,textarea::placeholder{color:#718196}textarea{resize:vertical;min-height:74px}
+.choices{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}.choice{background:#0b1928;border:1px solid #30465c;border-radius:12px;padding:12px 9px;text-align:left;color:var(--text);cursor:pointer}.choice strong{display:block;font-size:13px}.choice small{display:block;color:var(--muted);font-size:11px;margin-top:3px}.choice.active{border-color:var(--gold);background:#d8ad5014}.hint{font-size:11px;color:var(--muted);margin:8px 0 0}
+.btn{border:0;border-radius:12px;background:linear-gradient(135deg,#f0cf7c,#c99736);color:#171b20;padding:13px 18px;font-weight:800;font-size:14px;cursor:pointer;box-shadow:0 7px 18px #d8ad5022}.btn.secondary{background:#1a2d42;color:#f4f6f9;border:1px solid #3a526b;box-shadow:none}.btn:disabled{opacity:.45;cursor:not-allowed}.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:15px}.side{position:sticky;top:14px}.summary-line{display:flex;justify-content:space-between;gap:10px;padding:9px 0;border-bottom:1px solid #26384b;font-size:13px}.summary-line span:first-child{color:var(--muted)}.summary-line b{text-align:right;max-width:62%;overflow-wrap:anywhere}.notice{font-size:11px;color:var(--muted);background:#0b1928;border:1px solid #26384b;border-radius:10px;padding:10px;margin-top:12px}
+#tracking{display:none}.map-top{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px}.map-top h2{font-size:17px;margin:0}.map-status{color:var(--green);font-size:12px}.map-wrap{height:330px;border-radius:14px;overflow:hidden;border:1px solid #33485e;background:#15263a}#map{height:100%;width:100%}.map-foot{font-size:11px;color:var(--muted);margin-top:9px}.driver-list{display:flex;gap:9px;flex-wrap:wrap;margin-top:12px}.driver{background:#0b1928;border:1px solid #2b4056;border-radius:11px;padding:9px 11px;font-size:12px;color:#dce4ed}.driver em{color:var(--gold2);font-style:normal}
+.footer{text-align:center;color:#718196;font-size:11px;margin-top:26px}
+@media(max-width:820px){.layout{grid-template-columns:1fr}.side{position:static;order:2}.main{order:1}.wrap{padding:17px 13px 40px}.card{padding:15px}.map-wrap{height:290px}}
+@media(max-width:460px){.grid{grid-template-columns:1fr}.field.full{grid-column:auto}.choices{gap:6px}.choice{padding:10px 7px}.top{margin-bottom:20px}.pill{font-size:10px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="top">
+  <div class="brand"><div class="logo" aria-label="Chamô"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 14 16 4l12 10v14H4z"/><path d="M12 28V18h8v10"/><path d="m17 5 4-2 2 4-4 2z"><animateTransform attributeName="transform" type="rotate" values="-8 20 5;8 20 5;-8 20 5" dur="2s" repeatCount="indefinite"/></path></svg></div><div><b>CHAMÔ</b><small>ENTREGAS • SERVIÇOS • CORRIDAS</small></div></div>
+  <div class="pill">Solicitação de entrega</div>
+</header>
+<h1>Envie com praticidade.<br><span>Acompanhe pelo mapa.</span></h1>
+<p class="intro">Informe o que será transportado, os endereços e quem vai entregar e receber. Depois, veja a etapa de localização dos motoboys próximos.</p>
+
+<div class="layout">
+<main class="main">
+  <section class="card">
+    <div class="section-head"><span class="num">1</span><div><h2>O que vamos transportar?</h2><p>Escolha o tamanho e informe peso e conteúdo.</p></div></div>
+    <div class="choices" id="sizes">
+      <button class="choice active" type="button" data-size="Pequeno"><strong>Pequeno</strong><small>Até 30 × 20 × 15 cm</small></button>
+      <button class="choice" type="button" data-size="Médio"><strong>Médio</strong><small>Até 50 × 40 × 30 cm</small></button>
+      <button class="choice" type="button" data-size="Grande"><strong>Grande</strong><small>Até 70 × 60 × 50 cm</small></button>
+    </div>
+    <div class="grid" style="margin-top:13px">
+      <div class="field"><label for="weight">Peso aproximado (kg)</label><input id="weight" type="number" min=".1" step=".1" placeholder="Ex.: 2,5"></div>
+      <div class="field"><label for="item">O que será enviado?</label><input id="item" placeholder="Ex.: caixa, documento, sacola"></div>
+      <div class="field full"><label for="notes">Observações sobre a encomenda</label><textarea id="notes" placeholder="É frágil? Precisa de cuidado especial?"></textarea></div>
+    </div>
+  </section>
+
+  <section class="card">
+    <div class="section-head"><span class="num">2</span><div><h2>Local de retirada</h2><p>Onde o motoboy deve buscar?</p></div></div>
+    <div class="grid">
+      <div class="field full"><label for="pickup">Endereço completo de retirada</label><input id="pickup" placeholder="Rua, número, bairro, cidade"></div>
+      <div class="field"><label for="sender">Quem vai entregar?</label><input id="sender" placeholder="Nome de quem entrega"></div>
+      <div class="field"><label for="senderPhone">Telefone para contato</label><input id="senderPhone" type="tel" placeholder="(00) 00000-0000"></div>
+    </div>
+  </section>
+
+  <section class="card">
+    <div class="section-head"><span class="num">3</span><div><h2>Local de entrega</h2><p>Informe o destino e quem vai receber.</p></div></div>
+    <div class="grid">
+      <div class="field full"><label for="dropoff">Endereço completo de destino</label><input id="dropoff" placeholder="Rua, número, bairro, cidade"></div>
+      <div class="field"><label for="receiver">Quem vai receber?</label><input id="receiver" placeholder="Nome do destinatário"></div>
+      <div class="field"><label for="receiverPhone">Telefone de quem recebe</label><input id="receiverPhone" type="tel" placeholder="(00) 00000-0000"></div>
+      <div class="field full"><label for="handoff">Com quem / onde deixar?</label><input id="handoff" placeholder="Ex.: entregar em mãos, portaria, recepção"></div>
+    </div>
+    <div class="actions"><button class="btn" id="findBtn" type="button">Buscar motoboys próximos</button><button class="btn secondary" id="clearBtn" type="button">Limpar formulário</button></div>
+  </section>
+
+  <section class="card" id="tracking">
+    <div class="map-top"><h2>Motoboys próximos</h2><span class="map-status" id="mapStatus">Aguardando localização</span></div>
+    <div class="map-wrap"><div id="map"></div></div>
+    <div class="driver-list"><div class="driver">📍 Sua localização</div><div class="driver">🛵 <em>Marcadores ilustrativos</em></div></div>
+    <p class="map-foot">Esta prévia demonstra a experiência visual. Os marcadores não representam motoboys reais. A disponibilidade e o GPS em tempo real dependem da integração com a base de profissionais do Chamô.</p>
+  </section>
+</main>
+
+<aside class="side">
+  <section class="card">
+    <div class="section-head"><span class="num">✓</span><div><h2>Resumo da solicitação</h2><p>Confira os dados preenchidos.</p></div></div>
+    <div class="summary-line"><span>Encomenda</span><b id="sItem">Não informado</b></div>
+    <div class="summary-line"><span>Tamanho</span><b id="sSize">Pequeno</b></div>
+    <div class="summary-line"><span>Peso</span><b id="sWeight">Não informado</b></div>
+    <div class="summary-line"><span>Retirada</span><b id="sPickup">Aguardando endereço</b></div>
+    <div class="summary-line"><span>Entregar para</span><b id="sReceiver">Não informado</b></div>
+    <div class="summary-line"><span>Destino</span><b id="sDropoff">Aguardando endereço</b></div>
+    <div class="summary-line"><span>Deixar com</span><b id="sHandoff">Não informado</b></div>
+    <div class="notice">O valor da entrega será calculado conforme as regras de preço e distância configuradas no Chamô. Esta página independente ainda não envia pedidos nem consulta profissionais reais.</div>
+  </section>
+</aside>
+</div>
+<div class="footer">CHAMÔ • Prévia independente da página de solicitação de entregas</div>
+</div>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+<script>
+const $=id=>document.getElementById(id);
+let selectedSize='Pequeno', map=null, mapReady=false;
+document.querySelectorAll('[data-size]').forEach(btn=>btn.addEventListener('click',()=>{document.querySelectorAll('[data-size]').forEach(b=>b.classList.remove('active'));btn.classList.add('active');selectedSize=btn.dataset.size;updateSummary()}));
+const fields=['item','weight','pickup','receiver','dropoff','handoff'];
+fields.forEach(id=>$(id).addEventListener('input',updateSummary));
+function val(id,empty){return $(id).value.trim()||empty}
+function updateSummary(){
+$('sItem').textContent=val('item','Não informado');$('sSize').textContent=selectedSize;$('sWeight').textContent=val('weight','Não informado')+( $('weight').value?' kg':'');$('sPickup').textContent=val('pickup','Aguardando endereço');$('sReceiver').textContent=val('receiver','Não informado');$('sDropoff').textContent=val('dropoff','Aguardando endereço');$('sHandoff').textContent=val('handoff','Não informado');
+}
+function initMap(lat,lon){
+if(!map){map=L.map('map',{zoomControl:true}).setView([lat,lon],14);L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'&copy; OpenStreetMap'}).addTo(map)}
+else map.setView([lat,lon],14);
+L.marker([lat,lon]).addTo(map).bindPopup('Localização informada pelo dispositivo').openPopup();
+const samples=[[.006,.004],[-.008,.005],[.003,-.009]];
+samples.forEach((p,i)=>L.circleMarker([lat+p[0],lon+p[1]],{radius:8,color:'#d8ad50',fillColor:'#f0cf7c',fillOpacity:.95,weight:2}).addTo(map).bindPopup('Motoboy ilustrativo '+(i+1)+' • exemplo visual'));
+setTimeout(()=>map.invalidateSize(),250);mapReady=true;
+}
+$('findBtn').addEventListener('click',()=>{
+const required=['pickup','sender','dropoff','receiver','handoff'];const missing=required.filter(id=>!$(id).value.trim());
+if(missing.length){$(missing[0]).focus();alert('Preencha os endereços, os nomes de quem entrega e recebe e onde deixar a encomenda.');return}
+$('tracking').style.display='block';$('mapStatus').textContent='Solicitando acesso ao GPS…';$('tracking').scrollIntoView({behavior:'smooth',block:'start'});
+if(!navigator.geolocation){$('mapStatus').textContent='GPS não disponível neste navegador';return}
+navigator.geolocation.getCurrentPosition(pos=>{initMap(pos.coords.latitude,pos.coords.longitude);$('mapStatus').textContent='Mapa centralizado na sua localização';},()=>{$('mapStatus').textContent='Permita o GPS para centralizar o mapa';$('map').innerHTML='<div style="height:100%;display:grid;place-items:center;padding:24px;text-align:center;color:#d9e1ea">Não foi possível acessar sua localização. Autorize o GPS do navegador e tente novamente.</div>'},{enableHighAccuracy:true,timeout:12000});
+});
+$('clearBtn').addEventListener('click',()=>{['weight','item','notes','pickup','sender','senderPhone','dropoff','receiver','receiverPhone','handoff'].forEach(id=>$(id).value='');$('tracking').style.display='none';updateSummary()});
+updateSummary();
+</script>
+</body></html>
