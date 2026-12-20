@@ -36,6 +36,13 @@
 
  .private-tab{white-space:normal;overflow-wrap:anywhere}
 
+
+.customer-welcome{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:16px 16px 10px;padding:17px 18px;border:1px solid rgba(247,184,23,.2);border-radius:20px;background:radial-gradient(circle at 90% 10%,rgba(247,184,23,.18),transparent 40%),linear-gradient(135deg,#18283c,#101722)}
+.customer-welcome h2{font-size:22px;font-weight:850;color:#fff;letter-spacing:-.6px;margin:4px 0}.customer-welcome p{font-size:12px;color:#aebdd1}.customer-eyebrow{font-size:9px;letter-spacing:1.8px;color:#f7b817;font-weight:900}.customer-welcome-icon{width:45px;height:45px;border-radius:15px;display:grid;place-items:center;background:rgba(247,184,23,.14);color:#f7b817;font-size:19px;flex-shrink:0}
+.private-tabs{display:flex!important;flex-wrap:nowrap!important;overflow-x:auto;gap:8px;padding:12px 16px 10px;scrollbar-width:none;-webkit-overflow-scrolling:touch}.private-tabs::-webkit-scrollbar{display:none}.private-tab{flex:0 0 auto!important;min-width:104px;padding:12px 14px!important;border-radius:13px!important;font-size:12px!important;line-height:1.2!important;white-space:nowrap!important;box-shadow:0 3px 10px rgba(0,0,0,.14)}
+.customer-explore-wrap{padding:4px 14px 24px}.customer-map-card{border:1px solid rgba(247,184,23,.22);border-radius:22px;overflow:hidden;background:linear-gradient(145deg,#142338,#0d1724);box-shadow:0 14px 34px rgba(0,0,0,.25)}.customer-map-heading{padding:16px 16px 13px;display:flex;justify-content:space-between;align-items:center;gap:10px}.customer-map-heading h3{font-size:19px;font-weight:850;color:#fff;margin:3px 0}.customer-map-heading p{font-size:11px;color:#a8bad0}.customer-live-dot{width:39px;height:39px;border-radius:13px;background:rgba(40,120,240,.16);color:#70adff;display:grid;place-items:center}.customer-explore-map{height:270px;width:100%;background:#dbe4ec}.customer-map-footer{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:10px 13px;color:#9db1ca;font-size:10px}.customer-map-footer i{color:#f7b817;margin-right:4px}
+.customer-quick-title{display:flex;justify-content:space-between;align-items:end;gap:8px;margin:22px 2px 12px}.customer-quick-title h3{font-size:17px;font-weight:850;color:#fff}.customer-quick-title p{font-size:11px;color:#93a5bc}.customer-quick-title button{background:transparent;color:#f7b817;font-size:11px;font-weight:800}.customer-shortcuts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.customer-shortcuts button{display:grid;grid-template-columns:42px 1fr;grid-template-rows:auto auto;column-gap:10px;align-items:center;text-align:left;padding:13px;border:1px solid rgba(255,255,255,.07);border-radius:16px;background:#141e2c;color:#fff;min-height:68px}.customer-shortcuts b{font-size:13px}.customer-shortcuts small{font-size:10px;color:#92a5bd}.shortcut-icon{grid-row:1/3;width:42px;height:42px;border-radius:13px;display:grid;place-items:center;font-size:17px}.shortcut-icon.blue{background:#17375a;color:#70b1ff}.shortcut-icon.gold{background:#453716;color:#ffd35d}.shortcut-icon.green{background:#173d32;color:#70e0b1}.shortcut-icon.violet{background:#34264d;color:#c5a2ff}.customer-map-note{display:flex;gap:9px;align-items:flex-start;margin:15px 2px 0;color:#8fa4bd;font-size:10px;line-height:1.5}.customer-map-note i{color:#f7b817;margin-top:2px}.customer-you-marker{background:transparent;border:0}.customer-you-marker span{width:34px;height:34px;border:3px solid white;border-radius:50% 50% 50% 4px;transform:rotate(-45deg);display:grid;place-items:center;background:#2878f0;color:white;box-shadow:0 3px 12px #0006}.customer-you-marker i{transform:rotate(45deg)}
+
 </style>
     <style>
         * {
@@ -1471,7 +1478,7 @@ let state = {
     networkOnline: navigator.onLine !== false,
     avatarFlipped: false,
     // Tabs privativas
-    contratanteTab: "servicos", // "servicos" | "pedidos" | "favoritos"
+    contratanteTab: "mapa", // mapa, serviços, pedidos, entregas e favoritos
     freelancerTab: "mapa", // Mapa geral é a tela inicial de quem trabalha
     deliveryRadiusKm: 10,
     deliveryOrders: [],
@@ -1831,8 +1838,9 @@ function renderScreenHeader(title, onBack = null, right = '') {
 
 function renderContratanteTabs() {
     const tabs = [
-        { key: "servicos", label: "Serviços", icon: "fa-th-list" },
-        { key: "pedidos", label: "Meus Pedidos", icon: "fa-clipboard-list" },
+        { key: "mapa", label: "Mapa", icon: "fa-map-marked-alt" },
+        { key: "servicos", label: "Serviços", icon: "fa-th-large" },
+        { key: "pedidos", label: "Pedidos", icon: "fa-clipboard-list" },
         { key: "entregas", label: "Entregas", icon: "fa-box" },
         { key: "favoritos", label: "Favoritos", icon: "fa-heart" },
     ];
@@ -1851,7 +1859,9 @@ function renderContratanteTabContent() {
     const tab = state.contratanteTab;
     let html = `<div class="tab-content">`;
 
-    if (tab === "servicos") {
+    if (tab === "mapa") {
+        html += renderCustomerExploreMap();
+    } else if (tab === "servicos") {
         html += renderServicosContent();
     } else if (tab === "pedidos") {
         html += renderPedidosContent('contratar');
@@ -1865,6 +1875,46 @@ function renderContratanteTabContent() {
     return html;
 }
 
+function renderCustomerExploreMap() {
+    setTimeout(() => initCustomerExploreMap(), 180);
+    return `
+      <div class="customer-explore-wrap">
+        <section class="customer-map-card">
+          <div class="customer-map-heading"><div><span class="customer-eyebrow">PERTO DE VOCÊ</span><h3>Explore sua região</h3><p>Veja as ruas e encontre o caminho para contratar.</p></div><span class="customer-live-dot"><i class="fas fa-location-crosshairs"></i></span></div>
+          <div id="customerExploreMap" class="customer-explore-map"></div>
+          <div class="customer-map-footer"><span id="customerExploreMapStatus"><i class="fas fa-satellite-dish"></i> Carregando mapa real…</span><span><i class="fas fa-ruler-horizontal"></i> Escala em metros/km</span></div>
+        </section>
+        <div class="customer-quick-title"><div><h3>O que deseja contratar?</h3><p>Escolha uma categoria para começar.</p></div><button onclick="state.contratanteTab='servicos';renderHomeContratanteTab()">Ver todas <i class="fas fa-arrow-right"></i></button></div>
+        <div class="customer-shortcuts">
+          <button onclick="openServiceForm('Limpeza')"><span class="shortcut-icon blue"><i class="fas fa-broom"></i></span><b>Limpeza</b><small>Casa e empresa</small></button>
+          <button onclick="openServiceForm('Reparos')"><span class="shortcut-icon gold"><i class="fas fa-tools"></i></span><b>Reparos</b><small>Manutenção</small></button>
+          <button onclick="openServiceForm('Saúde')"><span class="shortcut-icon green"><i class="fas fa-heartbeat"></i></span><b>Saúde</b><small>Bem-estar</small></button>
+          <button onclick="state.contratanteTab='entregas';renderHomeContratanteTab()"><span class="shortcut-icon violet"><i class="fas fa-motorcycle"></i></span><b>Entregas</b><small>Moto e carro</small></button>
+        </div>
+        <div class="customer-map-note"><i class="fas fa-shield-alt"></i><span>Localização aproximada para explorar. O endereço completo só será compartilhado quando você fizer um pedido.</span></div>
+      </div>`;
+}
+function initCustomerExploreMap() {
+    const el=document.getElementById('customerExploreMap');
+    if(!el||!window.L)return;
+    if(window.__chamoCustomerExploreMap){window.__chamoCustomerExploreMap.remove();window.__chamoCustomerExploreMap=null;}
+    const hasGps=!!state.gpsCoordinates;
+    const center=hasGps?[state.gpsCoordinates.latitude,state.gpsCoordinates.longitude]:[-15.78,-47.93];
+    const map=L.map(el,{zoomControl:true,scrollWheelZoom:false}).setView(center,hasGps?13:5);
+    window.__chamoCustomerExploreMap=map;
+    const tiles=L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap contributors'}).addTo(map);
+    tiles.on('load',()=>{const s=document.getElementById('customerExploreMapStatus');if(s)s.innerHTML='<i class="fas fa-check-circle"></i> Ruas carregadas · OpenStreetMap';});
+    tiles.on('tileerror',()=>{const s=document.getElementById('customerExploreMapStatus');if(s)s.innerHTML='<i class="fas fa-triangle-exclamation"></i> Não foi possível carregar as ruas. Verifique sua conexão.';});
+    L.control.scale({metric:true,imperial:false,position:'bottomleft',maxWidth:120}).addTo(map);
+    if(hasGps){
+      const pin=L.divIcon({className:'customer-you-marker',html:'<span><i class="fas fa-location-dot"></i></span>',iconSize:[36,36],iconAnchor:[18,32]});
+      L.marker(center,{icon:pin}).addTo(map).bindPopup('<strong>Você está aqui</strong><br><small>Localização aproximada</small>');
+      L.circle(center,{radius:2500,color:'#F7B817',weight:1.5,fillColor:'#F7B817',fillOpacity:.07}).addTo(map);
+    } else {
+      const s=document.getElementById('customerExploreMapStatus');if(s)s.innerHTML='<i class="fas fa-location-dot"></i> Ative o GPS para centralizar o mapa na sua região.';
+    }
+    setTimeout(()=>map.invalidateSize(true),250);
+}
 function renderCustomerDeliveries() {
     setTimeout(() => initCustomerDeliveryMap(), 120);
     return `
@@ -2504,8 +2554,7 @@ function renderHomeContratante() {
         ${renderTopBar("openAppMenu()", "showNotifications()")}
         ${renderLocationBarWithButton(state.address)}
         <div class="scroll-area pb-3" id="homeScroll">
-            <div class="chamo-brand-hero chamo-brand-poster-fallback" role="img" aria-label="Chamô Fast Services — profissionais qualificados, atendimento rápido e serviços em um só lugar"><div class="chamo-poster-mark">C<span>⌂</span></div><strong>Chamô</strong><small>FAST SERVICES</small></div>
-            ${renderSlides()}
+            <section class="customer-welcome"><div><span class="customer-eyebrow">CHAMÔ · FAST SERVICES</span><h2>O que você precisa hoje?</h2><p>Encontre serviços e entregas perto de você.</p></div><span class="customer-welcome-icon"><i class="fas fa-location-arrow"></i></span></section>
             ${renderContratanteTabs()}
             ${renderContratanteTabContent()}
         </div>
