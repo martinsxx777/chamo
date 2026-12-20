@@ -1423,6 +1423,7 @@ let state = {
     chatConversation: null,
     chatChannel: null,
     chatLoading: false,
+    chatError: '',
     draft: "",
     authMode: "login",
     authName: "",
@@ -3058,7 +3059,7 @@ function renderMensagensScreen() {
       <div class="scroll-area px-5 pb-4" id="mensagensScroll">
         <p class="delivery-muted py-3">Conversas vinculadas a serviços aceitos. O histórico é apagado 24 horas após a conclusão do serviço.</p>
         <div class="flex flex-col gap-1">
-          ${state.chatLoading?'<p class="delivery-muted">Carregando conversas...</p>':rows.length?rows.map(c=>`
+          ${state.chatLoading?'<p class="delivery-muted">Carregando conversas...</p>':state.chatError?'<p class="delivery-muted">'+esc(state.chatError)+'</p><button class="wallet-action primary" onclick="loadServiceChatConversations(true)">Tentar novamente</button>':rows.length?rows.map(c=>`
             <button onclick="openChat('${c.service_request_id}')" class="flex items-center gap-3 py-3 border-b" style="border-color:rgba(247,184,23,.34);background:none;border-left:none;border-right:none;border-top:none;cursor:pointer;width:100%;max-width:100%;text-align:left;min-width:0">
               ${avatarHtml(c.other_party_name||'chamo',46)}
               <div class="flex-1 min-w-0 text-left">
@@ -4065,19 +4066,20 @@ window.goToScreen = function(screen) {
     state.profileId = null;
     state.showServiceForm = false;
     state.openChat = null;
+    if (screen === 'mensagens') { state.chatConversationsLoaded = false; state.chatError = ''; }
     if (screen !== 'mensagens' && state.chatChannel) { servimaisSupabase.removeChannel(state.chatChannel); state.chatChannel = null; state.chatConversation = null; }
     render();
     if (screen === 'wallet') loadWalletData().then(render);
     if (screen === 'admin-payouts' && state.user?.isAdmin) loadAdminPayouts();
-    if (screen === 'nearby') setTimeout(loadNearbyMarketplace,120);
+    if (screen === 'nearby' && state.mode === 'trabalhar') setTimeout(loadNearbyMarketplace,120);
     if (screen === 'feed') loadChamôFeed().then(render);
     if (screen === 'pedidos' && SERVIMAIS_CLOUD_ENABLED) loadChamôCloudRequests().then(render).catch(e => console.warn('Falha ao atualizar pedidos:',e));
 };
 window.loadServiceChatConversations=async function(force=false){
  if(!SERVIMAIS_CLOUD_ENABLED||!state.user?.id||state.chatLoading||(state.chatConversationsLoaded&&!force))return;
  state.chatLoading=true;
- try{const {data,error}=await servimaisSupabase.rpc('list_my_service_chat_requests');if(error)throw error;state.chatConversations=Array.isArray(data)?data:[];state.chatConversationsLoaded=true;}
- catch(e){console.error('Chat Chamô:',e);state.chatConversations=[];state.chatConversationsLoaded=false;}
+ try{state.chatError='';const {data,error}=await servimaisSupabase.rpc('list_my_service_chat_requests');if(error)throw error;state.chatConversations=Array.isArray(data)?data:[];state.chatConversationsLoaded=true;}
+ catch(e){console.error('Chat Chamô:',e);state.chatConversations=[];state.chatConversationsLoaded=true;state.chatError=e.message||'Falha ao carregar conversas.';}
  finally{state.chatLoading=false;if(state.screen==='mensagens'&&!state.openChat)render();}
 };
 window.loadServiceChatMessages=async function(id){
