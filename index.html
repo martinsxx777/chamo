@@ -5398,18 +5398,44 @@ function stopSlideTimer() {
 document.addEventListener('visibilitychange', () => document.hidden ? stopSlideTimer() : startSlideTimer());
 startSlideTimer();
 
-// A animação de abertura termina quando o app já estiver pronto.
-// Mantém a animação original por pelo menos 2,6 s, sem temporizador de 6/7 s
-// e sem forçar logout, resetar estado ou substituir uma sessão restaurada.
+// Liga explicitamente a abertura à primeira tela funcional do aplicativo.
+// Se a restauração de sessão/rede demorar, mostra o login como fallback;
+// a inicialização original continua em segundo plano e atualiza a tela quando concluir.
 const chamoSplashStartedAt = performance.now();
-bootstrapChamo().finally(() => {
+window.__chamoAppRendered = false;
+const chamoOriginalRender = render;
+render = function() {
+    const result = chamoOriginalRender.apply(this, arguments);
+    const screen = document.getElementById('screenContainer');
+    window.__chamoAppRendered = !!(screen && screen.innerHTML.trim());
+    return result;
+};
+function finishChamoSplash() {
     const elapsed = performance.now() - chamoSplashStartedAt;
     const remainingAnimation = Math.max(0, 2600 - elapsed);
     window.setTimeout(() => {
         const splash = document.getElementById('chamo-splash');
         if (splash) splash.classList.add('is-gone');
     }, remainingAnimation);
+}
+const chamoBootstrap = Promise.resolve().then(() => bootstrapChamo());
+const chamoStartupFallback = new Promise(resolve => {
+    window.setTimeout(() => resolve('show-login-fallback'), 4500);
 });
+Promise.race([chamoBootstrap, chamoStartupFallback])
+    .catch(error => console.error('Falha ao iniciar Chamô:', error))
+    .then(() => {
+        if (!window.__chamoAppRendered) {
+            try {
+                render();
+            } catch (error) {
+                console.error('Falha ao montar a tela inicial do Chamô:', error);
+                const screen = document.getElementById('screenContainer');
+                if (screen) screen.innerHTML = '<div style="min-height:100%;display:flex;align-items:center;justify-content:center;padding:28px;text-align:center;color:#fff"><div><strong>Não foi possível abrir o Chamô.</strong><p style="margin-top:10px;color:#aaa">Verifique sua conexão e toque em atualizar para tentar novamente.</p><button onclick="location.reload()" style="margin-top:16px;padding:12px 20px;border-radius:12px;background:#F7B817;color:#17130a;font-weight:700">Atualizar aplicativo</button></div></div>';
+            }
+        }
+    })
+    .finally(finishChamoSplash);
 </script>
 
 
