@@ -778,10 +778,13 @@
             font-size: 13px;
         }
         .location-btn.gps-active {
-            background: rgba(62,207,110,0.15);
-            border-color: var(--green);
-            color: var(--green);
+            background:linear-gradient(145deg,#FFE08A,#F7B817);
+            border-color:#FFE08A;
+            color:#17130A;
+            box-shadow:0 0 0 3px rgba(247,184,23,.12);
         }
+        .location-btn { background:rgba(247,184,23,.10); border-color:rgba(247,184,23,.55); color:#FFD56B; }
+        .location-btn:focus-visible { outline:2px solid #FFD56B; outline-offset:2px; }
         .location-bar-wrapper {
             display: flex;
             align-items: center;
@@ -1424,6 +1427,11 @@ let state = {
     chatChannel: null,
     chatLoading: false,
     chatError: '',
+    supportConversation: null,
+    supportMessages: [],
+    supportChannel: null,
+    supportLoading: false,
+    supportError: '',
     draft: "",
     authMode: "login",
     authName: "",
@@ -1756,16 +1764,16 @@ function renderLocationBarWithButton(address) {
 }
 
 function renderModePill(mode, canWork) {
-    const contratarClass = mode === 'contratar' ? 'bg-yellow' : 'bg-transparent';
-    const contratarColor = mode === 'contratar' ? '#141410' : '#9A9AA0';
-    const trabalharClass = mode === 'trabalhar' ? 'bg-yellow' : 'bg-transparent';
-    const trabalharColor = mode === 'trabalhar' ? '#141410' : (canWork ? '#9A9AA0' : '#55555A');
-    const trabalharDisabled = !canWork ? 'disabled' : '';
-    return `<div class="mx-5 mt-1 mb-2 flex rounded-full border shrink-0" style="background:#19191C;border-color:rgba(247,184,23,.34);padding:5px;">
-        <button onclick="setMode('contratar')" class="flex-1 flex items-center justify-center gap-2 rounded-full font-bold ${contratarClass}" style="color:${contratarColor};background:none;border:none;cursor:pointer;padding:14px 10px;font-size:15px;">
+    const contratarActive=mode==='contratar', trabalharActive=mode==='trabalhar';
+    const contratarColor=contratarActive?'#17130A':'#E0E5ED';
+    const trabalharColor=trabalharActive?'#17130A':(canWork?'#E0E5ED':'#8993A2');
+    const activeBg='linear-gradient(145deg,#FFE08A,#F7B817)';
+    const trabalharDisabled=!canWork?'disabled':'';
+    return `<div class="mx-5 mt-1 mb-2 flex rounded-full border shrink-0" style="background:#111A28;border-color:rgba(247,184,23,.42);padding:5px;box-shadow:inset 0 1px 3px rgba(0,0,0,.24);">
+        <button onclick="setMode('contratar')" aria-pressed="${contratarActive}" class="flex-1 flex items-center justify-center gap-2 rounded-full font-bold" style="color:${contratarColor};background:${contratarActive?activeBg:'transparent'};border:1px solid ${contratarActive?'#FFE08A':'transparent'};cursor:pointer;padding:13px 10px;font-size:15px;min-width:0;">
             <i class="fas fa-search" style="font-size:16px;"></i> Contratar
         </button>
-        <button onclick="${canWork ? "setMode('trabalhar')" : ''}" ${trabalharDisabled} class="flex-1 flex items-center justify-center gap-2 rounded-full font-bold ${trabalharClass}" style="color:${trabalharColor};background:none;border:none;cursor:${canWork ? 'pointer' : 'not-allowed'};padding:14px 10px;font-size:15px;">
+        <button onclick="${canWork ? "setMode('trabalhar')" : ''}" ${trabalharDisabled} aria-pressed="${trabalharActive}" class="flex-1 flex items-center justify-center gap-2 rounded-full font-bold" style="color:${trabalharColor};background:${trabalharActive?activeBg:'transparent'};border:1px solid ${trabalharActive?'#FFE08A':'transparent'};cursor:${canWork?'pointer':'not-allowed'};padding:13px 10px;font-size:15px;min-width:0;">
             <i class="fas fa-briefcase" style="font-size:16px;"></i> Trabalhar
         </button>
     </div>`;
@@ -3072,6 +3080,62 @@ function renderMensagensScreen() {
       </div>`;
 }
 
+function renderSupportScreen() {
+ const c=state.supportConversation;
+ if(!c) return `
+  ${renderScreenHeader('Ajuda e suporte',"goToScreen('menu')")}
+  <div class="scroll-area px-5 pb-5">
+   <section class="wallet-panel mt-4">
+    <div class="flex items-center gap-3"><span class="menu-icon"><i class="fas fa-headset"></i></span><div><h3 style="color:#fff;font-size:18px;font-weight:800">Como podemos ajudar?</h3><p class="delivery-muted">Abra uma conversa com a equipe do Chamô.</p></div></div>
+    <p class="delivery-muted mt-4">O atendimento fica armazenado enquanto estiver aberto. Depois que a equipe encerrar, as mensagens serão apagadas em até 24 horas.</p>
+    ${state.supportError?'<p class="text-red-300 mt-3">'+esc(state.supportError)+'</p>':''}
+    <button class="wallet-action primary mt-4" style="width:100%" onclick="startSupportConversation()"><i class="fas fa-comment-dots"></i> Iniciar atendimento</button>
+   </section>
+  </div>`;
+ return `
+  <div class="flex flex-col h-full min-h-0">
+   ${renderScreenHeader('Ajuda e suporte',"closeSupportScreen()")}
+   <div class="px-5 py-2"><p class="delivery-muted">Atendimento temporário com a equipe Chamô. Ao encerrar, o histórico é apagado após 24 horas.</p></div>
+   <div class="scroll-area px-5 py-3 flex flex-col gap-2" id="supportChatScroll" style="display:flex;flex-direction:column;overflow-x:hidden">
+    ${state.supportLoading?'<p class="delivery-muted">Carregando atendimento...</p>':(state.supportMessages||[]).map(m=>`
+     <div class="max-w-75 px-3-5 py-2-5 rounded-2xl text-13 ${m.sender_id===state.user?.id?'self-end':'self-start'}" style="background:${m.sender_id===state.user?.id?'#2878F0':'#19191C'};color:${m.sender_id===state.user?.id?'#fff':'#fff'};overflow-wrap:anywhere;white-space:pre-wrap">${esc(m.body)}</div>
+    `).join('')||'<p class="delivery-muted text-center mt-4">Envie sua primeira mensagem para iniciar o atendimento.</p>'}
+   </div>
+   ${c.status==='open'?'<div class="px-4 py-3 flex items-center gap-2 shrink-0 border-t" style="border-color:rgba(247,184,23,.34)"><input id="supportChatInput" class="flex-1 min-w-0 rounded-full px-4 py-2-5 text-13 text-white outline-none border" style="background:#19191C;border-color:rgba(247,184,23,.34)" placeholder="Escreva para o suporte..." onkeydown="if(event.key===\'Enter\')sendSupportMessage()"><button onclick="sendSupportMessage()" class="w-9 h-9 rounded-full flex items-center justify-center shrink-0" style="background:#2878F0;color:#fff"><i class="fas fa-paper-plane"></i></button></div>':'<div class="p-4"><p class="delivery-muted text-center">Este atendimento foi encerrado.</p><button class="wallet-action primary mt-2" style="width:100%" onclick="startSupportConversation()">Abrir novo atendimento</button></div>'}
+  </div>`;
+}
+window.loadSupportConversation=async function(){
+ if(!SERVIMAIS_CLOUD_ENABLED||!state.user?.id)return;
+ state.supportLoading=true;state.supportError='';
+ try{
+  const {data,error}=await servimaisSupabase.from('chamo_support_conversations').select('id,user_id,subject,status,created_at,updated_at,closed_at,expires_at').eq('user_id',state.user.id).order('updated_at',{ascending:false}).limit(1).maybeSingle();
+  if(error)throw error;state.supportConversation=data||null;
+  if(data){const {data:msgs,error:me}=await servimaisSupabase.from('chamo_support_messages').select('id,sender_id,body,created_at').eq('conversation_id',data.id).order('created_at',{ascending:true}).limit(200);if(me)throw me;state.supportMessages=msgs||[];}
+  else state.supportMessages=[];
+ }catch(e){state.supportError=e.message||'Não foi possível carregar o suporte.';}
+ finally{state.supportLoading=false;if(state.screen==='support')render();}
+};
+window.startSupportConversation=async function(){
+ if(!SERVIMAIS_CLOUD_ENABLED||!state.user?.id){alert('Entre na sua conta para falar com o suporte.');return;}
+ try{
+  const {data,error}=await servimaisSupabase.from('chamo_support_conversations').insert({user_id:state.user.id,subject:'Atendimento Chamô'}).select('*').single();
+  if(error)throw error;state.supportConversation=data;state.supportMessages=[];state.screen='support';render();subscribeSupportChannel();
+ }catch(e){alert(e.message||'Não foi possível abrir o atendimento.');}
+};
+window.subscribeSupportChannel=function(){
+ if(state.supportChannel)servimaisSupabase.removeChannel(state.supportChannel);
+ const id=state.supportConversation?.id;if(!id)return;
+ state.supportChannel=servimaisSupabase.channel('chamo-support-'+id).on('postgres_changes',{event:'INSERT',schema:'public',table:'chamo_support_messages',filter:'conversation_id=eq.'+id},payload=>{
+  if(!state.supportMessages.some(m=>m.id===payload.new.id)){state.supportMessages.push(payload.new);if(state.screen==='support')render();}
+ }).subscribe();
+};
+window.sendSupportMessage=async function(){
+ const input=document.getElementById('supportChatInput'),body=(input?.value||'').trim(),c=state.supportConversation;
+ if(!body||!c||c.status!=='open')return;
+ try{const {error}=await servimaisSupabase.from('chamo_support_messages').insert({conversation_id:c.id,sender_id:state.user.id,body});if(error)throw error;input.value='';const {data,error:re}=await servimaisSupabase.from('chamo_support_messages').select('id,sender_id,body,created_at').eq('conversation_id',c.id).order('created_at',{ascending:true}).limit(200);if(re)throw re;state.supportMessages=data||[];render();}
+ catch(e){alert(e.message||'Não foi possível enviar a mensagem.');}
+};
+window.closeSupportScreen=async function(){if(state.supportChannel){await servimaisSupabase.removeChannel(state.supportChannel);state.supportChannel=null;}state.supportConversation=null;state.supportMessages=[];goToScreen('menu');};
 // ============================================================
 // CONTA
 // ============================================================
@@ -3589,6 +3653,8 @@ function render() {
         content = renderWalletScreen();
     } else if (screen === 'favoritos') {
         content = renderFavoritosScreen();
+    } else if (screen === 'support') {
+        content = renderSupportScreen();
     } else if (screen === 'mensagens') {
         content = renderMensagensScreen();
         setTimeout(() => {
@@ -3835,6 +3901,7 @@ function renderAppMenu() {
     <button class="menu-link" onclick="goToScreen('wallet')"><span class="menu-icon"><i class="fas fa-wallet"></i></span><span class="menu-copy"><strong>Minha carteira</strong><small>Saldo e movimentações</small></span><i class="fas fa-chevron-right menu-chevron"></i></button>
     ${state.user?.isAdmin?'<button class="menu-link" onclick="goToScreen(\'admin-payouts\')"><span class="menu-icon"><i class="fas fa-building-columns"></i></span><span class="menu-copy"><strong>Painel administrativo · repasses</strong><small>Conferir dados Pix e registrar transferências manuais</small></span><i class="fas fa-chevron-right menu-chevron"></i></button>':''}
     <button class="menu-link" onclick="goToScreen('favoritos')"><span class="menu-icon"><i class="fas fa-heart"></i></span><span class="menu-copy"><strong>Meus favoritos</strong><small>Profissionais salvos</small></span><i class="fas fa-chevron-right menu-chevron"></i></button>
+    <button class="menu-link" onclick="goToScreen('support')"><span class="menu-icon"><i class="fas fa-headset"></i></span><span class="menu-copy"><strong>Ajuda e suporte</strong><small>Converse com a equipe do Chamô</small></span><i class="fas fa-chevron-right menu-chevron"></i></button>
    </div></section>
    <section class="menu-section"><h4>Informações e regras</h4><div class="menu-list">
     <button class="menu-link" onclick="openLegal('company_policies')"><span class="menu-icon"><i class="fas fa-building"></i></span><span class="menu-copy"><strong>Políticas do aplicativo e da empresa</strong><small>Diretrizes de uso e convivência</small></span><i class="fas fa-chevron-right menu-chevron"></i></button>
@@ -4067,6 +4134,8 @@ window.goToScreen = function(screen) {
     state.showServiceForm = false;
     state.openChat = null;
     if (screen === 'mensagens') { state.chatConversationsLoaded = false; state.chatError = ''; }
+    if (screen === 'support') loadSupportConversation();
+    if (screen !== 'support' && state.supportChannel) { servimaisSupabase.removeChannel(state.supportChannel); state.supportChannel = null; }
     if (screen !== 'mensagens' && state.chatChannel) { servimaisSupabase.removeChannel(state.chatChannel); state.chatChannel = null; state.chatConversation = null; }
     render();
     if (screen === 'wallet') loadWalletData().then(render);
