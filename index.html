@@ -5398,32 +5398,18 @@ function stopSlideTimer() {
 document.addEventListener('visibilitychange', () => document.hidden ? stopSlideTimer() : startSlideTimer());
 startSlideTimer();
 
-// Regra principal: encerra a abertura aos 6 segundos, sem depender da sessão/Supabase.
-window.setTimeout(() => {
-    const splash = document.getElementById('chamo-splash');
-    if (splash) splash.classList.add('is-gone');
-}, 6000);
-
-// Segunda segurança: se a abertura continuar visível e o app ainda não tiver renderizado,
-// força a saída da introdução e apresenta o login, sem interromper uma sessão já carregada.
-window.setTimeout(() => {
-    const splash = document.getElementById('chamo-splash');
-    const container = document.getElementById('screenContainer');
-    const splashStillVisible = splash && !splash.classList.contains('is-gone');
-    const appNotRendered = !container || !container.innerHTML.trim();
-    if (splashStillVisible) {
-        splash.classList.add('is-gone');
-        splash.style.setProperty('display', 'none', 'important');
-    }
-    if (splashStillVisible && appNotRendered) {
-        state.user = null;
-        state.screen = 'home';
-        state.showServiceForm = false;
-        render();
-    }
-}, 7000);
-
-bootstrapChamo();
+// A animação de abertura termina quando o app já estiver pronto.
+// Mantém a animação original por pelo menos 2,6 s, sem temporizador de 6/7 s
+// e sem forçar logout, resetar estado ou substituir uma sessão restaurada.
+const chamoSplashStartedAt = performance.now();
+bootstrapChamo().finally(() => {
+    const elapsed = performance.now() - chamoSplashStartedAt;
+    const remainingAnimation = Math.max(0, 2600 - elapsed);
+    window.setTimeout(() => {
+        const splash = document.getElementById('chamo-splash');
+        if (splash) splash.classList.add('is-gone');
+    }, remainingAnimation);
+});
 </script>
 
 </body>
