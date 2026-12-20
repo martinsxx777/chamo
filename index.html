@@ -1,0 +1,3385 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>Chamô</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: #08080a;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 16px;
+            margin: 0;
+        }
+        .app-container {
+            width: 100%;
+            max-width: 390px;
+            height: min(844px, 100dvh);
+            min-height: 560px;
+            background: #0E0E10;
+            border-radius: 46px;
+            overflow: hidden;
+            position: relative;
+            box-shadow: 0 25px 60px rgba(0,0,0,0.8);
+            display: flex;
+            flex-direction: column;
+        }
+        .screen {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            position: relative;
+            height: 100%;
+        }
+        .scroll-area {
+            flex: 1;
+            overflow-y: auto;
+            padding-bottom: 8px;
+            -webkit-overflow-scrolling: touch;
+        }
+        .scroll-area::-webkit-scrollbar {
+            display: none;
+        }
+        :root {
+            --yellow: #2878F0;
+            --bg: #0E0E10;
+            --card: #19191C;
+            --card2: #212125;
+            --border: rgba(247,184,23,.38);
+            --green: #3ECF6E;
+        }
+        .text-yellow { color: var(--yellow); }
+        .bg-yellow { background: var(--yellow); }
+        .text-white { color: #fff; }
+        .text-white-50 { color: rgba(255,255,255,0.5); }
+        .text-white-60 { color: rgba(255,255,255,0.6); }
+        .text-white-70 { color: rgba(255,255,255,0.7); }
+        .text-white-85 { color: rgba(255,255,255,0.85); }
+        .text-white-35 { color: rgba(255,255,255,0.35); }
+        .text-white-40 { color: rgba(255,255,255,0.4); }
+        .bg-card { background: var(--card); }
+        .border-card { border-color: var(--border); }
+        .flex { display: flex; }
+        .flex-col { flex-direction: column; }
+        .items-center { align-items: center; }
+        .justify-between { justify-content: space-between; }
+        .justify-center { justify-content: center; }
+        .gap-1 { gap: 4px; }
+        .gap-1-5 { gap: 6px; }
+        .gap-2 { gap: 8px; }
+        .gap-2-5 { gap: 10px; }
+        .gap-3 { gap: 12px; }
+        .gap-4 { gap: 16px; }
+        .gap-5 { gap: 20px; }
+        .px-4 { padding-left: 16px; padding-right: 16px; }
+        .px-5 { padding-left: 20px; padding-right: 20px; }
+        .py-1 { padding-top: 4px; padding-bottom: 4px; }
+        .py-2 { padding-top: 8px; padding-bottom: 8px; }
+        .py-2-5 { padding-top: 10px; padding-bottom: 10px; }
+        .py-3 { padding-top: 12px; padding-bottom: 12px; }
+        .py-3-5 { padding-top: 14px; padding-bottom: 14px; }
+        .pt-2 { padding-top: 8px; }
+        .pt-3 { padding-top: 12px; }
+        .pt-4 { padding-top: 16px; }
+        .pt-6 { padding-top: 24px; }
+        .pb-2 { padding-bottom: 8px; }
+        .pb-2-5 { padding-bottom: 10px; }
+        .pb-3 { padding-bottom: 12px; }
+        .pb-4 { padding-bottom: 16px; }
+        .pb-6 { padding-bottom: 24px; }
+        .mt-1 { margin-top: 4px; }
+        .mt-2 { margin-top: 8px; }
+        .mt-2-5 { margin-top: 10px; }
+        .mt-3 { margin-top: 12px; }
+        .mt-4 { margin-top: 16px; }
+        .mt-6 { margin-top: 24px; }
+        .mb-1 { margin-bottom: 4px; }
+        .mb-1-5 { margin-bottom: 6px; }
+        .mb-2 { margin-bottom: 8px; }
+        .mb-2-5 { margin-bottom: 10px; }
+        .mb-3 { margin-bottom: 12px; }
+        .mb-4 { margin-bottom: 16px; }
+        .mb-5 { margin-bottom: 20px; }
+        .mb-6 { margin-bottom: 24px; }
+        .mx-5 { margin-left: 20px; margin-right: 20px; }
+        .rounded-full { border-radius: 9999px; }
+        .rounded-xl { border-radius: 12px; }
+        .rounded-2xl { border-radius: 16px; }
+        .rounded-lg { border-radius: 8px; }
+        .border { border: 1px solid var(--border); }
+        .w-full { width: 100%; }
+        .w-9 { width: 36px; }
+        .h-9 { height: 36px; }
+        .w-12 { width: 48px; }
+        .h-12 { height: 48px; }
+        .w-2-5 { width: 10px; }
+        .h-2-5 { height: 10px; }
+        .w-5 { width: 20px; }
+        .h-5 { height: 20px; }
+        .shrink-0 { flex-shrink: 0; }
+        .flex-1 { flex: 1; }
+        .min-w-0 { min-width: 0; }
+        .truncate { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .text-center { text-align: center; }
+        .text-left { text-align: left; }
+        .self-end { align-self: flex-end; }
+        .self-start { align-self: flex-start; }
+        .font-bold { font-weight: 700; }
+        .font-semibold { font-weight: 600; }
+        .font-extrabold { font-weight: 800; }
+        .tracking-tight { letter-spacing: -0.025em; }
+        .leading-tight { line-height: 1.25; }
+        .leading-snug { line-height: 1.375; }
+        .text-10 { font-size: 10px; }
+        .text-10-5 { font-size: 10.5px; }
+        .text-11 { font-size: 11px; }
+        .text-11-5 { font-size: 11.5px; }
+        .text-12 { font-size: 12px; }
+        .text-12-5 { font-size: 12.5px; }
+        .text-13 { font-size: 13px; }
+        .text-13-5 { font-size: 13.5px; }
+        .text-14 { font-size: 14px; }
+        .text-15 { font-size: 15px; }
+        .text-16 { font-size: 16px; }
+        .text-17 { font-size: 17px; }
+        .text-18 { font-size: 18px; }
+        .text-20 { font-size: 20px; }
+        .text-22 { font-size: 22px; }
+        .btn-yellow {
+            background: var(--yellow);
+            color: #141410;
+            font-weight: 700;
+            border: none;
+            border-radius: 12px;
+            padding: 14px;
+            width: 100%;
+            font-size: 15px;
+            cursor: pointer;
+            transition: opacity 0.2s;
+        }
+        .btn-yellow:disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+        }
+        .btn-yellow:active:not(:disabled) {
+            opacity: 0.8;
+        }
+        .btn-outline-yellow {
+            background: transparent;
+            color: var(--yellow);
+            font-weight: 600;
+            border: 1px solid var(--yellow);
+            border-radius: 12px;
+            padding: 12px;
+            width: 100%;
+            font-size: 14px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .btn-outline-yellow:active {
+            background: rgba(245,185,20,0.1);
+        }
+        .btn-green {
+            background: var(--green);
+            color: #fff;
+            font-weight: 700;
+            border: none;
+            border-radius: 12px;
+            padding: 12px 20px;
+            font-size: 14px;
+            cursor: pointer;
+            transition: opacity 0.2s;
+        }
+        .btn-green:active {
+            opacity: 0.8;
+        }
+        .avatar {
+            border-radius: 50%;
+            overflow: hidden;
+            flex-shrink: 0;
+            background: #333;
+        }
+        .avatar img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        .avatar-ring {
+            box-shadow: 0 0 0 2px var(--yellow);
+        }
+        .hidden { display: none !important; }
+        .relative { position: relative; }
+        .absolute { position: absolute; }
+        .inset-0 { inset: 0; }
+        .z-10 { z-index: 10; }
+        .z-20 { z-index: 20; }
+        .z-30 { z-index: 30; }
+        .pointer-events-none { pointer-events: none; }
+        .grid-cols-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+        .grid-cols-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; }
+        .grid-cols-4 { display: grid; grid-template-columns: 1fr 1fr 1fr 1fr; gap: 10px; }
+        .bottom-nav {
+            display: flex;
+            align-items: center;
+            justify-content: space-around;
+            padding: 10px 8px 8px 8px;
+            border-top: 1px solid var(--border);
+            background: #0B0B0D;
+            flex-shrink: 0;
+        }
+        .nav-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 2px;
+            background: none;
+            border: none;
+            cursor: pointer;
+            flex: 1;
+            color: #8A8A90;
+            font-size: 10.5px;
+            font-weight: 500;
+            padding: 4px 0;
+        }
+        .nav-item.active {
+            color: var(--yellow);
+            font-weight: 700;
+        }
+        .nav-item i {
+            font-size: 20px;
+        }
+        .category-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            border-radius: 12px;
+            padding: 14px 8px;
+            background: var(--card);
+            border: 1px solid var(--border);
+            cursor: pointer;
+            transition: background 0.2s;
+            text-align: center;
+        }
+        .category-item:active {
+            background: #252529;
+        }
+        .category-item i {
+            font-size: 20px;
+            color: var(--yellow);
+        }
+        .category-item span {
+            font-size: 10.5px;
+            color: rgba(255,255,255,0.85);
+            line-height: 1.2;
+            white-space: pre-line;
+        }
+        .top-bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 8px 20px;
+            flex-shrink: 0;
+        }
+        .top-bar button {
+            background: none;
+            border: none;
+            color: rgba(255,255,255,0.9);
+            cursor: pointer;
+            font-size: 22px;
+        }
+        .top-bar .logo {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 19px;
+            font-weight: 800;
+            letter-spacing: -0.025em;
+        }
+        .top-bar .logo span:first-child { color: #fff; }
+        .top-bar .logo span:last-child { color: var(--yellow); }
+        .bell-badge {
+            position: absolute;
+            top: -4px;
+            right: -4px;
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: var(--yellow);
+        }
+        .modal-overlay {
+            position: absolute;
+            inset: 0;
+            z-index: 30;
+            display: flex;
+            align-items: flex-end;
+            background: rgba(0,0,0,0.55);
+        }
+        .modal-content {
+            width: 100%;
+            border-radius: 16px 16px 0 0;
+            padding: 20px;
+            background: #161618;
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+        .status-dot {
+            display: inline-block;
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            border: 2px solid var(--card);
+            position: absolute;
+            bottom: 0;
+            right: 0;
+        }
+        .status-dot.online { background: var(--green); }
+        .status-dot.offline { background: #666; }
+        .toggle {
+            width: 48px;
+            height: 28px;
+            border-radius: 14px;
+            display: flex;
+            align-items: center;
+            padding: 0 2px;
+            cursor: pointer;
+            transition: background 0.3s;
+            border: none;
+        }
+        .toggle.on { background: var(--green); justify-content: flex-end; }
+        .toggle.off { background: #3A3A40; justify-content: flex-start; }
+        .toggle .knob {
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            background: #fff;
+            transition: transform 0.3s;
+        }
+        input, textarea {
+            font-family: inherit;
+        }
+        .input-dark {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 12px 14px;
+            color: #fff;
+            font-size: 13.5px;
+            outline: none;
+            width: 100%;
+        }
+        .input-dark::placeholder {
+            color: rgba(255,255,255,0.3);
+        }
+        .input-dark:focus {
+            border-color: var(--yellow);
+        }
+        .input-with-icon {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 12px 14px;
+        }
+        .input-with-icon input {
+            background: transparent;
+            border: none;
+            color: #fff;
+            font-size: 13.5px;
+            outline: none;
+            flex: 1;
+        }
+        .input-with-icon i {
+            color: rgba(255,255,255,0.4);
+            font-size: 15px;
+        }
+        .star-rating {
+            display: flex;
+            gap: 8px;
+            justify-content: center;
+            padding: 8px 0;
+        }
+        .star-rating button {
+            background: none;
+            border: none;
+            font-size: 30px;
+            cursor: pointer;
+            transition: transform 0.15s;
+            color: #4A4A50;
+        }
+        .star-rating button.active {
+            color: var(--yellow);
+        }
+        .star-rating button:active {
+            transform: scale(0.9);
+        }
+        .text-green { color: var(--green); }
+        .bg-green-soft { background: rgba(62,207,110,0.15); }
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+        .animate-spin { animation: spin 1s linear infinite; }
+        @media (max-width: 420px) {
+            body { padding: 0; }
+            .app-container {
+                border-radius: 0;
+                height: 100dvh;
+                min-height: 100dvh;
+                max-width: 100%;
+            }
+        }
+        .input-no-render {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 12px 14px;
+            color: #fff;
+            font-size: 13.5px;
+            outline: none;
+            width: 100%;
+        }
+        .input-no-render:focus {
+            border-color: var(--yellow);
+        }
+        .input-no-render::placeholder {
+            color: rgba(255,255,255,0.3);
+        }
+        .slide-container {
+            overflow: hidden;
+            position: relative;
+            border-radius: 16px;
+        }
+        .slide-track {
+            display: flex;
+            transition: transform 0.5s ease;
+        }
+        .slide-item {
+            min-width: 100%;
+            padding: 20px;
+            background: var(--yellow);
+            color: #141410;
+        }
+        .slide-dots {
+            display: flex;
+            justify-content: center;
+            gap: 8px;
+            padding: 12px 0;
+        }
+        .slide-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: rgba(255,255,255,0.3);
+            border: none;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+        .slide-dot.active {
+            background: var(--yellow);
+        }
+        .slide-btn {
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            background: rgba(0,0,0,0.3);
+            border: none;
+            color: #fff;
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 14px;
+            z-index: 10;
+        }
+        .slide-btn:hover {
+            background: rgba(0,0,0,0.5);
+        }
+        .slide-btn.prev { left: 8px; }
+        .slide-btn.next { right: 8px; }
+        .service-card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 16px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .service-card:active {
+            transform: scale(0.97);
+        }
+        .service-card i {
+            font-size: 28px;
+            color: var(--yellow);
+            margin-bottom: 8px;
+        }
+        .service-card .name {
+            color: #fff;
+            font-weight: 600;
+            font-size: 13px;
+        }
+        .service-card .desc {
+            color: rgba(255,255,255,0.5);
+            font-size: 11px;
+            margin-top: 4px;
+        }
+        .badge {
+            display: inline-block;
+            padding: 2px 10px;
+            border-radius: 12px;
+            font-size: 10px;
+            font-weight: 600;
+        }
+        .badge-yellow { background: rgba(245,185,20,0.15); color: var(--yellow); }
+        .badge-green { background: rgba(62,207,110,0.15); color: var(--green); }
+        .input-group {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+        .input-group .input-dark {
+            flex: 1;
+        }
+        .tag {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 12px;
+            background: var(--card2);
+            color: rgba(255,255,255,0.7);
+            font-size: 11px;
+            margin: 2px 4px 2px 0;
+        }
+        .job-card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 14px;
+            transition: all 0.2s;
+        }
+        .job-card:active {
+            transform: scale(0.98);
+        }
+        .stat-card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 14px;
+            text-align: center;
+        }
+        .stat-card .value {
+            font-size: 18px;
+            font-weight: 700;
+            color: var(--yellow);
+        }
+        .stat-card .label {
+            font-size: 10.5px;
+            color: rgba(255,255,255,0.5);
+            margin-top: 2px;
+        }
+
+        /* ============================================================
+           AVATAR 3D
+           ============================================================ */
+        .avatar-3d-container {
+            position: absolute;
+            top: 8px;
+            right: 60px;
+            z-index: 25;
+            width: 70px;
+            height: 90px;
+            perspective: 800px;
+            cursor: pointer;
+        }
+        .avatar-3d-container .avatar-inner {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+            transform-style: preserve-3d;
+        }
+        .avatar-3d-container.flip .avatar-inner {
+            transform: rotateY(180deg);
+        }
+        .avatar-3d-container .avatar-face {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            backface-visibility: hidden;
+            border-radius: 12px;
+            background: #1a1a1e;
+            border: 2px solid rgba(245,185,20,0.3);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.4);
+            padding: 4px;
+        }
+        .avatar-3d-container .avatar-face.back {
+            transform: rotateY(180deg);
+        }
+        .avatar-3d-container .avatar-svg {
+            width: 50px;
+            height: 50px;
+        }
+        .avatar-3d-container .avatar-label {
+            color: rgba(255,255,255,0.6);
+            font-size: 7px;
+            font-weight: 600;
+            margin-top: 2px;
+            text-align: center;
+            line-height: 1.1;
+        }
+        .avatar-3d-container .hint-text {
+            display: none;
+        }
+        @media (max-width: 420px) {
+            .avatar-3d-container {
+                top: 6px;
+                right: 52px;
+                width: 60px;
+                height: 78px;
+            }
+            .avatar-3d-container .avatar-svg {
+                width: 42px;
+                height: 42px;
+            }
+        }
+        .top-bar {
+            position: relative;
+        }
+
+        /* ============================================================
+           AUTOCOMPLETE GOOGLE PLACES
+           ============================================================ */
+        .pac-container {
+            background: var(--card) !important;
+            border: 1px solid var(--border) !important;
+            border-radius: 8px !important;
+            margin-top: 4px !important;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.5) !important;
+        }
+        .pac-item {
+            color: #fff !important;
+            padding: 10px 14px !important;
+            border-bottom: 1px solid var(--border) !important;
+            font-size: 13px !important;
+            cursor: pointer !important;
+        }
+        .pac-item:hover {
+            background: var(--card2) !important;
+        }
+        .pac-item-query {
+            color: var(--yellow) !important;
+        }
+        .pac-matched {
+            color: var(--yellow) !important;
+        }
+
+        /* ============================================================
+           TABS PRIVATIVAS
+           ============================================================ */
+        .private-tabs {
+            display: flex;
+            gap: 8px;
+            padding: 8px 20px;
+            border-bottom: 1px solid var(--border);
+            background: var(--bg);
+            flex-shrink: 0;
+        }
+        .private-tab {
+            flex: 1;
+            padding: 8px 12px;
+            border-radius: 8px;
+            border: none;
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            background: var(--card);
+            color: rgba(255,255,255,0.5);
+        }
+        .private-tab.active {
+            background: var(--yellow);
+            color: #141410;
+        }
+        .private-tab i {
+            margin-right: 6px;
+            font-size: 13px;
+        }
+        .tab-content {
+            flex: 1;
+            overflow-y: auto;
+            padding: 0 0 8px 0;
+        }
+        .tab-content::-webkit-scrollbar {
+            display: none;
+        }
+
+        /* Location button */
+        .location-btn {
+            background: rgba(245,185,20,0.12);
+            border: 1px solid var(--yellow);
+            color: var(--yellow);
+            padding: 8px 14px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            white-space: nowrap;
+        }
+        .location-btn:active {
+            transform: scale(0.95);
+        }
+        .location-btn i {
+            font-size: 13px;
+        }
+        .location-btn.gps-active {
+            background: rgba(62,207,110,0.15);
+            border-color: var(--green);
+            color: var(--green);
+        }
+        .location-bar-wrapper {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 4px 20px 10px 20px;
+            flex-shrink: 0;
+        }
+        .location-bar-wrapper .input-with-icon {
+            flex: 1;
+        }
+
+        /* Empty state */
+        .empty-state {
+            text-align: center;
+            padding: 40px 20px;
+        }
+        .empty-state i {
+            font-size: 48px;
+            color: rgba(255,255,255,0.08);
+            margin-bottom: 16px;
+        }
+        .empty-state h4 {
+            color: rgba(255,255,255,0.5);
+            font-size: 14px;
+            font-weight: 600;
+            margin-bottom: 4px;
+        }
+        .empty-state p {
+            color: rgba(255,255,255,0.3);
+            font-size: 12px;
+        }
+            button:focus-visible, input:focus-visible, textarea:focus-visible { outline: 2px solid var(--yellow); outline-offset: 2px; }
+        input[type="date"], input[type="time"] { color-scheme: dark; }
+        @media (max-height: 700px) { .app-container { height: 100dvh; min-height: 560px; } }
+    
+/* CHAMÔ — identidade visual e microinterações */
+:root { --yellow:#2878F0; --yellow-soft:#69A7FF; --bg:#0B0B0D; --card:#17171A; --border:rgba(247,184,23,.38); }
+.app-container { border-radius:38px; box-shadow:0 28px 90px rgba(0,0,0,.72),0 0 0 1px rgba(255,255,255,.055); }
+button, .btn-yellow, .category-card, .pro-card { -webkit-tap-highlight-color:transparent; transition:transform .22s cubic-bezier(.2,.8,.2,1), box-shadow .22s ease, filter .22s ease; }
+button:active, .btn-yellow:active { transform:scale(.965); }
+.logo svg { filter:drop-shadow(0 0 8px rgba(247,184,23,.18)); }
+.logo { letter-spacing:-.7px; }
+.screen { animation:chamo-screen-in .38s cubic-bezier(.2,.8,.2,1) both; }
+@keyframes chamo-screen-in { from {opacity:.7; transform:translateY(7px)} to {opacity:1;transform:translateY(0)} }
+.slide-item { position:relative; }
+.slide-track { transition:transform .62s cubic-bezier(.22,.8,.2,1)!important; }
+.slide-dots button { transition:all .25s ease; }
+.category-card, .pro-card, .rounded-xl, .rounded-2xl { border-radius:20px!important; }
+.btn-yellow { border-radius:17px!important; box-shadow:0 8px 24px rgba(247,184,23,.17); }
+input, textarea, select { border-radius:14px!important; }
+#chamo-splash { position:fixed; inset:0; z-index:99999; display:flex; align-items:center; justify-content:center; overflow:hidden; background:radial-gradient(ellipse at 50% 45%,#242017 0%,#0c0c0e 48%,#050506 100%); transition:opacity .55s ease,visibility .55s ease; }
+#chamo-splash.is-gone { opacity:0; visibility:hidden; pointer-events:none; }
+.chamo-hammer { animation:chamo-hammer-tap 1.05s .95s ease-in-out infinite; transform-box:fill-box; transform-origin:52% 70%; }
+@keyframes chamo-hammer-tap { 0%,100%{transform:rotate(0deg)} 38%{transform:rotate(-16deg)} 58%{transform:rotate(5deg)} 76%{transform:rotate(-3deg)} }
+.chamo-splash-inner { display:flex; flex-direction:column; align-items:center; gap:18px; }
+.chamo-mark-stage { width:190px; height:190px; position:relative; display:grid; place-items:center; }
+.chamo-letter-c { position:absolute; font-size:174px; line-height:1; font-weight:950; font-style:italic; color:var(--yellow); letter-spacing:-18px; text-shadow:0 0 38px rgba(247,184,23,.23); animation:chamo-c-morph 1.65s cubic-bezier(.2,.72,.2,1) forwards; }
+.chamo-house-mark { width:112px; height:112px; opacity:0; transform:scale(.12) rotate(-18deg); filter:drop-shadow(0 0 22px rgba(247,184,23,.36)); animation:chamo-house-arrive 1.2s .72s cubic-bezier(.16,.9,.24,1) forwards; }
+.chamo-splash-name { font-size:36px; font-weight:900; letter-spacing:-1.8px; color:#fff; opacity:0; transform:translateY(10px); animation:chamo-name-in .55s 1.15s ease forwards; }
+.chamo-splash-name span { color:var(--yellow); }
+.chamo-splash-tag { color:#b9b7b0; font-size:11px; letter-spacing:3px; text-transform:uppercase; opacity:0; animation:chamo-name-in .5s 1.42s ease forwards; }
+.chamo-splash-line { height:3px; width:0; border-radius:9px; background:linear-gradient(90deg,#d99700,#ffe07b,#e6a400); animation:chamo-line-in .65s 1.35s ease forwards; }
+@keyframes chamo-c-morph { 0%{opacity:0;transform:scale(.65) rotate(-16deg)} 18%{opacity:1;transform:scale(1) rotate(0)} 65%{opacity:1;transform:scale(.72) rotate(8deg)} 100%{opacity:0;transform:scale(.12) rotate(28deg)} }
+@keyframes chamo-house-arrive { 0%{opacity:0;transform:scale(.12) rotate(-18deg)} 58%{opacity:1;transform:scale(1.13) rotate(3deg)} 78%{transform:scale(.94) rotate(0)} 100%{opacity:1;transform:scale(1) rotate(0)} }
+@keyframes chamo-name-in { to{opacity:1;transform:translateY(0)} }
+@keyframes chamo-line-in { to{width:150px} }
+.chamo-brand-hero { margin:0 18px 18px; overflow:hidden; border-radius:22px; border:1px solid rgba(247,184,23,.25); box-shadow:0 12px 32px rgba(0,0,0,.26); }
+.chamo-brand-hero img { display:block; width:100%; height:auto; aspect-ratio:3/2; object-fit:cover; }
+.chamo-brand-poster-fallback{aspect-ratio:3/2;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;background:radial-gradient(ellipse at 50% 35%,rgba(247,184,23,.23),transparent 58%),linear-gradient(135deg,#262117,#111114 70%);color:#fff}.chamo-poster-mark{font-size:64px;font-weight:950;line-height:1;color:#2878F0;text-shadow:0 0 25px rgba(247,184,23,.2)}.chamo-poster-mark span{font-size:35px;margin-left:-8px}.chamo-brand-poster-fallback strong{font-size:28px;letter-spacing:-1px}.chamo-brand-poster-fallback small{font-size:9px;letter-spacing:3px;color:#bcb6a5}
+@media (prefers-reduced-motion: reduce) { *,*::before,*::after { animation-duration:.01ms!important; animation-iteration-count:1!important; scroll-behavior:auto!important; transition-duration:.01ms!important; } #chamo-splash { display:flex!important; } .chamo-hammer,.chamo-logo-hammer { animation:none!important; } }
+.logo.chamo-logo-visible,.logo.chamo-logo-visible span { color:#2878F0!important; }
+.chamo-logo-hammer { animation:chamo-logo-hammer-tap 1.05s ease-in-out infinite; }
+@keyframes chamo-logo-hammer-tap { 0%,100%{transform:rotate(0)} 38%{transform:rotate(-18deg)} 58%{transform:rotate(6deg)} 76%{transform:rotate(-4deg)} }
+/* Acabamento dourado consistente sem alterar o layout. */
+.input-with-icon,.input-dark,.input-no-render,.input-group .input-dark,.toggle,.border { border-color:rgba(247,184,23,.38)!important; }
+.input-with-icon:focus-within,.input-dark:focus,.input-no-render:focus { border-color:#2878F0!important; box-shadow:0 0 0 2px rgba(247,184,23,.10); }
+.wallet-refresh { border-color:rgba(247,184,23,.38)!important; }
+
+@media (max-width:430px) { body { padding:0!important; } .app-container { max-width:none; width:100%; height:100dvh; min-height:100dvh; border-radius:0; } }
+@media (min-width:431px) { .app-container { border:1px solid rgba(247,184,23,.14); } }
+input, textarea, select, .input-dark, .input-no-render { font-size:16px !important; }
+.chamo-legal-note{font-size:12px;line-height:1.65;color:#999;padding:18px 8px 8px;text-align:center}
+.legal-inline-link{background:none;border:0;padding:0;color:#69A7FF;text-decoration:underline;font:inherit;cursor:pointer}
+.menu-list{display:grid;gap:10px;padding:16px 20px}.menu-link{display:flex;align-items:center;gap:13px;width:100%;padding:16px;border:1px solid rgba(247,184,23,.25);border-radius:15px;background:#19191c;color:#fff;text-align:left;font-size:15px}.menu-link i{width:22px;color:#69A7FF}.legal-content{white-space:pre-wrap;line-height:1.7;color:#ddd;font-size:14px}.feed-compose,.feed-post{background:#19191c;border:1px solid rgba(247,184,23,.25);border-radius:16px;padding:15px;margin:14px 18px}.feed-compose textarea{width:100%;min-height:84px;background:#111;color:#fff;border:1px solid #555;border-radius:10px;padding:12px}.feed-post p{white-space:pre-wrap;overflow-wrap:anywhere;color:#eee;line-height:1.55}.feed-muted{color:#aaa;font-size:13px}
+
+
+/* Carteira Chamô — painel financeiro e recompensas */
+.wallet-hero{background:radial-gradient(120% 150% at 100% 0%,rgba(247,184,23,.22),transparent 55%),linear-gradient(135deg,#242017,#17171a 62%,#111113);border:1px solid rgba(247,184,23,.32);border-radius:24px;padding:20px;box-shadow:0 16px 34px rgba(0,0,0,.22);position:relative;overflow:hidden}
+.wallet-hero:after{content:"";position:absolute;width:150px;height:150px;border:1px solid rgba(247,184,23,.12);border-radius:50%;right:-65px;top:-68px;box-shadow:0 0 0 18px rgba(247,184,23,.025),0 0 0 38px rgba(247,184,23,.02)}
+.wallet-balance{font-size:34px;font-weight:850;letter-spacing:-1.4px;color:#fff;margin:8px 0 16px;font-variant-numeric:tabular-nums}
+.wallet-action{border:1px solid rgba(247,184,23,.34);background:rgba(247,184,23,.12);color:#9BC4FF;border-radius:15px;padding:12px 14px;font-weight:750;display:flex;align-items:center;justify-content:center;gap:8px;cursor:pointer}
+.wallet-action.primary{background:var(--yellow);color:#17140b;border-color:var(--yellow);box-shadow:0 8px 22px rgba(247,184,23,.2)}
+.wallet-panel{background:linear-gradient(145deg,#1c1c20,#151518);border:1px solid rgba(247,184,23,.34);border-radius:20px;padding:16px;animation:wallet-rise .42s cubic-bezier(.2,.8,.2,1) both}
+.wallet-panel:nth-of-type(2){animation-delay:.04s}.wallet-panel:nth-of-type(3){animation-delay:.08s}
+@keyframes wallet-rise{from{opacity:0;transform:translateY(12px) scale(.99)}to{opacity:1;transform:translateY(0) scale(1)}}
+.wallet-coin{width:42px;height:42px;border-radius:14px;display:grid;place-items:center;background:linear-gradient(145deg,#ffe18a,#d99800);color:#2a1c00;font-size:18px;box-shadow:0 5px 16px rgba(247,184,23,.2)}
+.wallet-tx{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid rgba(255,255,255,.055)}.wallet-tx:last-child{border:0}
+.wallet-tx-icon{width:38px;height:38px;display:grid;place-items:center;border-radius:13px;background:#252529;color:#69A7FF;flex-shrink:0}
+.wallet-reward{border:1px solid rgba(247,184,23,.34);background:linear-gradient(145deg,#1d1d21,#151518);border-radius:17px;padding:14px;display:flex;gap:12px;align-items:center}
+.wallet-reward button{border:1px solid rgba(247,184,23,.4);background:rgba(247,184,23,.12);color:#9BC4FF;border-radius:12px;padding:9px 11px;font-size:11px;font-weight:800;white-space:nowrap}
+.wallet-input{width:100%;background:#101013;border:1px solid rgba(247,184,23,.34);color:white;padding:14px;border-radius:14px;font-size:16px;outline:none}
+.wallet-pix-box{background:#111114;border:1px dashed rgba(247,184,23,.42);border-radius:16px;padding:14px;overflow-wrap:anywhere}
+.wallet-qr{display:block;width:190px;height:190px;object-fit:contain;background:white;border-radius:12px;padding:8px;margin:12px auto}
+.wallet-muted{font-size:11px;line-height:1.5;color:#929299}
+.wallet-refresh{border:1px solid #35353a;background:#222226;color:#eee;border-radius:12px;padding:9px 12px;font-size:12px}
+@media(max-width:390px){.nav-item{font-size:9px}.nav-item i{font-size:18px}.wallet-balance{font-size:30px}}
+.service-order-card{animation:wallet-rise .36s cubic-bezier(.2,.8,.2,1) both;transition:transform .2s ease,border-color .2s ease,box-shadow .2s ease}
+.service-order-card:active{transform:scale(.992)}
+.service-flow-btn{width:100%;min-height:46px;border-radius:14px;padding:12px 14px;font-size:12px;font-weight:800;display:flex;align-items:center;justify-content:center;gap:8px;transition:transform .18s ease,filter .18s ease,box-shadow .18s ease}
+.service-flow-btn:active{transform:scale(.975)}
+.service-flow-btn.primary{background:var(--yellow);color:#17140b;border:1px solid var(--yellow);box-shadow:0 7px 18px rgba(247,184,23,.16)}
+.service-flow-btn.subtle{background:#242428;color:#d7d7dc;border:1px solid rgba(247,184,23,.34)}
+@media(max-width:430px){.service-order-card{padding:13px!important}.service-flow-btn{min-height:48px;font-size:12px}.wallet-panel{padding:14px}}
+@media(hover:hover){.service-order-card:hover{transform:translateY(-2px);border-color:rgba(247,184,23,.35)!important;box-shadow:0 12px 28px rgba(0,0,0,.2)}}
+
+
+    
+
+/* Chamô — identidade azul profundo e refinamento dos campos */
+:root { --yellow:#2878F0; --yellow-soft:#69A7FF; --bg:#07111F; --card:#101D30; --card2:#172941; --border:rgba(65,139,255,.30); --chamo-blue:#2878F0; --chamo-blue-light:#69A7FF; --chamo-navy:#081426; }
+body { background:#050D19; color:#EAF2FF; }
+.app-container { background:linear-gradient(180deg,#091629 0%,#07111F 100%); }
+.bottom-nav { background:rgba(7,17,31,.98); border-top:1px solid rgba(65,139,255,.24); padding:9px 3px max(8px,env(safe-area-inset-bottom)); gap:1px; }
+.nav-item { color:#8FA5C2; font-size:10px; min-width:0; gap:5px; padding:6px 1px; }
+.nav-item i { font-size:18px; }
+.nav-item.active { color:#69A7FF; }
+.header-actions { display:flex; align-items:center; gap:9px; flex-shrink:0; }
+.header-menu-btn { width:38px; height:38px; border-radius:12px; display:grid; place-items:center; color:#DCEBFF; background:#142844; border:1px solid rgba(87,153,255,.32); font-size:17px; }
+.screen-header { min-height:58px; border-bottom:1px solid rgba(87,153,255,.12); }
+.menu-intro { margin:12px 18px 18px; padding:20px; border:1px solid rgba(75,145,255,.3); border-radius:20px; background:linear-gradient(135deg,#173B68 0%,#102746 52%,#0D1C31 100%); }
+.menu-kicker { color:#8DBBFF; font-size:10px; font-weight:800; letter-spacing:1.8px; }
+.menu-intro h3 { margin:7px 0 5px; color:#F4F8FF; font-size:21px; font-weight:800; letter-spacing:-.4px; }
+.menu-intro p { margin:0; color:#B7C9E2; font-size:13px; line-height:1.55; }
+.menu-section { margin:0 18px 18px; }
+.menu-section h4 { color:#A9C5EA; font-size:12px; font-weight:800; letter-spacing:.7px; text-transform:uppercase; margin:0 0 9px 3px; }
+.menu-list { display:grid; gap:9px; padding:0; }
+.menu-link { display:flex; align-items:center; gap:12px; width:100%; min-height:66px; padding:12px 13px; border:1px solid rgba(83,148,245,.22); border-radius:15px; background:linear-gradient(145deg,#13243A,#0F1C2E); color:#F0F6FF; text-align:left; }
+.menu-icon { width:38px; height:38px; flex:0 0 38px; display:grid; place-items:center; border-radius:12px; color:#78B0FF; background:rgba(40,120,240,.16); font-size:16px; }
+.menu-copy { display:flex; flex-direction:column; gap:3px; flex:1; min-width:0; }
+.menu-copy strong { font-size:13px; line-height:1.35; font-weight:750; color:#F0F6FF; }
+.menu-copy small { font-size:11px; line-height:1.35; color:#91A8C7; }
+.menu-chevron { color:#6F8FB8; font-size:11px; }
+.menu-logout { display:flex; align-items:center; justify-content:center; gap:9px; width:calc(100% - 36px); margin:2px 18px 22px; padding:14px; border:1px solid rgba(248,113,113,.25); border-radius:14px; background:rgba(127,29,29,.12); color:#FFAAAA; font-size:13px; font-weight:700; }
+input,textarea,select,.input-dark,.input-no-render { font-size:16px !important; }
+.input-dark,.input-no-render,.input-with-icon,.feed-compose textarea,.input-group .input-dark { background:#0C192B !important; color:#F1F6FF !important; border:1px solid rgba(100,157,235,.34) !important; border-radius:13px !important; min-height:48px; padding:13px 15px; line-height:1.45; box-shadow:inset 0 1px 2px rgba(0,0,0,.18); }
+textarea.input-dark,.input-dark textarea,.feed-compose textarea { min-height:112px; resize:vertical; padding:14px 15px; line-height:1.6; }
+.input-dark::placeholder,.input-no-render::placeholder,.input-with-icon input::placeholder,.feed-compose textarea::placeholder { color:#7890B1 !important; opacity:1; }
+.input-dark:focus,.input-no-render:focus,.input-with-icon:focus-within,.feed-compose textarea:focus,select:focus { border-color:#4D96FF !important; box-shadow:0 0 0 3px rgba(40,120,240,.18) !important; outline:none; }
+.input-with-icon { padding:0 14px !important; gap:10px; }
+.input-with-icon input { min-height:46px; color:#F1F6FF !important; font-size:16px !important; padding:10px 0; }
+label { color:#B7C9E2; }
+.legal-content { color:#D6E4F7; }
+.feed-compose,.feed-post { background:linear-gradient(145deg,#13243A,#0E1B2D); border-color:rgba(83,148,245,.25); border-radius:17px; }
+.feed-compose textarea { width:100%; }
+.feed-post p { color:#EAF2FF; }
+.wallet-hero { background:radial-gradient(120% 150% at 100% 0%,rgba(40,120,240,.28),transparent 55%),linear-gradient(135deg,#173B68,#10223A 62%,#0A1728); border-color:rgba(83,148,245,.35); }
+.wallet-action { border-color:rgba(83,148,245,.34); background:rgba(40,120,240,.15); color:#A9CCFF; }
+.wallet-action.primary { background:#2878F0; color:#fff; border-color:#2878F0; }
+.menu-link:active,.nav-item:active,.header-menu-btn:active { transform:scale(.98); }
+@media(max-width:390px){.nav-item{font-size:9px}.nav-item i{font-size:17px}.menu-copy strong{font-size:12.5px}}
+
+</style>
+</head>
+<body>
+
+
+<div id="chamo-splash" aria-label="Chamô — iniciando aplicativo">
+  <div class="chamo-splash-inner">
+    <div class="chamo-mark-stage">
+      <div class="chamo-letter-c">C</div>
+      <svg class="chamo-house-mark" viewBox="0 0 120 120" fill="none" aria-hidden="true">
+        <path d="M12 54L60 14L108 54" stroke="#2878F0" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M25 49V103H95V49" stroke="#2878F0" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+        <g class="chamo-hammer" style="transform-box:fill-box;transform-origin:52% 70%;">
+          <path d="M43 82L72 53M65 49L79 63M39 86L50 99" stroke="#fff" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+        </g>
+        <path d="M38 100H82" stroke="#2878F0" stroke-width="7" stroke-linecap="round"/>
+      </svg>
+    </div>
+    <div class="chamo-splash-name">Cham<span>ô</span></div>
+    <div class="chamo-splash-line"></div>
+    <div class="chamo-splash-tag">Fast Services</div>
+  </div>
+</div>
+
+<div class="app-container" id="app">
+    <div class="screen" id="screenContainer">
+        <!-- O conteúdo será renderizado aqui -->
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.57.0"></script>
+<script src="/config.js"></script>
+<script>
+const SERVIMAIS_SB_CONFIG = window.CHAMO_CONFIG || {};
+const servimaisSupabase = (window.supabase && SERVIMAIS_SB_CONFIG.url && SERVIMAIS_SB_CONFIG.anonKey && !String(SERVIMAIS_SB_CONFIG.anonKey).includes("CONFIGURE_"))
+    ? window.supabase.createClient(SERVIMAIS_SB_CONFIG.url, SERVIMAIS_SB_CONFIG.anonKey) : null;
+const SERVIMAIS_CLOUD_ENABLED = !!servimaisSupabase;
+
+// ============================================================
+// MOCK DATA
+// ============================================================
+
+const categories = [
+    { name: "Faxina", icon: "fa-broom", id: "faxina" },
+    { name: "Cozinheira", icon: "fa-utensils", id: "cozinheira" },
+    { name: "Bombeiro\nHidráulico", icon: "fa-wrench", id: "bombeiro" },
+    { name: "Eletricista", icon: "fa-bolt", id: "eletricista" },
+    { name: "Montador de\nMóveis", icon: "fa-couch", id: "montador" },
+    { name: "Pedreiro", icon: "fa-paint-roller", id: "pedreiro" },
+    { name: "Marceneiro", icon: "fa-hammer", id: "marceneiro" },
+    { name: "Reposição", icon: "fa-boxes-stacked", id: "reposicao" },
+    { name: "Estoquista", icon: "fa-warehouse", id: "estoquista" },
+    { name: "Picking", icon: "fa-list-check", id: "picking" },
+    { name: "Embalador", icon: "fa-box", id: "embalador" },
+    { name: "Mais\nServiços", icon: "fa-th", id: "mais", isMore: true },
+];
+
+const featured = [
+    { id: "joao", name: "João Silva", role: "Eletricista", rating: 4.9, count: 128, price: 80, seed: "joao22" },
+    { id: "maria", name: "Maria Souza", role: "Faxina", rating: 4.8, count: 96, price: 60, seed: "maria15" },
+    { id: "carlos", name: "Carlos Lima", role: "Bombeiro Hidráulico", rating: 4.9, count: 72, price: 90, seed: "carlos8" },
+];
+
+const faxinaPros = [
+    { id: "ana", name: "Ana Paula", rating: 4.9, count: 210, price: 60, seed: "ana33", role: "Faxina" },
+    { id: "fernanda", name: "Fernanda Lima", rating: 4.8, count: 156, price: 55, seed: "fernanda9", role: "Faxina" },
+    { id: "patricia", name: "Patricia Souza", rating: 4.7, count: 98, price: 50, seed: "patricia4", role: "Faxina" },
+    { id: "juliana", name: "Juliana Rocha", rating: 4.9, count: 132, price: 60, seed: "juliana7", role: "Faxina" },
+];
+
+const allPros = [...featured, ...faxinaPros];
+
+const proReviews = {
+    ana: [
+        { author: "Beatriz M.", rating: 5, text: "Pontual e caprichosa, recomendo muito!" },
+        { author: "Rafael T.", rating: 5, text: "Deixou a casa impecável, super educada." },
+        { author: "Camila S.", rating: 4, text: "Ótimo serviço, só atrasou 10 minutos." },
+    ],
+    joao: [
+        { author: "Lucas P.", rating: 5, text: "Resolveu o problema elétrico rapidinho." },
+        { author: "Fernanda A.", rating: 5, text: "Muito profissional e explicou tudo." },
+    ],
+    maria: [{ author: "Diego R.", rating: 5, text: "Trabalho excelente, super recomendo." }],
+    carlos: [{ author: "Paula K.", rating: 4, text: "Bom serviço, preço justo." }],
+    fernanda: [{ author: "Igor V.", rating: 5, text: "Muito rápida e organizada." }],
+    patricia: [{ author: "Sofia L.", rating: 4, text: "Fez um bom trabalho." }],
+    juliana: [{ author: "Marcos D.", rating: 5, text: "Excelente, super confiável." }],
+};
+
+const maisServicos = [
+    { name: "Jardinagem", icon: "fa-leaf", category: "Casa & Reforma", desc: "Cuidados com jardins e paisagismo" },
+    { name: "Ar Condicionado", icon: "fa-snowflake", category: "Casa & Reforma", desc: "Instalação e manutenção" },
+    { name: "Mudanças", icon: "fa-truck", category: "Casa & Reforma", desc: "Transporte de móveis e objetos" },
+    { name: "Pintura", icon: "fa-paintbrush", category: "Casa & Reforma", desc: "Pintura residencial e comercial" },
+    { name: "Manicure", icon: "fa-scissors", category: "Bem-estar & Beleza", desc: "Cuidados com as unhas" },
+    { name: "Personal Trainer", icon: "fa-dumbbell", category: "Bem-estar & Beleza", desc: "Treinos personalizados" },
+    { name: "Pet Care", icon: "fa-dog", category: "Bem-estar & Beleza", desc: "Cuidados com animais" },
+    { name: "Motorista Particular", icon: "fa-car", category: "Eventos & Transporte", desc: "Transporte executivo" },
+    { name: "Buffet e Festas", icon: "fa-champagne-glasses", category: "Eventos & Transporte", desc: "Organização de eventos" },
+    { name: "Suporte em TI", icon: "fa-laptop", category: "Tecnologia", desc: "Assistência técnica e suporte" },
+    { name: "Reposição de Mercadorias", icon: "fa-boxes-stacked", category: "Varejo & Logística", desc: "Reposição e organização de gôndolas" },
+    { name: "Estoquista", icon: "fa-warehouse", category: "Varejo & Logística", desc: "Organização e controle de estoque" },
+    { name: "Picking", icon: "fa-list-check", category: "Varejo & Logística", desc: "Separação de pedidos e mercadorias" },
+    { name: "Embalador", icon: "fa-box", category: "Varejo & Logística", desc: "Embalagem e preparação de pedidos" },
+];
+
+const initialPedidosContratante = [
+    { id: 1, pro: "Ana Paula", proId: "ana", service: "Faxina completa", status: "andamento", date: "Hoje, 14:00" },
+    { id: 2, pro: "João Silva", proId: "joao", service: "Troca de disjuntor", status: "concluido", date: "22/07", avaliado: false },
+    { id: 3, pro: "Carlos Lima", proId: "carlos", service: "Vazamento no banheiro", status: "concluido", date: "18/07", avaliado: true },
+];
+
+const initialPedidosFreelancer = [
+    { id: 1, cliente: "Beatriz Martins", clienteSeed: "beatrizM", service: "Faxina completa", status: "andamento", date: "Hoje, 14:00" },
+    { id: 2, cliente: "Rafael Torres", clienteSeed: "rafaelT", service: "Faxina pós-obra", status: "concluido", date: "20/07", avaliado: false },
+    { id: 3, cliente: "Camila Souza", clienteSeed: "camilaS", service: "Faxina semanal", status: "concluido", date: "15/07", avaliado: true },
+];
+
+const chats = [
+    { id: 1, name: "Ana Paula", seed: "ana33", last: "Chego em 15 minutos!", time: "09:32", unread: 2 },
+    { id: 2, name: "João Silva", seed: "joao22", last: "Combinado, até amanhã.", time: "Ontem", unread: 0 },
+    { id: 3, name: "Suporte Chamô", seed: "support", last: "Como podemos ajudar?", time: "Seg", unread: 0 },
+];
+
+// ============================================================
+// STATE
+// ============================================================
+
+let state = {
+    user: null,
+    legalType: 'terms_of_use',
+    legalDocuments: [],
+    feedPosts: [],
+    feedLoading: false,
+    mode: "contratar",
+    screen: "home",
+    profileId: null,
+    address: "Rua das Flores, 123 - Centro",
+    favorites: ["ana"],
+    online: true,
+    pedidosC: JSON.parse(JSON.stringify(initialPedidosContratante)),
+    pedidosF: JSON.parse(JSON.stringify(initialPedidosFreelancer)),
+    myReviewsGiven: [],
+    rateTarget: null,
+    rateStars: 0,
+    rateText: "",
+    openChat: null,
+    chatMessages: {
+        1: [{ from: "them", text: "Chego em 15 minutos!" }, { from: "me", text: "Perfeito, te espero." }],
+        2: [{ from: "them", text: "Combinado, até amanhã." }],
+        3: [{ from: "them", text: "Como podemos ajudar?" }],
+    },
+    draft: "",
+    authMode: "login",
+    authName: "",
+    authEmail: "",
+    authPassword: "",
+    authShowPw: false,
+    authRoles: { contratante: true, freelancer: false, empresa: false },
+    authCompanyName: "",
+    authCnpj: "",
+    authFace: null,
+    authDoc: null,
+    maisSearch: "",
+    reviewsTab: "recebidas",
+    slideIndex: 0,
+    selectedService: null,
+    showServiceForm: false,
+    serviceFormData: { title: "", description: "", date: "", time: "", quantity: 1 },
+    isLocating: false,
+    avatarFlipped: false,
+    // Tabs privativas
+    contratanteTab: "servicos", // "servicos" | "pedidos" | "favoritos"
+    freelancerTab: "pedidos", // "pedidos" | "ganhos" | "perfil"
+    // Localização
+    useGooglePlaces: true,
+    placeAutocomplete: null,
+    wallet: { account: null, transactions: [], rewards: [], topups: [], loading: false, amount: '30' },
+    walletPix: null,
+    walletBusy: false,
+    providerRequests: [],
+};
+
+function saveAppData() {
+    try {
+        localStorage.setItem('servimais_demo_v1', JSON.stringify({
+            user: (!SERVIMAIS_CLOUD_ENABLED && state.user) ? { name: state.user.name, email: state.user.email, roles: state.user.roles || {}, companyName: state.user.companyName || '' } : null,
+            mode: state.mode, screen: state.screen, address: state.address,
+            favorites: state.favorites, pedidosC: state.pedidosC, pedidosF: state.pedidosF,
+            myReviewsGiven: state.myReviewsGiven, online: state.online
+        }));
+    } catch (error) { console.warn('Não foi possível salvar os dados locais.', error); }
+}
+
+function restoreAppData() {
+    try {
+        const raw = localStorage.getItem('servimais_demo_v1');
+        if (!raw) return;
+        const saved = JSON.parse(raw);
+        if (!saved || typeof saved !== 'object') return;
+        if (!SERVIMAIS_CLOUD_ENABLED && saved.user && typeof saved.user === 'object') state.user = saved.user;
+        if (['contratar', 'trabalhar'].includes(saved.mode)) state.mode = saved.mode;
+        if (typeof saved.address === 'string') state.address = saved.address;
+        if (Array.isArray(saved.favorites)) state.favorites = saved.favorites;
+        if (Array.isArray(saved.pedidosC)) state.pedidosC = saved.pedidosC;
+        if (Array.isArray(saved.pedidosF)) state.pedidosF = saved.pedidosF;
+        if (Array.isArray(saved.myReviewsGiven)) state.myReviewsGiven = saved.myReviewsGiven;
+        if (typeof saved.online === 'boolean') state.online = saved.online;
+        if (state.user) state.screen = 'home';
+    } catch (error) { console.warn('Dados locais inválidos; iniciando sessão limpa.', error); }
+}
+
+async function loadChamôCloudUser(authUser) {
+    if (!servimaisSupabase || !authUser) return;
+    let { data: profile, error } = await servimaisSupabase
+        .from('profiles').select('*').eq('id', authUser.id).maybeSingle();
+    if (error) throw error;
+    const metadata = authUser.user_metadata || {};
+    if (!profile) {
+        const rolesToSave = metadata.roles || { contratante: true, freelancer: false, empresa: false };
+        const { error: insertError } = await servimaisSupabase.from('profiles').insert({
+            id: authUser.id,
+            full_name: metadata.full_name || authUser.email?.split('@')[0] || 'Usuário',
+            roles: rolesToSave,
+            company_name: metadata.company_name || null,
+            cnpj: metadata.cnpj || null,
+            company_verified: false
+        });
+        if (insertError && insertError.code !== '23505') throw insertError;
+        const refreshed = await servimaisSupabase.from('profiles').select('*').eq('id', authUser.id).maybeSingle();
+        if (refreshed.error) throw refreshed.error;
+        profile = refreshed.data;
+    }
+    const roles = profile?.roles || { contratante: true, freelancer: false, empresa: false };
+    state.user = {
+        id: authUser.id,
+        name: profile?.full_name || metadata.full_name || authUser.email?.split('@')[0] || 'Usuário',
+        email: authUser.email || '',
+        roles,
+        companyName: profile?.company_name || metadata.company_name || '',
+        cnpj: profile?.cnpj || metadata.cnpj || '',
+        companyVerified: profile?.company_verified === true,
+        faceVerified: false,
+        docVerified: false
+    };
+    state.mode = (roles.contratante || roles.empresa) ? 'contratar' : 'trabalhar';
+    state.screen = 'home';
+    await loadChamôCloudRequests();
+}
+
+async function loadChamôCloudRequests() {
+    if (!servimaisSupabase || !state.user?.id) return;
+    const { data, error } = await servimaisSupabase.rpc('list_my_service_requests');
+    if (error) throw error;
+    state.pedidosC = (Array.isArray(data) ? data : []).map(r => ({
+        id: r.id, pro: r.provider_name || 'Aguardando profissional', proId: r.provider_id || '',
+        providerId: r.provider_id || '', service: r.service_title + (r.description ? ' — ' + r.description : ''),
+        status: r.status, paymentStatus: r.payment_status || 'unpaid', priceCents: r.price_cents,
+        date: r.scheduled_for ? new Date(r.scheduled_for).toLocaleString('pt-BR') : 'A combinar',
+        quantity: r.quantity, address: r.service_address
+    }));
+    if (state.user.roles?.freelancer) {
+        const providerJobs = await servimaisSupabase.rpc('list_provider_service_requests');
+        if (providerJobs.error) throw providerJobs.error;
+        state.providerRequests = Array.isArray(providerJobs.data) ? providerJobs.data : [];
+    } else state.providerRequests = [];
+}
+
+async function bootstrapChamo() {
+    restoreAppData();
+    if (SERVIMAIS_CLOUD_ENABLED) {
+        try {
+            const { data: { session }, error } = await servimaisSupabase.auth.getSession();
+            if (error) throw error;
+            if (session?.user) await loadChamôCloudUser(session.user);
+        } catch (error) {
+            console.error('Falha ao restaurar sessão Chamô:', error);
+            alert('Não foi possível conectar à sua conta. Entre novamente.');
+        }
+    }
+    render();
+    if (state.user && state.screen === 'wallet') await loadWalletData();
+}
+
+function isValidCNPJ(value) {
+    const cnpj = String(value || '').replace(/\D/g, '');
+    if (cnpj.length !== 14 || /^(\d)\1{13}$/.test(cnpj)) return false;
+    const calc = (base, weights) => {
+        const sum = base.split('').reduce((acc, digit, i) => acc + Number(digit) * weights[i], 0);
+        const remainder = sum % 11;
+        return remainder < 2 ? 0 : 11 - remainder;
+    };
+    const first = calc(cnpj.slice(0, 12), [5,4,3,2,9,8,7,6,5,4,3,2]);
+    const second = calc(cnpj.slice(0, 12) + first, [6,5,4,3,2,9,8,7,6,5,4,3,2]);
+    return cnpj.endsWith(String(first) + String(second));
+}
+
+function isValidEmail(value) {
+    return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(value || '').trim());
+}
+
+// ============================================================
+// HELPERS
+// ============================================================
+
+function avatarHtml(seed, size = 48, ring = false) {
+    const ringClass = ring ? 'avatar-ring' : '';
+    return `<div class="avatar" style="width:${size}px;height:${size}px;${ring ? 'box-shadow:0 0 0 2px #2878F0;' : ''}">
+        <img src="https://i.pravatar.cc/150?u=${seed}" alt="" />
+    </div>`;
+}
+
+function starRow(rating, count) {
+    let html = `<div class="flex items-center gap-1 text-12-5 text-white-80">
+        <i class="fas fa-star" style="color:#2878F0;font-size:12px;"></i>
+        <span class="font-semibold text-white">${rating}</span>`;
+    if (count !== undefined) {
+        html += `<span class="text-white-50">(${count})</span>`;
+    }
+    html += `</div>`;
+    return html;
+}
+
+function getPro(id) {
+    return allPros.find(p => p.id === id);
+}
+
+function getProSeed(id) {
+    const p = getPro(id);
+    return p ? p.seed : 'default';
+}
+
+// ============================================================
+// AVATAR 3D
+// ============================================================
+
+function renderAvatar3D() {
+    return `
+        <div class="avatar-3d-container ${state.avatarFlipped ? 'flip' : ''}" id="avatar3D" onclick="toggleAvatar3D()">
+            <div class="avatar-inner">
+                <div class="avatar-face front">
+                    <svg class="avatar-svg" viewBox="0 0 100 100">
+                        <path d="M25 90 C25 65 35 55 50 55 C65 55 75 65 75 90 Z" fill="#2e7d32" />
+                        <path d="M45 55 L50 65 L55 55 Z" fill="#1b5e20" />
+                        <rect x="44" y="45" width="12" height="12" fill="#ffdbac" />
+                        <circle cx="50" cy="38" r="16" fill="#ffdbac" />
+                        <path d="M33 32 C33 22 67 22 67 32 Z" fill="#2e7d32" />
+                        <path d="M30 32 Q50 28 70 32 L72 35 Q50 32 28 35 Z" fill="#2878F0" />
+                        <rect x="46" y="24" width="8" height="5" rx="1" fill="#2878F0" />
+                        <circle cx="44" cy="36" r="2" fill="#333" />
+                        <circle cx="56" cy="36" r="2" fill="#333" />
+                        <path d="M45 42 Q50 46 55 42" stroke="#333" stroke-width="1.5" fill="none" stroke-linecap="round" />
+                        <g class="waving-hand">
+                            <path d="M72 65 Q80 50 82 38" stroke="#ffdbac" stroke-width="6" stroke-linecap="round" fill="none" />
+                            <circle cx="82" cy="36" r="5" fill="#ffdbac" />
+                        </g>
+                    </svg>
+                    <div class="avatar-label">Carlos</div>
+                </div>
+                <div class="avatar-face back">
+                    <svg class="avatar-svg" viewBox="0 0 100 100">
+                        <path d="M30 35 C25 50 25 65 32 70 M70 35 C75 50 75 65 68 70" stroke="#4a2c11" stroke-width="8" stroke-linecap="round" fill="none" />
+                        <path d="M28 90 C28 65 36 56 50 56 C64 56 72 65 72 90 Z" fill="#2e7d32" />
+                        <path d="M45 56 L50 64 L55 56 Z" fill="#1b5e20" />
+                        <rect x="44" y="46" width="12" height="10" fill="#f1c27d" />
+                        <circle cx="50" cy="38" r="15" fill="#f1c27d" />
+                        <path d="M34 31 C34 22 66 22 66 31 Z" fill="#2e7d32" />
+                        <path d="M31 31 Q50 27 69 31 L71 34 Q50 31 29 34 Z" fill="#2878F0" />
+                        <rect x="46" y="23" width="8" height="5" rx="1" fill="#2878F0" />
+                        <circle cx="44" cy="37" r="1.8" fill="#333" />
+                        <circle cx="56" cy="37" r="1.8" fill="#333" />
+                        <path d="M46 43 Q50 46 54 43" stroke="#333" stroke-width="1.5" fill="none" stroke-linecap="round" />
+                        <g class="waving-hand">
+                            <path d="M28 65 Q20 50 18 38" stroke="#f1c27d" stroke-width="5" stroke-linecap="round" fill="none" />
+                            <circle cx="18" cy="36" r="4.5" fill="#f1c27d" />
+                        </g>
+                    </svg>
+                    <div class="avatar-label">Maria</div>
+                </div>
+            </div>
+        </div>
+    `;
+}
+
+function toggleAvatar3D() {
+    state.avatarFlipped = !state.avatarFlipped;
+    const el = document.getElementById('avatar3D');
+    if (el) el.classList.toggle('flip');
+}
+
+// ============================================================
+// RENDER FUNCTIONS
+// ============================================================
+
+function renderLogo(size = 19) {
+    return `<div class="logo chamo-logo-visible">
+        <svg width="${size+7}" height="${size+3}" viewBox="0 0 26 22" fill="none" aria-label="Chamô">
+            <path d="M1 11L13 2L25 11" stroke="#2878F0" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" />
+            <path d="M6 10.5V21H20V10.5" stroke="#2878F0" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" />
+            <g class="chamo-logo-hammer" style="transform-box:fill-box;transform-origin:50% 85%">
+              <path d="M10 16L15.4 10.7M14.3 9.7L17.2 12.6" stroke="#FFF0B8" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+              <path d="M13.8 9.1L16.2 7.2L18.2 9.2L16.3 11.2Z" fill="#2878F0" stroke="#2878F0" stroke-width=".7" stroke-linejoin="round" />
+            </g>
+        </svg>
+        <span style="color:#2878F0!important;text-shadow:0 0 12px rgba(247,184,23,.16)">Cham<span style="color:#2878F0">ô</span></span>
+    </div>`;
+}
+
+function renderTopBar(onMenu, onBell) {
+    return `<div class="top-bar">
+        <button type="button" aria-label="Abrir menu principal" title="Menu" onclick="${onMenu}"><i class="fas fa-bars" aria-hidden="true"></i></button>
+        ${renderLogo()}
+        <button type="button" aria-label="Notificações" onclick="${onBell}" style="position:relative;margin-right:-10px;">
+            <i class="fas fa-bell" style="font-size:21px;"></i>
+            <span class="bell-badge"></span>
+        </button>
+    </div>`;
+}
+
+function renderLocationBarWithButton(address) {
+    const isGpsActive = address.includes('GPS') || address.includes('Localização');
+    return `
+        <div class="location-bar-wrapper">
+            <div class="input-with-icon" id="locationInputWrapper">
+                <i class="fas fa-map-pin" style="color:var(--yellow);"></i>
+                <input type="text" id="locationInput" value="${esc(address)}" placeholder="Digite seu endereço ou use o GPS" autocomplete="off" />
+            </div>
+            <button class="location-btn ${isGpsActive ? 'gps-active' : ''}" onclick="getCurrentLocation()" title="Usar minha localização">
+                <i class="fas fa-location-dot"></i>
+                <span>GPS</span>
+            </button>
+        </div>
+    `;
+}
+
+function renderModePill(mode, canWork) {
+    const contratarClass = mode === 'contratar' ? 'bg-yellow' : 'bg-transparent';
+    const contratarColor = mode === 'contratar' ? '#141410' : '#9A9AA0';
+    const trabalharClass = mode === 'trabalhar' ? 'bg-yellow' : 'bg-transparent';
+    const trabalharColor = mode === 'trabalhar' ? '#141410' : (canWork ? '#9A9AA0' : '#55555A');
+    const trabalharDisabled = !canWork ? 'disabled' : '';
+    return `<div class="mx-5 mt-1 mb-2 flex rounded-full border shrink-0" style="background:#19191C;border-color:rgba(247,184,23,.34);padding:5px;">
+        <button onclick="setMode('contratar')" class="flex-1 flex items-center justify-center gap-2 rounded-full font-bold ${contratarClass}" style="color:${contratarColor};background:none;border:none;cursor:pointer;padding:14px 10px;font-size:15px;">
+            <i class="fas fa-search" style="font-size:16px;"></i> Contratar
+        </button>
+        <button onclick="${canWork ? "setMode('trabalhar')" : ''}" ${trabalharDisabled} class="flex-1 flex items-center justify-center gap-2 rounded-full font-bold ${trabalharClass}" style="color:${trabalharColor};background:none;border:none;cursor:${canWork ? 'pointer' : 'not-allowed'};padding:14px 10px;font-size:15px;">
+            <i class="fas fa-briefcase" style="font-size:16px;"></i> Trabalhar
+        </button>
+    </div>`;
+}
+
+function renderBottomNav(active) {
+    const items = [
+        { key: "home", label: "Início", icon: "fa-house" },
+        { key: "feed", label: "Feed", icon: "fa-stream" },
+        { key: "pedidos", label: "Pedidos", icon: "fa-clipboard-list" },
+        { key: "wallet", label: "Carteira", icon: "fa-wallet" },
+        { key: "mensagens", label: "Mensagens", icon: "fa-comment-dots" },
+        { key: "menu", label: "Menu", icon: "fa-bars" },
+    ];
+    let html = `<nav class="bottom-nav" aria-label="Navegação principal">`;
+    items.forEach(it => {
+        const isActive = it.key === active;
+        html += `<button type="button" class="nav-item ${isActive ? 'active' : ''}" aria-label="${it.label}" aria-current="${isActive ? 'page' : 'false'}" onclick="${it.key === 'menu' ? 'openAppMenu()' : `goToScreen('${it.key}')`}">
+            <i class="fas ${it.icon}" aria-hidden="true"></i><span>${it.label}</span>
+        </button>`;
+    });
+    html += `</nav>`;
+    return html;
+}
+
+function renderScreenHeader(title, onBack = null, right = '') {
+    let backHtml = '';
+    if (onBack) {
+        backHtml = `<button onclick="${onBack}" style="background:none;border:none;color:rgba(255,255,255,0.9);cursor:pointer;font-size:20px;"><i class="fas fa-arrow-left"></i></button>`;
+    }
+    const menuAction = title === 'Menu do Chamô' ? '' : `<button type="button" class="header-menu-btn" aria-label="Abrir menu do Chamô" onclick="openAppMenu()"><i class="fas fa-bars" aria-hidden="true"></i></button>`;
+    return `<div class="screen-header flex items-center justify-between px-5 py-3 shrink-0">
+        <div class="flex items-center gap-3 min-w-0">${backHtml}<h2 class="text-white font-bold text-18">${title}</h2></div>
+        <div class="header-actions">${right}${menuAction}</div>
+    </div>`;
+}
+
+// ============================================================
+// TABS PRIVATIVAS - CONTRATANTE
+// ============================================================
+
+function renderContratanteTabs() {
+    const tabs = [
+        { key: "servicos", label: "Serviços", icon: "fa-th-list" },
+        { key: "pedidos", label: "Meus Pedidos", icon: "fa-clipboard-list" },
+        { key: "favoritos", label: "Favoritos", icon: "fa-heart" },
+    ];
+    let html = `<div class="private-tabs">`;
+    tabs.forEach(t => {
+        const active = state.contratanteTab === t.key ? 'active' : '';
+        html += `<button class="private-tab ${active}" onclick="state.contratanteTab='${t.key}';renderHomeContratanteTab()">
+            <i class="fas ${t.icon}"></i> ${t.label}
+        </button>`;
+    });
+    html += `</div>`;
+    return html;
+}
+
+function renderContratanteTabContent() {
+    const tab = state.contratanteTab;
+    let html = `<div class="tab-content">`;
+
+    if (tab === "servicos") {
+        html += renderServicosContent();
+    } else if (tab === "pedidos") {
+        html += renderPedidosContent('contratar');
+    } else if (tab === "favoritos") {
+        html += renderFavoritosContent();
+    }
+
+    html += `</div>`;
+    return html;
+}
+
+function renderServicosContent() {
+    let html = `
+        <div class="px-5 mt-4">
+            <div class="grid-cols-4">
+    `;
+    categories.forEach(c => {
+        const onClick = c.isMore ? "goToScreen('more')" : `openServiceForm('${c.name}')`;
+        html += `
+            <div class="category-item" onclick="${onClick}">
+                <i class="fas ${c.icon}"></i>
+                <span>${c.name}</span>
+            </div>
+        `;
+    });
+    html += `
+            </div>
+        </div>
+
+        <div class="px-5 mt-6 pb-2">
+            <div class="flex items-center justify-between mb-3">
+                <h3 class="text-white font-bold text-16">Profissionais em destaque</h3>
+                <button onclick="goToScreen('category')" class="text-12-5 font-semibold" style="color:#2878F0;background:none;border:none;cursor:pointer;">Ver todos</button>
+            </div>
+            <div class="grid-cols-3">
+    `;
+    featured.forEach(p => {
+        html += `
+            <div class="rounded-xl p-3 border" style="background:#19191C;border-color:rgba(247,184,23,.34);cursor:pointer;" onclick="openProfile('${p.id}')">
+                <div class="relative" style="width:fit-content;">
+                    ${avatarHtml(p.seed, 44)}
+                    <span class="status-dot online"></span>
+                </div>
+                <p class="text-white text-12-5 font-semibold mt-2 leading-tight">${esc(p.name)}</p>
+                <p class="text-white-50 text-11 leading-tight">${esc(p.role)}</p>
+                <div class="mt-1">${starRow(p.rating, p.count)}</div>
+                <p class="text-11 text-white-60 mt-1">A partir de R$ ${p.price.toFixed(2)}</p>
+            </div>
+        `;
+    });
+    html += `
+            </div>
+        </div>
+    `;
+    return html;
+}
+
+function renderPedidosContent(mode) {
+    const list = mode === 'contratar' ? state.pedidosC : state.pedidosF;
+    let html = `<div class="px-5 pt-3 pb-4">`;
+    if (list.length === 0) {
+        html += `
+            <div class="empty-state">
+                <i class="fas fa-clipboard-list"></i>
+                <h4>Nenhum pedido ainda</h4>
+                <p>Seus pedidos aparecerão aqui</p>
+            </div>
+        `;
+    } else {
+        list.forEach(p => {
+            const name = mode === 'contratar' ? p.pro : p.cliente;
+            const seed = mode === 'contratar' ? getProSeed(p.proId) : p.clienteSeed;
+            const statusText = p.status === 'andamento' ? 'Em andamento' : (p.status === 'pendente' ? 'Aguardando' : 'Concluído');
+            const statusColor = p.status === 'concluido' ? '#3ECF6E' : '#2878F0';
+            const statusBg = p.status === 'concluido' ? 'rgba(62,207,110,0.15)' : 'rgba(245,185,20,0.15)';
+            const isRated = p.avaliado;
+
+            html += `
+                <div class="rounded-xl p-3-5 border mb-2-5" style="background:#19191C;border-color:rgba(247,184,23,.34);">
+                    <div class="flex items-center gap-3">
+                        ${avatarHtml(seed, 44)}
+                        <div class="flex-1 min-w-0">
+                            <p class="text-white text-13-5 font-semibold">${esc(name)}</p>
+                            <p class="text-white-50 text-11-5">${esc(p.service)}</p>
+                            ${p.quantity > 1 ? `<p class="text-white-40 text-10-5">${p.quantity} profissionais solicitados</p>` : ''}
+                            <p class="text-white-35 text-10-5 mt-0-5">${esc(p.date)}</p>
+                        </div>
+                        <span class="text-10 font-semibold px-2 py-1 rounded-full shrink-0" style="background:${statusBg};color:${statusColor};">${statusText}</span>
+                    </div>
+                    ${p.status === 'concluido' ? `
+                        <button onclick="${!isRated ? `openRating('${esc(p.id)}')` : ''}" class="mt-3 w-full py-2 rounded-lg text-12 font-semibold flex items-center justify-center gap-1-5" style="background:${isRated ? 'transparent' : 'rgba(245,185,20,0.1)'};color:#2878F0;border:1px solid ${isRated ? 'rgba(247,184,23,.34)' : 'transparent'};cursor:${isRated ? 'default' : 'pointer'};background:none;">
+                            <i class="fas fa-star" style="font-size:12px;"></i> ${isRated ? 'Você já avaliou' : `Avaliar ${mode === 'contratar' ? 'profissional' : 'cliente'}`}
+                        </button>
+                    ` : ''}
+                </div>
+            `;
+        });
+    }
+    html += `</div>`;
+    return html;
+}
+
+function renderFavoritosContent() {
+    const list = allPros.filter(p => state.favorites.includes(p.id));
+    let html = `<div class="px-5 pt-3 pb-4">`;
+    if (list.length === 0) {
+        html += `
+            <div class="empty-state">
+                <i class="fas fa-heart"></i>
+                <h4>Nenhum favorito</h4>
+                <p>Toque no coração de um profissional para salvá-lo</p>
+            </div>
+        `;
+    } else {
+        list.forEach(p => {
+            html += `
+                <div class="flex items-center gap-3 rounded-xl p-3 border mb-2-5" style="background:#19191C;border-color:rgba(247,184,23,.34);cursor:pointer;" onclick="openProfile('${p.id}')">
+                    ${avatarHtml(p.seed, 46)}
+                    <div class="flex-1 min-w-0">
+                        <p class="text-white text-13-5 font-semibold">${esc(p.name)}</p>
+                        <p class="text-white-50 text-11-5">${esc(p.role)}</p>
+                        <div class="mt-0-5">${starRow(p.rating, p.count)}</div>
+                    </div>
+                    <button onclick="event.stopPropagation();toggleFavorite('${p.id}')" style="background:none;border:none;cursor:pointer;color:#2878F0;font-size:17px;">
+                        <i class="fas fa-heart" style="color:#2878F0;"></i>
+                    </button>
+                </div>
+            `;
+        });
+    }
+    html += `</div>`;
+    return html;
+}
+
+// ============================================================
+// TABS PRIVATIVAS - FREELANCER
+// ============================================================
+
+function renderFreelancerTabs() {
+    const tabs = [
+        { key: "pedidos", label: "Pedidos", icon: "fa-clipboard-list" },
+        { key: "ganhos", label: "Ganhos", icon: "fa-coins" },
+        { key: "perfil", label: "Perfil", icon: "fa-user-cog" },
+    ];
+    let html = `<div class="private-tabs">`;
+    tabs.forEach(t => {
+        const active = state.freelancerTab === t.key ? 'active' : '';
+        html += `<button class="private-tab ${active}" onclick="state.freelancerTab='${t.key}';renderHomeFreelancerTab()">
+            <i class="fas ${t.icon}"></i> ${t.label}
+        </button>`;
+    });
+    html += `</div>`;
+    return html;
+}
+
+function renderFreelancerTabContent() {
+    const tab = state.freelancerTab;
+    let html = `<div class="tab-content">`;
+
+    if (tab === "pedidos") {
+        html += renderFreelancerPedidos();
+    } else if (tab === "ganhos") {
+        html += renderFreelancerGanhos();
+    } else if (tab === "perfil") {
+        html += renderFreelancerPerfil();
+    }
+
+    html += `</div>`;
+    return html;
+}
+
+function renderFreelancerPedidos() {
+    const jobs = [
+        { title: "Faxina completa", client: "Beatriz Martins", seed: "beatrizM", distance: "1.2 km", price: 90, time: "Hoje, 14:00" },
+        { title: "Limpeza pós-obra", client: "Renato Alves", seed: "renatoA", distance: "2.4 km", price: 150, time: "Amanhã, 09:00" },
+        { title: "Organização de armário", client: "Camila Souza", seed: "camilaS", distance: "3.1 km", price: 70, time: "Hoje, 16:30" },
+    ];
+    window.__chamoJobs = jobs;
+    
+    let html = `<div class="px-5 pt-3 pb-4">`;
+    
+    if (!state.online) {
+        html += `
+            <div class="rounded-2xl p-4 flex items-center justify-between border mb-4" style="background:var(--card);border-color:var(--border);">
+                <div>
+                    <p class="text-white font-bold text-15 flex items-center gap-2">
+                        <span class="w-2-5 h-2-5 rounded-full" style="background:#666;display:inline-block;"></span>
+                        ⛔ Offline
+                    </p>
+                    <p class="text-white-50 text-11-5">Ative para receber pedidos</p>
+                </div>
+                <button class="toggle off" onclick="toggleOnline()" style="background:none;border:none;cursor:pointer;">
+                    <div class="knob"></div>
+                </button>
+            </div>
+            <div class="empty-state">
+                <i class="fas fa-lock"></i>
+                <h4>Ative o modo online</h4>
+                <p>para visualizar pedidos disponíveis</p>
+            </div>
+        `;
+    } else {
+        html += `
+            <div class="rounded-2xl p-4 flex items-center justify-between border mb-4" style="background:var(--card);border-color:var(--border);">
+                <div>
+                    <p class="text-white font-bold text-15 flex items-center gap-2">
+                        <span class="w-2-5 h-2-5 rounded-full" style="background:var(--green);display:inline-block;"></span>
+                        📱 Online
+                    </p>
+                    <p class="text-white-50 text-11-5">Recebendo pedidos perto de você</p>
+                </div>
+                <button class="toggle on" onclick="toggleOnline()" style="background:none;border:none;cursor:pointer;">
+                    <div class="knob"></div>
+                </button>
+            </div>
+            <div class="flex gap-2 mb-4 overflow-x-auto pb-1" style="-webkit-overflow-scrolling:touch;">
+                <button class="badge badge-yellow" style="padding:6px 14px;white-space:nowrap;cursor:pointer;background:var(--yellow);color:#141410;border:none;border-radius:20px;font-size:12px;font-weight:600;">Todos</button>
+                <button class="badge" style="padding:6px 14px;white-space:nowrap;cursor:pointer;background:var(--card2);color:rgba(255,255,255,0.7);border:none;border-radius:20px;font-size:12px;">Próximos</button>
+                <button class="badge" style="padding:6px 14px;white-space:nowrap;cursor:pointer;background:var(--card2);color:rgba(255,255,255,0.7);border:none;border-radius:20px;font-size:12px;">Hoje</button>
+            </div>
+        `;
+        jobs.forEach((j, jobIndex) => {
+            html += `
+                <div class="job-card mb-2-5">
+                    <div class="flex items-center gap-3">
+                        ${avatarHtml(j.seed, 44)}
+                        <div class="flex-1 min-w-0">
+                            <p class="text-white text-13-5 font-semibold">${esc(j.title)}</p>
+                            <p class="text-white-50 text-11-5">${esc(j.client)} · ${esc(j.distance)}</p>
+                            <p class="text-white-35 text-10-5 mt-0-5"><i class="far fa-clock"></i> ${esc(j.time)}</p>
+                        </div>
+                        <div class="text-right">
+                            <p class="text-15 font-bold text-yellow">R$ ${j.price}</p>
+                            <button class="text-10-5 mt-1 px-3 py-1-5 rounded-md font-semibold border-none cursor-pointer" style="background:#2878F0;color:#141410;" onclick="event.stopPropagation();acceptJobByIndex(${jobIndex})">
+                                Aceitar
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            `;
+        });
+    }
+    html += `</div>`;
+    return html;
+}
+
+function renderFreelancerGanhos() {
+    return `
+        <div class="px-5 pt-3 pb-4">
+            <div class="grid-cols-3 gap-2-5 mb-4">
+                <div class="stat-card">
+                    <div class="value">R$ 180</div>
+                    <div class="label">Hoje</div>
+                </div>
+                <div class="stat-card">
+                    <div class="value">R$ 1.240</div>
+                    <div class="label">Esta semana</div>
+                </div>
+                <div class="stat-card">
+                    <div class="value">R$ 4.860</div>
+                    <div class="label">Este mês</div>
+                </div>
+            </div>
+            <div class="rounded-xl p-4 border" style="background:var(--card);border-color:var(--border);">
+                <div class="flex items-center justify-between mb-2">
+                    <span class="text-white-50 text-12">Últimos serviços</span>
+                    <span class="text-white-35 text-10">Ver todos</span>
+                </div>
+                <div class="flex items-center gap-3 py-2 border-b" style="border-color:var(--border);">
+                    <span class="text-white-50 text-11">Faxina - Beatriz M.</span>
+                    <span class="text-yellow text-13 font-bold ml-auto">R$ 90</span>
+                </div>
+                <div class="flex items-center gap-3 py-2 border-b" style="border-color:var(--border);">
+                    <span class="text-white-50 text-11">Limpeza - Renato A.</span>
+                    <span class="text-yellow text-13 font-bold ml-auto">R$ 150</span>
+                </div>
+                <div class="flex items-center gap-3 py-2">
+                    <span class="text-white-50 text-11">Organização - Camila S.</span>
+                    <span class="text-yellow text-13 font-bold ml-auto">R$ 70</span>
+                </div>
+            </div>
+        </div>
+    `;
+}
+
+function renderFreelancerPerfil() {
+    const user = state.user;
+    return `
+        <div class="px-5 pt-3 pb-4">
+            <div class="flex items-center gap-3-5 mb-5">
+                ${avatarHtml(user.email || 'user', 62, true)}
+                <div>
+                    <p class="text-white font-bold text-16">${esc(user.name)}</p>
+                    <p class="text-white-50 text-12">${esc(user.email)}</p>
+                    ${user.companyName ? `<p class="text-white-60 text-11 mt-1">${esc(user.companyName)}</p>` : ''}
+                    <div class="flex items-center gap-2 mt-1-5">
+                        <span class="badge badge-green"><i class="fas fa-shield-alt"></i> Verificado</span>
+                        <span class="badge badge-yellow"><i class="fas fa-star"></i> 4.9</span>
+                    </div>
+                </div>
+            </div>
+            <div class="grid-cols-2 gap-2-5 mb-4">
+                <div class="stat-card">
+                    <div class="value">132</div>
+                    <div class="label">Serviços</div>
+                </div>
+                <div class="stat-card">
+                    <div class="value">98%</div>
+                    <div class="label">Taxa de aceitação</div>
+                </div>
+            </div>
+            <div class="rounded-xl p-4 border" style="background:var(--card);border-color:var(--border);">
+                <p class="text-white-50 text-12 mb-2">Especialidades</p>
+                <div class="flex flex-wrap gap-1">
+                    <span class="tag">Faxina</span>
+                    <span class="tag">Limpeza</span>
+                    <span class="tag">Organização</span>
+                    <span class="tag">Pós-obra</span>
+                </div>
+            </div>
+        </div>
+    `;
+}
+
+// ============================================================
+// HOME SCREEN - CONTRATANTE (com tabs)
+// ============================================================
+
+function renderHomeContratante() {
+    return `
+        ${renderTopBar("openAppMenu()", "showNotifications()")}
+        ${renderLocationBarWithButton(state.address)}
+        <div class="scroll-area pb-3" id="homeScroll">
+            <div class="chamo-brand-hero chamo-brand-poster-fallback" role="img" aria-label="Chamô Fast Services — profissionais qualificados, atendimento rápido e serviços em um só lugar"><div class="chamo-poster-mark">C<span>⌂</span></div><strong>Chamô</strong><small>FAST SERVICES</small></div>
+            ${renderSlides()}
+            ${renderContratanteTabs()}
+            ${renderContratanteTabContent()}
+        </div>
+    `;
+}
+
+// Função para re-renderizar apenas a tab do contratante
+function renderHomeContratanteTab() {
+    const scrollArea = document.getElementById('homeScroll');
+    if (!scrollArea) return;
+    const tabs = scrollArea.querySelector('.private-tabs');
+    const content = scrollArea.querySelector('.tab-content');
+    if (tabs) tabs.remove();
+    if (content) content.remove();
+    const newTabs = renderContratanteTabs();
+    const newContent = renderContratanteTabContent();
+    scrollArea.insertAdjacentHTML('beforeend', newTabs + newContent);
+    // Rebind autocomplete
+    setTimeout(() => initAutocomplete(), 100);
+}
+
+// ============================================================
+// HOME SCREEN - FREELANCER (com tabs)
+// ============================================================
+
+function renderHomeFreelancer() {
+    return `
+        ${renderTopBar("openAppMenu()", "showNotifications()")}
+        ${renderLocationBarWithButton(state.address)}
+        <div class="scroll-area pb-3" id="homeScroll">
+            ${renderFreelancerTabs()}
+            ${renderFreelancerTabContent()}
+        </div>
+    `;
+}
+
+function renderHomeFreelancerTab() {
+    const scrollArea = document.getElementById('homeScroll');
+    if (!scrollArea) return;
+    const tabs = scrollArea.querySelector('.private-tabs');
+    const content = scrollArea.querySelector('.tab-content');
+    if (tabs) tabs.remove();
+    if (content) content.remove();
+    const newTabs = renderFreelancerTabs();
+    const newContent = renderFreelancerTabContent();
+    scrollArea.insertAdjacentHTML('beforeend', newTabs + newContent);
+    setTimeout(() => initAutocomplete(), 100);
+}
+
+// ============================================================
+// SLIDES
+// ============================================================
+
+function renderSlides() {
+    const slides = [
+        { title: "Encontre profissionais qualificados", desc: "Milhares de profissionais prontos para atender você", icon: "fa-search" },
+        { title: "Segurança e confiança", desc: "Cadastro com envio de documentos para análise", icon: "fa-shield-alt" },
+        { title: "Preços justos e transparentes", desc: "Veja o preço antes de contratar, sem surpresas", icon: "fa-hand-holding-usd" },
+    ];
+    
+    let dots = '';
+    slides.forEach((_, i) => {
+        dots += `<button class="slide-dot ${i === state.slideIndex ? 'active' : ''}" onclick="goToSlide(${i})"></button>`;
+    });
+
+    let slidesHtml = slides.map((s, i) => `
+        <div class="slide-item" style="min-width:100%;padding:30px 20px;text-align:center;">
+            <i class="fas ${s.icon}" style="font-size:48px;color:#141410;margin-bottom:16px;display:block;"></i>
+            <h3 style="font-size:20px;font-weight:800;color:#141410;margin-bottom:8px;">${esc(s.title)}</h3>
+            <p style="font-size:14px;color:#2b2410/90;line-height:1.5;">${esc(s.desc)}</p>
+        </div>
+    `).join('');
+
+    return `
+        <div class="mx-5 rounded-2xl overflow-hidden relative" style="background:#2878F0;">
+            <div class="slide-container">
+                <div class="slide-track" id="slideTrack" style="transform:translateX(-${state.slideIndex * 100}%)">
+                    ${slidesHtml}
+                </div>
+            </div>
+            <div class="slide-dots">${dots}</div>
+            <button class="slide-btn prev" onclick="changeSlide(-1)"><i class="fas fa-chevron-left"></i></button>
+            <button class="slide-btn next" onclick="changeSlide(1)"><i class="fas fa-chevron-right"></i></button>
+        </div>
+    `;
+}
+
+// ============================================================
+// AUTH SCREEN
+// ============================================================
+
+function renderAuthScreen() {
+    const isLogin = state.authMode === 'login';
+    const canLogin = isValidEmail(state.authEmail) && state.authPassword.length >= 8;
+    const canSignup = state.authName.trim() && isValidEmail(state.authEmail) && state.authPassword.length >= 8 &&
+        (state.authRoles.contratante || state.authRoles.freelancer || state.authRoles.empresa) && (!state.authRoles.empresa || (state.authCompanyName.trim() && isValidCNPJ(state.authCnpj)));
+
+    const faceIcon = state.authFace ? `<img src="${state.authFace}" style="width:36px;height:36px;border-radius:50%;object-fit:cover;" />` :
+        `<i class="fas fa-camera" style="font-size:18px;color:rgba(255,255,255,0.6);"></i>`;
+    const faceLabel = state.authFace ? 'Selfie enviada' : 'Capturar selfie';
+    const faceColor = state.authFace ? '#3ECF6E' : '#9A9AA0';
+    const faceBorder = state.authFace ? '#3ECF6E' : 'rgba(247,184,23,.34)';
+
+    const docLabel = state.authDoc ? 'Documento enviado' : 'Enviar documento (RG/CNH)';
+    const docColor = state.authDoc ? '#3ECF6E' : '#9A9AA0';
+    const docBorder = state.authDoc ? '#3ECF6E' : 'rgba(247,184,23,.34)';
+
+    let html = `
+        <div class="scroll-area px-6 pb-6" id="authScroll" style="padding-top:12px;">
+            <div class="flex flex-col items-center pt-4 pb-6">
+                ${renderLogo(28)}
+                <p class="text-white-50 text-12-5 mt-2 text-center">O serviço que você precisa, a pessoa que você confia.</p>
+                <p class="text-white-40 text-10 mt-2 text-center">${SERVIMAIS_CLOUD_ENABLED ? 'Login e pedidos conectados ao Supabase' : 'Modo demonstração · dados locais neste dispositivo'}</p>
+            </div>
+
+            <div class="flex rounded-full p-1 border mb-6" style="background:#19191C;border-color:rgba(247,184,23,.34);">
+                <button onclick="setAuthMode('login')" class="flex-1 py-2 rounded-full text-13 font-semibold" style="background:${isLogin ? '#2878F0' : 'transparent'};color:${isLogin ? '#141410' : '#9A9AA0'};border:none;cursor:pointer;">Entrar</button>
+                <button onclick="setAuthMode('signup')" class="flex-1 py-2 rounded-full text-13 font-semibold" style="background:${!isLogin ? '#2878F0' : 'transparent'};color:${!isLogin ? '#141410' : '#9A9AA0'};border:none;cursor:pointer;">Cadastrar</button>
+            </div>
+    `;
+
+    if (!isLogin) {
+        html += `
+            <div class="mb-3">
+                <label class="text-12 text-white-60 mb-1-5 block">Nome completo</label>
+                <input class="input-no-render" id="authNameInput" value="${esc(state.authName)}" placeholder="Seu nome" />
+            </div>
+        `;
+    }
+
+    html += `
+        <div class="mb-3">
+            <label class="text-12 text-white-60 mb-1-5 block">E-mail</label>
+            <div class="input-with-icon">
+                <i class="fas fa-envelope"></i>
+                <input id="authEmailInput" value="${esc(state.authEmail)}" placeholder="voce@email.com" />
+            </div>
+        </div>
+
+        <div class="mb-4">
+            <label class="text-12 text-white-60 mb-1-5 block">Senha</label>
+            <div class="input-with-icon">
+                <i class="fas fa-lock"></i>
+                <input id="authPasswordInput" type="${state.authShowPw ? 'text' : 'password'}" value="${state.authPassword}" placeholder="Mínimo de 8 caracteres" />
+                <button onclick="toggleAuthPw()" style="background:none;border:none;color:rgba(255,255,255,0.4);cursor:pointer;">
+                    <i class="fas ${state.authShowPw ? 'fa-eye-slash' : 'fa-eye'}"></i>
+                </button>
+            </div>
+        </div>
+    `;
+
+    if (!isLogin) {
+        html += `
+            <label class="text-12 text-white-60 mb-1-5 block">Quero usar o Chamô para</label>
+            <div class="flex gap-2-5 mb-4">
+                <button onclick="toggleAuthRole('contratante')" class="flex-1 rounded-lg py-3 border flex flex-col items-center gap-1" style="border-color:${state.authRoles.contratante ? '#2878F0' : 'rgba(247,184,23,.34)'};background:${state.authRoles.contratante ? 'rgba(245,185,20,0.08)' : '#19191C'};cursor:pointer;">
+                    <i class="fas fa-search" style="font-size:16px;color:${state.authRoles.contratante ? '#2878F0' : '#8A8A90'}"></i>
+                    <span class="text-12" style="color:${state.authRoles.contratante ? '#2878F0' : '#9A9AA0'}">Contratar</span>
+                </button>
+                <button onclick="toggleAuthRole('freelancer')" class="flex-1 rounded-lg py-3 border flex flex-col items-center gap-1" style="border-color:${state.authRoles.freelancer ? '#2878F0' : 'rgba(247,184,23,.34)'};background:${state.authRoles.freelancer ? 'rgba(245,185,20,0.08)' : '#19191C'};cursor:pointer;">
+                    <i class="fas fa-briefcase" style="font-size:16px;color:${state.authRoles.freelancer ? '#2878F0' : '#8A8A90'}"></i>
+                    <span class="text-12" style="color:${state.authRoles.freelancer ? '#2878F0' : '#9A9AA0'}">Trabalhar</span>
+                </button>
+                <button onclick="toggleAuthRole('empresa')" class="flex-1 rounded-lg py-3 border flex flex-col items-center gap-1" style="border-color:${state.authRoles.empresa ? '#2878F0' : 'rgba(247,184,23,.34)'};background:${state.authRoles.empresa ? 'rgba(245,185,20,0.08)' : '#19191C'};cursor:pointer;">
+                    <i class="fas fa-building" style="font-size:16px;color:${state.authRoles.empresa ? '#2878F0' : '#8A8A90'}"></i>
+                    <span class="text-12" style="color:${state.authRoles.empresa ? '#2878F0' : '#9A9AA0'}">Empresa</span>
+                </button>
+            </div>
+            ${state.authRoles.empresa ? `
+                <div class="mb-3"><label class="text-12 text-white-60 mb-1-5 block">Razão social / Nome da empresa</label>
+                    <input class="input-dark" id="authCompanyNameInput" value="${esc(state.authCompanyName)}" placeholder="Nome da empresa" /></div>
+                <div class="mb-4"><label class="text-12 text-white-60 mb-1-5 block">CNPJ</label>
+                    <input class="input-dark" id="authCnpjInput" value="${esc(state.authCnpj)}" inputmode="numeric" maxlength="18" placeholder="00.000.000/0000-00" /></div>
+            ` : ''}
+
+            <label class="text-12 text-white-60 mb-1-5 block">Documentos (opcionais nesta versão)</label>
+            <div class="flex gap-2-5 mb-2">
+                <button onclick="captureSelfie()" class="flex-1 rounded-lg py-3 border flex flex-col items-center gap-1-5" style="border-color:${faceBorder};background:#19191C;cursor:pointer;">
+                    ${faceIcon}
+                    <span class="text-11 flex items-center gap-1" style="color:${faceColor}">${state.authFace ? '<i class="fas fa-check-circle" style="font-size:11px;"></i>' : ''} ${faceLabel}</span>
+                </button>
+                <button onclick="document.getElementById('docInput').click()" class="flex-1 rounded-lg py-3 border flex flex-col items-center gap-1-5" style="border-color:${docBorder};background:#19191C;cursor:pointer;">
+                    <i class="fas fa-file-alt" style="font-size:18px;color:${state.authDoc ? '#3ECF6E' : 'rgba(255,255,255,0.6)'}"></i>
+                    <span class="text-11 flex items-center gap-1" style="color:${docColor}">${state.authDoc ? '<i class="fas fa-check-circle" style="font-size:11px;"></i>' : ''} ${docLabel}</span>
+                </button>
+                <input id="docInput" type="file" accept="image/*,.pdf" style="display:none" onchange="handleDocUpload(event)" />
+            </div>
+            <p class="text-10-5 text-white-40 mb-4 leading-snug">O envio e a verificação de documentos ainda não estão integrados. Não envie documentos pessoais nesta versão.</p>
+        `;
+    }
+
+    const disabled = isLogin ? !canLogin : !canSignup;
+    html += `
+        <button class="btn-yellow" ${disabled ? 'disabled' : ''} onclick="submitAuth()" id="authSubmitBtn">
+            ${isLogin ? 'Entrar' : 'Criar conta'}
+        </button>
+        <p class="chamo-legal-note">Ao continuar, você declara que leu nossa
+          <button type="button" class="legal-inline-link" onclick="openLegal('privacy_policy')">Política de Privacidade e LGPD</button>
+          e nossos <button type="button" class="legal-inline-link" onclick="openLegal('terms_of_use')">Termos de Uso</button>.
+        </p>
+    `;
+
+
+    html += `</div>`;
+    return html;
+}
+
+// ============================================================
+// SERVICE FORM
+// ============================================================
+
+function renderServiceForm() {
+    const service = state.selectedService || 'Serviço';
+    return `
+        ${renderScreenHeader("Solicitar Serviço", "closeServiceForm()")}
+        <div class="scroll-area px-5 pb-4" id="formScroll">
+            <div class="rounded-xl p-4 border mb-4" style="background:var(--card);border-color:var(--border);">
+                <p class="text-white-50 text-12">Serviço selecionado</p>
+                <p class="text-white font-bold text-16">${esc(service)}</p>
+            </div>
+
+            <div class="mb-4">
+                <label class="text-12 text-white-60 mb-1-5 block">Título do serviço</label>
+                <input class="input-dark" id="formTitle" value="${esc(state.serviceFormData.title)}" placeholder="Ex: Faxina completa na casa" />
+            </div>
+
+            ${state.user?.roles?.empresa ? `
+            <div class="mb-4">
+                <label class="text-12 text-white-60 mb-1-5 block">Quantidade de profissionais</label>
+                <input class="input-dark" id="formQuantity" type="number" min="1" max="100" step="1" value="${state.serviceFormData.quantity || 1}" />
+                <p class="text-10-5 text-white-40 mt-1">${state.user?.companyVerified ? 'Informe quantas pessoas sua operação precisa. A disponibilidade deverá ser confirmada.' : 'Para solicitar mais de 1 profissional, a empresa precisa ter o CNPJ validado pela equipe Chamô.'}</p>
+            </div>` : ''}
+            <div class="mb-4">
+                <label class="text-12 text-white-60 mb-1-5 block">Descrição detalhada</label>
+                <textarea class="input-dark" id="formDesc" rows="4" placeholder="Descreva o que precisa ser feito...">${esc(state.serviceFormData.description)}</textarea>
+            </div>
+
+            <div class="flex gap-3 mb-4">
+                <div class="flex-1">
+                    <label class="text-12 text-white-60 mb-1-5 block">Data</label>
+                    <input class="input-dark" id="formDate" type="date" value="${state.serviceFormData.date}" />
+                </div>
+                <div class="flex-1">
+                    <label class="text-12 text-white-60 mb-1-5 block">Horário</label>
+                    <input class="input-dark" id="formTime" type="time" value="${state.serviceFormData.time}" />
+                </div>
+            </div>
+
+            <div class="mb-4">
+                <label class="text-12 text-white-60 mb-1-5 block">Endereço</label>
+                <div class="input-with-icon">
+                    <i class="fas fa-map-pin" style="color:var(--yellow);"></i>
+                    <input class="input-dark" id="formAddress" value="${state.address}" placeholder="Digite o endereço" style="border:none;background:transparent;padding:0;" />
+                </div>
+            </div>
+
+            <button class="btn-yellow" onclick="submitServiceRequest()">
+                <i class="fas fa-paper-plane" style="margin-right:8px;"></i> Enviar Solicitação
+            </button>
+
+            <button class="btn-outline-yellow mt-3" onclick="closeServiceForm()">Cancelar</button>
+        </div>
+    `;
+}
+
+// ============================================================
+// PROFESSIONAL PROFILE
+// ============================================================
+
+function renderProfessionalProfile(proId) {
+    const p = getPro(proId);
+    if (!p) return '<div class="text-white p-4">Profissional não encontrado</div>';
+    const reviews = proReviews[proId] || [];
+    const isFav = state.favorites.includes(p.id);
+    const heartColor = isFav ? '#2878F0' : '#8A8A90';
+
+    let html = `
+        ${renderScreenHeader("Perfil", "closeProfile()", `<button onclick="toggleFavorite('${p.id}')" style="background:none;border:none;cursor:pointer;color:${heartColor};font-size:19px;"><i class="fas fa-heart" style="color:${heartColor};"></i></button>`)}
+        <div class="scroll-area px-5 pb-4" id="profileScroll">
+            <div class="flex flex-col items-center pt-2 pb-4">
+                ${avatarHtml(p.seed, 84, true)}
+                <p class="text-white font-bold text-17 mt-3">${esc(p.name)}</p>
+                <p class="text-white-50 text-12-5">${esc(p.role)}</p>
+                <div class="flex items-center gap-3 mt-2">
+                    ${starRow(p.rating, p.count)}
+                    <span class="flex items-center gap-1 text-11-5 text-white-60">
+                        <i class="fas fa-shield-alt" style="color:#3ECF6E;font-size:13px;"></i> Verificado
+                    </span>
+                </div>
+            </div>
+
+            <div class="grid-cols-3 mb-5">
+                <div class="rounded-xl p-3 border text-center" style="background:#19191C;border-color:rgba(247,184,23,.34);">
+                    <p class="text-14 font-bold text-white">${p.count}</p>
+                    <p class="text-10 text-white-50">Serviços</p>
+                </div>
+                <div class="rounded-xl p-3 border text-center" style="background:#19191C;border-color:rgba(247,184,23,.34);">
+                    <p class="text-14 font-bold text-white">2 anos</p>
+                    <p class="text-10 text-white-50">Na plataforma</p>
+                </div>
+                <div class="rounded-xl p-3 border text-center" style="background:#19191C;border-color:rgba(247,184,23,.34);">
+                    <p class="text-14 font-bold text-yellow">R$ ${p.price}</p>
+                    <p class="text-10 text-white-50">A partir de</p>
+                </div>
+            </div>
+
+            <h3 class="text-white font-bold text-15 mb-3">Avaliações da comunidade</h3>
+            <div class="flex flex-col gap-2-5">
+    `;
+    reviews.forEach(r => {
+        html += `
+            <div class="rounded-xl p-3 border" style="background:#19191C;border-color:rgba(247,184,23,.34);">
+                <div class="flex items-center justify-between mb-1">
+                    <p class="text-white text-13 font-semibold">${esc(r.author)}</p>
+                    ${starRow(r.rating)}
+                </div>
+                <p class="text-white-60 text-12 leading-snug">${esc(r.text)}</p>
+            </div>
+        `;
+    });
+    html += `
+            </div>
+        </div>
+        <div class="px-5 py-3 shrink-0">
+            <button class="btn-yellow" onclick="openServiceForm('${p.role} com ${p.name}')">Contratar ${p.name.split(" ")[0]}</button>
+        </div>
+    `;
+    return html;
+}
+
+// ============================================================
+// MAIS SERVIÇOS
+// ============================================================
+
+function renderMaisServicos() {
+    let html = `
+        ${renderScreenHeader("Mais Serviços", "goToScreen('home')")}
+        <div class="px-5 pb-3 shrink-0">
+            <div class="input-with-icon">
+                <i class="fas fa-search"></i>
+                <input id="maisSearchInput" value="${state.maisSearch}" placeholder="Buscar categoria ou serviço..." />
+            </div>
+        </div>
+        <div class="scroll-area px-5 pb-4" id="maisScroll">
+    `;
+    
+    const q = state.maisSearch.toLowerCase();
+    const filtered = maisServicos.filter(s => 
+        s.name.toLowerCase().includes(q) || 
+        s.category.toLowerCase().includes(q) ||
+        s.desc.toLowerCase().includes(q)
+    );
+
+    if (filtered.length === 0) {
+        html += `
+            <div class="text-center py-12">
+                <i class="fas fa-search" style="font-size:40px;color:rgba(255,255,255,0.1);margin-bottom:16px;"></i>
+                <p class="text-white-50 text-14">Nenhum serviço encontrado</p>
+                <p class="text-white-40 text-12 mt-1">Tente buscar por outra palavra</p>
+                <button class="btn-outline-yellow mt-4" onclick="openServiceForm('Personalizado')">Solicitar serviço personalizado</button>
+            </div>
+        `;
+    } else {
+        const groups = {};
+        filtered.forEach(s => {
+            if (!groups[s.category]) groups[s.category] = [];
+            groups[s.category].push(s);
+        });
+
+        Object.keys(groups).forEach(cat => {
+            html += `
+                <div class="mb-5">
+                    <h3 class="text-white-70 font-semibold text-12-5 mb-2-5 uppercase tracking-wide">${cat}</h3>
+                    <div class="grid-cols-2">
+            `;
+            groups[cat].forEach(s => {
+                html += `
+                    <div class="service-card" onclick="openServiceForm('${s.name}')">
+                        <i class="fas ${s.icon}"></i>
+                        <div class="name">${esc(s.name)}</div>
+                        <div class="desc">${esc(s.desc)}</div>
+                    </div>
+                `;
+            });
+            html += `</div></div>`;
+        });
+
+        html += `
+            <div class="mt-4">
+                <button class="btn-outline-yellow" onclick="openServiceForm('Personalizado')">
+                    <i class="fas fa-plus" style="margin-right:8px;"></i> Solicitar serviço personalizado
+                </button>
+            </div>
+        `;
+    }
+
+    html += `</div>`;
+    return html;
+}
+
+// ============================================================
+// PEDIDOS (tela principal)
+// ============================================================
+
+function renderPedidosScreen() {
+    if (SERVIMAIS_CLOUD_ENABLED && state.mode === 'trabalhar') return renderProviderRequestsScreen();
+    const list = state.pedidosC;
+    let html = `${renderScreenHeader("Meus pedidos")}
+      <div class="scroll-area px-5 pb-4" id="pedidosScroll">`;
+    if (!list.length) {
+        html += `<div class="empty-state"><i class="fas fa-clipboard-list"></i><h4>Nenhum pedido ainda</h4><p>Suas solicitações e propostas aparecerão aqui.</p></div>`;
+    } else {
+        html += `<div class="flex flex-col gap-2-5">`;
+        list.forEach(p => {
+            const name = p.pro || 'Aguardando profissional';
+            const statusLabels = {pendente:'Buscando profissional',aceito:'Proposta recebida',em_andamento:'Em andamento',concluido:'Concluído',cancelado:'Cancelado'};
+            const statusText = statusLabels[p.status] || 'Em análise';
+            const done = p.status === 'concluido';
+            const statusColor = done ? '#3ECF6E' : (p.status === 'cancelado' ? '#ef8c83' : '#2878F0');
+            const statusBg = done ? 'rgba(62,207,110,.15)' : (p.status === 'cancelado' ? 'rgba(239,140,131,.12)' : 'rgba(245,185,20,.15)');
+            html += `<article class="service-order-card rounded-xl p-3-5 border" style="background:#19191C;border-color:rgba(247,184,23,.34)">
+              <div class="flex items-center gap-3"><div class="flex-1 min-w-0"><p class="text-white text-13-5 font-semibold">${walletEscape(name)}</p>
+              <p class="text-white-50 text-11-5">${walletEscape(p.service)}</p><p class="text-white-35 text-10-5 mt-1">${walletEscape(p.date)}</p>
+              ${p.priceCents ? `<p class="text-yellow text-13 font-bold mt-2">Total: ${walletMoney(p.priceCents)}</p>` : ''}
+              ${p.paymentStatus === 'paid' ? `<p class="text-11 mt-1" style="color:#8ee2b2">Pagamento confirmado · aguardando conclusão</p>` : ''}
+              ${p.paymentStatus === 'released' ? `<p class="text-11 mt-1" style="color:#8ee2b2">Serviço pago e concluído</p>` : ''}
+              </div><span class="text-10 font-semibold px-2 py-1 rounded-full shrink-0" style="background:${statusBg};color:${statusColor}">${statusText}</span></div>
+              ${SERVIMAIS_CLOUD_ENABLED && p.status === 'aceito' && p.paymentStatus === 'unpaid' && p.priceCents ? `<button class="service-flow-btn primary mt-3" onclick="payServiceFromWallet('${p.id}')"><i class="fas fa-lock"></i> Pagar ${walletMoney(p.priceCents)} com minha carteira</button>` : ''}
+              ${SERVIMAIS_CLOUD_ENABLED && ['pendente','aceito','em_andamento'].includes(p.status) ? `<button class="service-flow-btn subtle mt-2" onclick="cancelServiceRequest('${p.id}')">Cancelar solicitação</button>` : ''}
+              ${done ? `<button onclick="openRating('${esc(p.id)}')" class="service-flow-btn subtle mt-3"><i class="fas fa-star"></i> Avaliar profissional</button>` : ''}
+            </article>`;
+        });
+        html += `</div>`;
+    }
+    html += `</div>`;
+    return html;
+}
+
+function renderProviderRequestsScreen() {
+    const list = state.providerRequests || [];
+    let html = `${renderScreenHeader('Pedidos para atender')}
+      <div class="scroll-area px-5 pb-4" id="pedidosScroll">
+      <p class="wallet-muted mb-3">Veja solicitações disponíveis, informe seu preço e acompanhe os serviços aceitos.</p>`;
+    if (!list.length) html += `<div class="empty-state"><i class="fas fa-briefcase"></i><h4>Nenhum pedido disponível</h4><p>Quando surgir uma solicitação na sua região, ela aparecerá aqui.</p></div>`;
+    else {
+      html += `<div class="flex flex-col gap-2-5">`;
+      list.forEach(r => {
+        const pending = r.status === 'pendente' && !r.provider_id;
+        const accepted = r.provider_id === state.user?.id && r.status === 'aceito';
+        const running = r.provider_id === state.user?.id && r.status === 'em_andamento';
+        const statusLabel = pending ? 'Disponível' : (running ? 'Em andamento' : (accepted ? (r.payment_status === 'paid' ? 'Pago · pronto para iniciar' : 'Aguardando pagamento') : r.status));
+        html += `<article class="service-order-card rounded-xl p-3-5 border" style="background:#19191C;border-color:rgba(247,184,23,.34)">
+          <div class="flex items-center justify-between gap-2"><span class="text-yellow text-11 font-bold">${pending ? 'NOVA OPORTUNIDADE' : 'SEU SERVIÇO'}</span><span class="text-10 px-2 py-1 rounded-full" style="background:rgba(245,185,20,.13);color:#f5c64f">${walletEscape(statusLabel)}</span></div>
+          <h3 class="text-white text-14 font-bold mt-2">${walletEscape(r.service_title)}</h3>
+          ${r.description ? `<p class="text-white-60 text-12 mt-1">${walletEscape(r.description)}</p>` : ''}
+          <p class="text-white-50 text-11 mt-2"><i class="fas fa-user mr-1"></i>${walletEscape(r.requester_name || 'Cliente Chamô')}</p>
+          <p class="text-white-50 text-11 mt-1"><i class="fas fa-location-dot mr-1"></i>${walletEscape(r.service_address || '')}</p>
+          <p class="text-white-50 text-11 mt-1"><i class="fas fa-calendar mr-1"></i>${r.scheduled_for ? new Date(r.scheduled_for).toLocaleString('pt-BR') : 'Data a combinar'} · ${Number(r.quantity || 1)} profissional(is)</p>
+          ${r.price_cents ? `<p class="text-yellow text-14 font-extrabold mt-3">Sua proposta: ${walletMoney(r.price_cents)}</p>` : ''}
+          ${pending && Number(r.quantity) === 1 ? `<button class="service-flow-btn primary mt-3" onclick="acceptServiceRequest('${r.id}')"><i class="fas fa-handshake"></i> Aceitar e informar preço</button>` : (pending ? `<p class="wallet-muted mt-3">Solicitação com vários profissionais: orçamento assistido pelo Chamô.</p>` : '')}
+          ${accepted && r.payment_status === 'unpaid' ? `<p class="wallet-muted mt-3">O cliente precisa pagar pela carteira antes do início do serviço.</p><button class="service-flow-btn subtle mt-2" onclick="cancelServiceRequest('${r.id}')">Retirar proposta</button>` : ''}
+          ${accepted && r.payment_status === 'paid' ? `<button class="service-flow-btn primary mt-3" onclick="startServiceRequest('${r.id}')"><i class="fas fa-play"></i> Iniciar serviço</button>` : ''}
+          ${running ? `<button class="service-flow-btn primary mt-3" onclick="completeServiceRequest('${r.id}')"><i class="fas fa-check-circle"></i> Concluir e receber</button>` : ''}
+          ${accepted || running ? `<button class="service-flow-btn subtle mt-2" onclick="cancelServiceRequest('${r.id}')">Cancelar serviço</button>` : ''}
+        </article>`;
+      });
+      html += `</div>`;
+    }
+    html += `</div>`;
+    return html;
+}
+
+window.refreshServiceRequests = async function() {
+    try { await loadChamôCloudRequests(); render(); }
+    catch (e) { console.error(e); alert(e.message || 'Não foi possível atualizar os pedidos.'); }
+};
+window.acceptServiceRequest = async function(id) {
+    const raw = prompt('Informe o preço TOTAL do serviço em reais (ex.: 85,00):');
+    if (raw === null) return;
+    const rawValue = String(raw).trim(); const normalized = rawValue.includes(',') ? rawValue.replace(/\./g,'').replace(',','.') : rawValue; const amount = Number(normalized); const priceCents = Math.round(amount*100);
+    if (!Number.isFinite(amount) || amount <= 0 || !Number.isSafeInteger(priceCents)) { alert('Informe um preço válido.'); return; }
+    try {
+      const {error} = await servimaisSupabase.rpc('accept_service_request',{p_request_id:id,p_price_cents:priceCents});
+      if (error) throw error;
+      await loadChamôCloudRequests(); render(); alert('Proposta enviada. O cliente poderá pagar pela carteira.');
+    } catch(e) { alert(e.message || 'Não foi possível aceitar o pedido.'); }
+};
+window.payServiceFromWallet = async function(id) {
+    if (!confirm('Confirmar o pagamento deste serviço com o saldo da sua carteira?')) return;
+    try {
+      const {data,error} = await servimaisSupabase.rpc('pay_service_from_wallet',{p_request_id:id});
+      if (error) throw error;
+      await Promise.all([loadChamôCloudRequests(),loadWalletData()]); render();
+      alert(data?.already_paid ? 'Este serviço já estava pago.' : 'Pagamento confirmado. O valor ficará protegido até a conclusão do serviço.');
+    } catch(e) { alert(e.message || 'Não foi possível pagar o serviço.'); }
+};
+window.startServiceRequest = async function(id) {
+    try { const {error}=await servimaisSupabase.rpc('start_service_request',{p_request_id:id}); if(error)throw error; await loadChamôCloudRequests(); render(); }
+    catch(e){alert(e.message || 'Não foi possível iniciar o serviço.');}
+};
+window.completeServiceRequest = async function(id) {
+    if(!confirm('Confirmar que o serviço foi concluído? O valor será liberado para sua carteira e as regras ativas de Coins serão aplicadas.')) return;
+    try { const {data,error}=await servimaisSupabase.rpc('complete_service_request',{p_request_id:id}); if(error)throw error; await Promise.all([loadChamôCloudRequests(),loadWalletData()]); render(); alert(data?.already_completed ? 'Este serviço já estava concluído.' : 'Serviço concluído. O valor foi liberado para sua carteira.'); }
+    catch(e){alert(e.message || 'Não foi possível concluir o serviço.');}
+};
+window.cancelServiceRequest = async function(id) {
+    if(!confirm('Deseja cancelar este serviço? Se já houve pagamento, o saldo será estornado ao cliente.')) return;
+    try { const {data,error}=await servimaisSupabase.rpc('cancel_service_request',{p_request_id:id}); if(error)throw error; await Promise.all([loadChamôCloudRequests(),loadWalletData()]); render(); alert(data?.refunded_cents ? 'Serviço cancelado e saldo estornado ao cliente.' : 'Solicitação cancelada.'); }
+    catch(e){alert(e.message || 'Não foi possível cancelar.');}
+};
+
+// ============================================================
+// FAVORITOS (tela principal)
+// ============================================================
+
+function renderFavoritosScreen() {
+    const list = allPros.filter(p => state.favorites.includes(p.id));
+    let html = `
+        ${renderScreenHeader("Favoritos")}
+        <div class="scroll-area px-5 pb-4" id="favoritosScroll">
+    `;
+    if (list.length === 0) {
+        html += `
+            <div class="empty-state">
+                <i class="fas fa-heart"></i>
+                <h4>Nenhum favorito</h4>
+                <p>Toque no coração de um profissional para salvá-lo</p>
+            </div>
+        `;
+    } else {
+        list.forEach(p => {
+            html += `
+                <div class="flex items-center gap-3 rounded-xl p-3 border mb-2-5" style="background:#19191C;border-color:rgba(247,184,23,.34);cursor:pointer;" onclick="openProfile('${p.id}')">
+                    ${avatarHtml(p.seed, 46)}
+                    <div class="flex-1 min-w-0">
+                        <p class="text-white text-13-5 font-semibold">${esc(p.name)}</p>
+                        <p class="text-white-50 text-11-5">${esc(p.role)}</p>
+                        <div class="mt-0-5">${starRow(p.rating, p.count)}</div>
+                    </div>
+                    <button onclick="event.stopPropagation();toggleFavorite('${p.id}')" style="background:none;border:none;cursor:pointer;color:#2878F0;font-size:17px;">
+                        <i class="fas fa-heart" style="color:#2878F0;"></i>
+                    </button>
+                </div>
+            `;
+        });
+    }
+    html += `</div>`;
+    return html;
+}
+
+// ============================================================
+// MENSAGENS
+// ============================================================
+
+function renderMensagensScreen() {
+    if (state.openChat) {
+        const chat = chats.find(c => c.id === state.openChat);
+        const msgs = state.chatMessages[state.openChat] || [];
+        let msgsHtml = msgs.map(m => `
+            <div class="max-w-75 px-3-5 py-2-5 rounded-2xl text-13 ${m.from === 'me' ? 'self-end' : 'self-start'}" style="background:${m.from === 'me' ? '#2878F0' : '#19191C'};color:${m.from === 'me' ? '#141410' : '#fff'};">
+                ${m.text}
+            </div>
+        `).join('');
+
+        return `
+            <div class="flex flex-col h-full min-h-0">
+                ${renderScreenHeader(chat.name, "state.openChat=null;render()", avatarHtml(chat.seed, 30))}
+                <div class="scroll-area px-5 py-2 flex flex-col gap-2" id="chatScroll" style="display:flex;flex-direction:column;">
+                    ${msgsHtml}
+                </div>
+                <div class="px-4 py-3 flex items-center gap-2 shrink-0 border-t" style="border-color:rgba(247,184,23,.34);">
+                    <input class="flex-1 rounded-full px-4 py-2-5 text-13 text-white outline-none border" id="chatInput" style="background:#19191C;border-color:rgba(247,184,23,.34);" value="${state.draft}" placeholder="Escreva uma mensagem..." onkeydown="if(event.key==='Enter')sendMessage()" />
+                    <button onclick="sendMessage()" class="w-9 h-9 rounded-full flex items-center justify-center shrink-0 border-none cursor-pointer" style="background:#2878F0;">
+                        <i class="fas fa-paper-plane" style="font-size:15px;color:#141410;"></i>
+                    </button>
+                </div>
+            </div>
+        `;
+    }
+
+    let html = `
+        ${renderScreenHeader("Mensagens")}
+        <div class="scroll-area px-5 pb-4" id="mensagensScroll">
+            <div class="flex flex-col gap-1">
+    `;
+    chats.forEach(c => {
+        html += `
+            <button onclick="state.openChat=${c.id};render()" class="flex items-center gap-3 py-3 border-b" style="border-color:rgba(247,184,23,.34);background:none;border-left:none;border-right:none;border-top:none;cursor:pointer;width:100%;text-align:left;">
+                ${avatarHtml(c.seed, 46)}
+                <div class="flex-1 min-w-0 text-left">
+                    <div class="flex items-center justify-between">
+                        <p class="text-white text-13-5 font-semibold">${c.name}</p>
+                        <p class="text-white-35 text-10-5">${c.time}</p>
+                    </div>
+                    <p class="text-white-50 text-12 truncate">${c.last}</p>
+                </div>
+                ${c.unread > 0 ? `<span class="w-5 h-5 rounded-full flex items-center justify-center text-10 font-bold shrink-0" style="background:#2878F0;color:#141410;">${c.unread}</span>` : ''}
+            </button>
+        `;
+    });
+    html += `
+            </div>
+        </div>
+    `;
+    return html;
+}
+
+// ============================================================
+// CONTA
+// ============================================================
+
+function renderContaScreen() {
+    const user = state.user;
+    const receivedReviews = [
+        { author: "Ana Paula", stars: 5, text: "Cliente muito educado e organizado." },
+        { author: "João Silva", stars: 5, text: "Comunicação clara, recomendo." },
+    ];
+    const isRecebidas = state.reviewsTab === 'recebidas';
+    const reviewsList = isRecebidas ? receivedReviews : state.myReviewsGiven.map(r => ({ author: r.target, stars: r.stars, text: r.text }));
+
+    let html = `
+        ${renderScreenHeader("Conta", null, `<button onclick="logout()" style="background:none;border:none;cursor:pointer;color:rgba(255,255,255,0.7);font-size:19px;"><i class="fas fa-sign-out-alt"></i></button>`)}
+        <div class="scroll-area px-5 pb-4" id="contaScroll">
+            <div class="flex items-center gap-3-5 mb-5">
+                ${avatarHtml(user.email || 'user', 62, true)}
+                <div>
+                    <p class="text-white font-bold text-16">${esc(user.name)}</p>
+                    <p class="text-white-50 text-12">${esc(user.email)}</p>
+                    ${user.companyName ? `<p class="text-white-60 text-11 mt-1">${esc(user.companyName)}</p>` : ''}
+                    <div class="flex items-center gap-2 mt-1-5">
+                        ${user.faceVerified ? `<span class="flex items-center gap-1 text-10 px-2 py-0-5 rounded-full" style="background:rgba(62,207,110,0.15);color:#3ECF6E;"><i class="fas fa-shield-alt" style="font-size:10px;"></i> Rosto verificado</span>` : ''}
+                        ${user.docVerified ? `<span class="flex items-center gap-1 text-10 px-2 py-0-5 rounded-full" style="background:rgba(62,207,110,0.15);color:#3ECF6E;"><i class="fas fa-file-alt" style="font-size:10px;"></i> Doc. verificado</span>` : ''}
+                    </div>
+                </div>
+            </div>
+
+            <div class="grid-cols-2 mb-5">
+                <div class="rounded-xl p-3 border" style="background:#19191C;border-color:rgba(247,184,23,.34);">
+                    <p class="text-13 text-white font-semibold flex items-center gap-1-5"><i class="fas fa-search" style="color:#2878F0;font-size:13px;"></i> Contratante</p>
+                    <p class="text-10-5 text-white-50 mt-0-5">${user.roles?.contratante ? 'Ativo' : 'Não ativado'}</p>
+                </div>
+                <div class="rounded-xl p-3 border" style="background:#19191C;border-color:rgba(247,184,23,.34);">
+                    <p class="text-13 text-white font-semibold flex items-center gap-1-5"><i class="fas fa-briefcase" style="color:#2878F0;font-size:13px;"></i> Freelancer</p>
+                    <p class="text-10-5 text-white-50 mt-0-5">${user.roles?.freelancer ? 'Ativo' : 'Não ativado'}</p>
+                </div>
+            </div>
+
+            <button onclick="goToScreen('wallet')" class="wallet-panel w-full mb-5" style="text-align:left;color:white;cursor:pointer;display:flex;align-items:center;gap:13px;border-color:rgba(247,184,23,.3);">
+                <span class="wallet-coin"><i class="fas fa-wallet"></i></span>
+                <span style="flex:1"><strong style="display:block;font-size:14px">Minha Carteira Chamô</strong><small class="wallet-muted">Saldo Pix, extrato e benefícios com Coins</small></span>
+                <i class="fas fa-chevron-right text-yellow"></i>
+            </button>
+
+            <div class="flex items-center gap-2 mb-2">
+                <i class="fas fa-users" style="color:#2878F0;font-size:15px;"></i>
+                <h3 class="text-white font-bold text-15">Rede de avaliações</h3>
+            </div>
+            <div class="flex rounded-full p-1 border mb-3-5" style="background:#19191C;border-color:rgba(247,184,23,.34);">
+                <button onclick="state.reviewsTab='recebidas';render()" class="flex-1 py-1-5 rounded-full text-12 font-semibold" style="background:${isRecebidas ? '#2878F0' : 'transparent'};color:${isRecebidas ? '#141410' : '#9A9AA0'};border:none;cursor:pointer;">Recebidas</button>
+                <button onclick="state.reviewsTab='dadas';render()" class="flex-1 py-1-5 rounded-full text-12 font-semibold" style="background:${!isRecebidas ? '#2878F0' : 'transparent'};color:${!isRecebidas ? '#141410' : '#9A9AA0'};border:none;cursor:pointer;">Dadas por você</button>
+            </div>
+
+            <div class="flex flex-col gap-2-5">
+    `;
+    if (reviewsList.length === 0 && !isRecebidas) {
+        html += `<p class="text-white-40 text-12 text-center py-6">Você ainda não avaliou ninguém.</p>`;
+    } else {
+        reviewsList.forEach(r => {
+            html += `
+                <div class="rounded-xl p-3 border" style="background:#19191C;border-color:rgba(247,184,23,.34);">
+                    <div class="flex items-center justify-between mb-1">
+                        <p class="text-white text-13 font-semibold">${isRecebidas ? `De ${r.author}` : `Para ${r.author}`}</p>
+                        ${starRow(r.stars)}
+                    </div>
+                    <p class="text-white-60 text-12 leading-snug">${esc(r.text)}</p>
+                </div>
+            `;
+        });
+    }
+    html += `
+            </div>
+        </div>
+    `;
+    return html;
+}
+
+// ============================================================
+// CARTEIRA CHAMÔ
+// ============================================================
+function walletMoney(cents) { return (Number(cents || 0) / 100).toLocaleString('pt-BR',{style:'currency',currency:'BRL'}); }
+function esc(value) { return String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+function walletEscape(value) { return esc(value); }
+async function loadWalletData() {
+    if (!SERVIMAIS_CLOUD_ENABLED || !state.user?.id) return;
+    state.wallet.loading = true;
+    try {
+        const [account, transactions, rewards, topups] = await Promise.all([
+            servimaisSupabase.from('wallet_accounts').select('balance_cents,coins_balance').eq('user_id',state.user.id).maybeSingle(),
+            servimaisSupabase.from('wallet_transactions').select('id,kind,amount_cents,coins_delta,status,description,created_at').eq('user_id',state.user.id).order('created_at',{ascending:false}).limit(15),
+            servimaisSupabase.from('chamo_rewards').select('id,code,title,description,coins_cost,benefit_type,terms').eq('active',true).order('coins_cost'),
+            servimaisSupabase.from('wallet_topups').select('id,amount_cents,status,created_at,expires_at').eq('user_id',state.user.id).eq('status','pending').order('created_at',{ascending:false}).limit(3)
+        ]);
+        for (const result of [account,transactions,rewards,topups]) if (result.error) throw result.error;
+        state.wallet.account = account.data || {balance_cents:0,coins_balance:0};
+        state.wallet.transactions = transactions.data || [];
+        state.wallet.rewards = rewards.data || [];
+        state.wallet.topups = topups.data || [];
+    } catch (error) {
+        console.error('Falha ao carregar carteira:',error);
+        alert('Não foi possível atualizar a carteira: '+(error.message || 'erro de conexão'));
+    } finally { state.wallet.loading = false; }
+}
+function renderWalletScreen() {
+    const account = state.wallet.account || {balance_cents:0,coins_balance:0};
+    const txs = state.wallet.transactions || [];
+    const rewards = state.wallet.rewards || [];
+    const pix = state.walletPix;
+    let html = `${renderScreenHeader('Minha Carteira',"goToScreen('conta')",`<button class="wallet-refresh" onclick="refreshWallet()"><i class="fas fa-rotate"></i></button>`)}
+      <div class="scroll-area px-5 pb-4" id="walletScroll">
+        <section class="wallet-hero mb-4">
+          <div style="display:flex;align-items:center;justify-content:space-between;position:relative;z-index:1"><span style="font-size:12px;color:#d8c99e;font-weight:700;letter-spacing:.5px">SALDO CHAMÔ</span><i class="fas fa-wallet" style="color:#69A7FF;font-size:21px"></i></div>
+          <div class="wallet-balance">${walletMoney(account.balance_cents)}</div>
+          <div style="display:flex;gap:9px;position:relative;z-index:1">
+            <button class="wallet-action primary" style="flex:1" onclick="document.getElementById('walletTopupAmount').focus()"><i class="fas fa-plus"></i> Adicionar via Pix</button>
+            <button class="wallet-action" onclick="refreshWallet()"><i class="fas fa-rotate"></i></button>
+          </div>
+          <p class="wallet-muted" style="margin-top:12px;color:#bcb6a5">Crédito para usar dentro do Chamô. Não permite saque ou transferência.</p>
+        </section>
+        <section class="wallet-panel mb-4">
+          <div style="display:flex;align-items:center;gap:12px">
+            <span class="wallet-coin"><i class="fas fa-coins"></i></span>
+            <div style="flex:1"><div style="font-size:11px;color:#aaa">SEUS CHAMÔ COINS</div><div style="font-size:25px;font-weight:850;color:#fff">${Number(account.coins_balance||0).toLocaleString('pt-BR')} <span style="font-size:12px;color:#69A7FF">Coins</span></div></div>
+            <i class="fas fa-sparkles" style="color:#69A7FF;font-size:22px"></i>
+          </div>
+          <p class="wallet-muted" style="margin-top:9px">Coins são pontos de benefício. Não são dinheiro, não podem ser sacados nem transferidos.</p>
+        </section>
+        <section class="wallet-panel mb-4">
+          <div class="flex items-center justify-between mb-3"><div><h3 style="font-size:15px;color:#fff;font-weight:800">Adicionar saldo com Pix</h3><p class="wallet-muted">Escolha um valor entre R$ 10 e R$ 2.000.</p></div><i class="fab fa-pix" style="font-size:25px;color:#31c48d"></i></div>
+          <div class="grid-cols-3 mb-3">
+            ${[30,50,100].map(v=>`<button class="wallet-refresh" style="border-color:${Number(state.wallet.amount)===v?'#2878F0':'#35353a'};color:${Number(state.wallet.amount)===v?'#ffda73':'#eee'}" onclick="setWalletAmount(${v})">R$ ${v}</button>`).join('')}
+          </div>
+          <label for="walletTopupAmount" class="wallet-muted" style="display:block;margin-bottom:7px">Outro valor (R$)</label>
+          <input id="walletTopupAmount" class="wallet-input mb-3" inputmode="decimal" type="number" min="10" max="2000" step="0.01" value="${walletEscape(state.wallet.amount)}" oninput="state.wallet.amount=this.value" />
+          <button class="wallet-action primary w-full" onclick="createWalletPix()" ${state.walletBusy?'disabled':''}><i class="fas fa-qrcode"></i> ${state.walletBusy?'Gerando Pix…':'Gerar Pix para adicionar saldo'}</button>
+          ${state.wallet.topups?.length?`<p class="wallet-muted" style="margin-top:10px">Você tem ${state.wallet.topups.length} cobrança(s) Pix aguardando pagamento. O saldo entra automaticamente após a confirmação.</p>`:''}
+        </section>
+        ${pix?`<section class="wallet-panel mb-4" id="walletPixResult"><div class="flex items-center justify-between"><h3 style="font-size:15px;color:#fff;font-weight:800">Pix gerado</h3><span style="color:#69A7FF;font-size:11px">Aguardando pagamento</span></div><p class="wallet-muted" style="margin-top:5px">Valor: <strong style="color:white">${walletMoney(pix.amountCents)}</strong></p>${pix.pixQrCodeBase64?`<img class="wallet-qr" alt="QR Code Pix" src="${String(pix.pixQrCodeBase64).startsWith('data:')?pix.pixQrCodeBase64:'data:image/png;base64,'+pix.pixQrCodeBase64}"/>`:''}<div class="wallet-pix-box"><p class="wallet-muted" style="margin-bottom:7px">Código Pix copia e cola</p><div style="font-size:11px;color:#fff;max-height:78px;overflow:auto">${walletEscape(pix.pixCopyPaste||'QR Code disponível')}</div></div><button class="wallet-action primary w-full mt-3" onclick="copyWalletPix()"><i class="fas fa-copy"></i> Copiar código Pix</button><p class="wallet-muted mt-2">Após pagar, o Asaas confirma e o Chamô credita automaticamente. Você pode atualizar a carteira para conferir.</p></section>`:''}
+        <section class="wallet-panel mb-4"><div class="flex items-center justify-between mb-2"><h3 style="font-size:15px;color:#fff;font-weight:800">Extrato</h3><span class="wallet-muted">Últimas movimentações</span></div>
+          ${txs.length?txs.map(tx=>{const coins=Number(tx.coins_delta||0);const amount=Number(tx.amount_cents||0);const positive=amount>0||coins>0;const label=tx.description||({pix_topup:'Recarga Pix',coins_earned:'Coins recebidos',coins_redeemed:'Resgate de benefício',service_payment:'Pagamento de serviço',service_refund:'Estorno de serviço'}[tx.kind]||'Movimentação');return `<div class="wallet-tx"><span class="wallet-tx-icon"><i class="fas ${tx.kind==='pix_topup'?'fa-qrcode':tx.kind?.includes('coins')?'fa-coins':'fa-receipt'}"></i></span><div style="flex:1;min-width:0"><div style="font-size:12px;color:#fff;font-weight:700">${walletEscape(label)}</div><div class="wallet-muted">${new Date(tx.created_at).toLocaleString('pt-BR')}</div></div><div style="text-align:right"><div style="font-size:12px;font-weight:800;color:${positive?'#3ecf86':'#f08b83'}">${amount?`${positive?'+':'−'}${walletMoney(Math.abs(amount))}`:''}</div>${coins?`<div style="font-size:10px;color:${coins>0?'#69A7FF':'#aaa'}">${coins>0?'+':''}${coins} Coins</div>`:''}</div></div>`}).join(''):'<p class="wallet-muted" style="padding:16px 0;text-align:center">Nenhuma movimentação ainda. Suas recargas e recompensas aparecerão aqui.</p>'}
+        </section>
+        <section class="wallet-panel mb-4"><div class="flex items-center justify-between mb-3"><h3 style="font-size:15px;color:#fff;font-weight:800">Trocar Coins por benefícios</h3><span style="font-size:11px;color:#69A7FF">Só dentro do Chamô</span></div>
+          ${rewards.map((reward,i)=>`<div class="wallet-reward mb-2" style="animation:wallet-rise .4s ${i*.05}s both"><span class="wallet-coin"><i class="fas ${reward.benefit_type==='profile_boost'?'fa-bolt':reward.benefit_type==='coupon'?'fa-ticket':'fa-gift'}"></i></span><div style="flex:1;min-width:0"><div style="font-size:12px;color:#fff;font-weight:800">${walletEscape(reward.title)}</div><div class="wallet-muted">${walletEscape(reward.description||'Benefício exclusivo Chamô')}</div><div style="font-size:11px;color:#69A7FF;font-weight:800;margin-top:5px">${Number(reward.coins_cost).toLocaleString('pt-BR')} Coins</div></div><button onclick="redeemWalletReward('${reward.id}')">Resgatar</button></div>`).join('')||'<p class="wallet-muted">Nenhum benefício disponível no momento.</p>'}
+        </section>
+        <p class="wallet-muted" style="text-align:center;padding:4px 10px 18px">Pagamentos protegidos pelo Asaas. O Chamô só libera saldo depois de confirmar o recebimento do Pix.</p>
+      </div>`;
+    return html;
+}
+async function refreshWallet(){ await loadWalletData(); render(); }
+function setWalletAmount(value){ state.wallet.amount=String(value); render(); }
+async function createWalletPix(){
+    if(!SERVIMAIS_CLOUD_ENABLED||!state.user?.id){alert('Entre na sua conta para adicionar saldo.');return;}
+    const amount=Number(String(state.wallet.amount).replace(',','.'));
+    if(!Number.isFinite(amount)||amount<10||amount>2000){alert('Informe um valor entre R$ 10,00 e R$ 2.000,00.');return;}
+    state.walletBusy=true;render();
+    try{
+        const {data,error}=await servimaisSupabase.functions.invoke('asaas-create-pix',{body:{amountCents:Math.round(amount*100)}});
+        if(error) throw error;
+        if(data?.error) throw new Error(data.error);
+        state.walletPix={...data,amountCents:Math.round(amount*100)};
+        await loadWalletData();
+        render();
+        setTimeout(()=>document.getElementById('walletPixResult')?.scrollIntoView({behavior:'smooth',block:'center'}),80);
+    }catch(error){console.error('Erro ao gerar Pix:',error);alert(error.message||'Não foi possível gerar o Pix. Verifique a configuração da conta Asaas.');}
+    finally{state.walletBusy=false;render();}
+}
+async function copyWalletPix(){
+    const code=state.walletPix?.pixCopyPaste;
+    if(!code){alert('O código Pix não está disponível.');return;}
+    try{await navigator.clipboard.writeText(code);alert('Código Pix copiado!');}
+    catch(_){window.prompt('Copie o código Pix:',code);}
+}
+async function redeemWalletReward(rewardId){
+    if(!SERVIMAIS_CLOUD_ENABLED){alert('Entre na sua conta para resgatar benefícios.');return;}
+    if(!confirm('Deseja trocar seus Chamô Coins por este benefício? Esta troca não pode ser desfeita.'))return;
+    try{const {data,error}=await servimaisSupabase.rpc('redeem_chamo_reward',{p_reward_id:rewardId});if(error)throw error;if(data?.error)throw new Error(data.error);await loadWalletData();render();alert('Benefício resgatado com sucesso! Confira suas recompensas na carteira.');}
+    catch(error){console.error('Erro ao resgatar Coins:',error);alert(error.message||'Não foi possível resgatar. Confira seu saldo de Coins.');}
+}
+
+// ============================================================
+// RATING MODAL
+// ============================================================
+
+function renderRatingModal(target) {
+    const starHtml = [1,2,3,4,5].map(n => {
+        const active = state.rateStars && n <= state.rateStars ? 'active' : '';
+        return `<button class="${active}" onclick="setRateStars(${n})"><i class="fas fa-star"></i></button>`;
+    }).join('');
+    return `
+        <div class="modal-overlay">
+            <div class="modal-content">
+                <div class="flex items-center justify-between mb-4">
+                    <p class="text-white font-bold text-15">Avaliar ${target}</p>
+                    <button onclick="closeRating()" style="background:none;border:none;color:rgba(255,255,255,0.6);cursor:pointer;font-size:18px;"><i class="fas fa-times"></i></button>
+                </div>
+                <div class="star-rating">${starHtml}</div>
+                <textarea class="input-dark" id="rateTextInput" rows="3" placeholder="Conte como foi sua experiência...">${state.rateText}</textarea>
+                <button class="btn-yellow mt-4" onclick="submitRating()" ${!state.rateStars ? 'disabled' : ''}>Enviar avaliação</button>
+            </div>
+        </div>
+    `;
+}
+
+// ============================================================
+// GOOGLE PLACES AUTOCOMPLETE
+// ============================================================
+
+function initAutocomplete() {
+    const input = document.getElementById('locationInput');
+    if (!input || !window.google?.maps?.places) return;
+
+    // Remove autocomplete anterior se existir
+    if (state.placeAutocomplete) {
+        state.placeAutocomplete = null;
+    }
+
+    try {
+        const autocomplete = new google.maps.places.Autocomplete(input, {
+            types: ['address'],
+            componentRestrictions: { country: 'br' },
+        });
+
+        autocomplete.setFields(['address_components', 'formatted_address', 'geometry']);
+
+        autocomplete.addListener('place_changed', function() {
+            const place = autocomplete.getPlace();
+            if (place.formatted_address) {
+                state.address = place.formatted_address;
+                input.value = place.formatted_address;
+            }
+        });
+
+        state.placeAutocomplete = autocomplete;
+    } catch (e) {
+        console.log('Google Places não disponível, usando fallback');
+    }
+}
+
+// ============================================================
+// LOCALIZAÇÃO GPS
+// ============================================================
+
+window.getCurrentLocation = function() {
+    const input = document.getElementById('locationInput');
+    const btn = document.querySelector('.location-btn');
+    
+    if (!navigator.geolocation) {
+        alert('Seu navegador não suporta geolocalização. Digite o endereço manualmente.');
+        return;
+    }
+
+    if (input) {
+        input.value = 'Buscando localização...';
+        input.disabled = true;
+    }
+    if (btn) {
+        btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Buscando...';
+        btn.disabled = true;
+    }
+
+    const options = {
+        enableHighAccuracy: true,
+        timeout: 15000,
+        maximumAge: 60000
+    };
+
+    navigator.geolocation.getCurrentPosition(
+        async function(pos) {
+            const { latitude, longitude } = pos.coords;
+            
+            try {
+                state.address = `Coordenadas GPS: ${latitude.toFixed(5)}, ${longitude.toFixed(5)}`;
+            } catch (e) {
+                state.address = `Coordenadas GPS: ${latitude.toFixed(5)}, ${longitude.toFixed(5)}`;
+            }
+
+            if (input) {
+                input.value = state.address;
+                input.disabled = false;
+            }
+            if (btn) {
+                btn.innerHTML = '<i class="fas fa-location-dot"></i> GPS ✓';
+                btn.classList.add('gps-active');
+                btn.disabled = false;
+                setTimeout(() => {
+                    btn.innerHTML = '<i class="fas fa-location-dot"></i> GPS';
+                }, 3000);
+            }
+            
+            // Atualiza o estado e re-renderiza
+            render();
+        },
+        function(error) {
+            let msg = 'Não foi possível obter sua localização. ';
+            switch(error.code) {
+                case error.PERMISSION_DENIED:
+                    msg += 'Permissão negada. Habilite a localização nas configurações.';
+                    break;
+                case error.POSITION_UNAVAILABLE:
+                    msg += 'Sinal de GPS indisponível. Tente se mover para um local aberto.';
+                    break;
+                case error.TIMEOUT:
+                    msg += 'Tempo limite excedido. Tente novamente.';
+                    break;
+                default:
+                    msg += 'Erro desconhecido. Digite o endereço manualmente.';
+            }
+            alert(msg);
+            
+            if (input) {
+                input.value = state.address;
+                input.disabled = false;
+            }
+            if (btn) {
+                btn.innerHTML = '<i class="fas fa-location-dot"></i> GPS';
+                btn.disabled = false;
+            }
+        },
+        options
+    );
+};
+
+// ============================================================
+// MAIN RENDER
+// ============================================================
+
+function render() {
+    saveAppData();
+    const container = document.getElementById('screenContainer');
+    const user = state.user;
+
+    if (state.showServiceForm) {
+        container.innerHTML = renderServiceForm();
+        bindFormInputs();
+        return;
+    }
+
+    if (state.screen === 'legal') {
+        container.innerHTML = renderLegalScreen();
+        return;
+    }
+    if (!user) {
+        container.innerHTML = renderAuthScreen();
+        bindAuthInputs();
+        return;
+    }
+
+    if (state.profileId) {
+        container.innerHTML = renderProfessionalProfile(state.profileId);
+        return;
+    }
+
+    let content = '';
+    const screen = state.screen;
+    let modePill = '';
+
+    if (screen === 'home') {
+        const canWork = state.user?.roles?.freelancer || false;
+        modePill = renderModePill(state.mode, canWork);
+    }
+
+    if (screen === 'home' && state.mode === 'contratar') {
+        content = renderHomeContratante();
+        setTimeout(() => {
+            initAutocomplete();
+        }, 200);
+    } else if (screen === 'home' && state.mode === 'trabalhar') {
+        content = renderHomeFreelancer();
+        setTimeout(() => {
+            initAutocomplete();
+        }, 200);
+    } else if (screen === 'category') {
+        content = renderCategoryScreen();
+    } else if (screen === 'more') {
+        content = renderMaisServicos();
+        setTimeout(() => {
+            const input = document.getElementById('maisSearchInput');
+            if (input) {
+                input.oninput = function() {
+                    state.maisSearch = this.value;
+                    renderMaisList();
+                };
+            }
+        }, 50);
+    } else if (screen === 'pedidos') {
+        content = renderPedidosScreen();
+        setTimeout(() => {
+            const textarea = document.getElementById('rateTextInput');
+            if (textarea) {
+                textarea.oninput = function() {
+                    state.rateText = this.value;
+                };
+            }
+        }, 50);
+    } else if (screen === 'feed') {
+        content = renderFeedScreen();
+    } else if (screen === 'menu') {
+        content = renderAppMenu();
+    } else if (screen === 'wallet') {
+        content = renderWalletScreen();
+    } else if (screen === 'favoritos') {
+        content = renderFavoritosScreen();
+    } else if (screen === 'mensagens') {
+        content = renderMensagensScreen();
+        setTimeout(() => {
+            const input = document.getElementById('chatInput');
+            if (input) {
+                input.oninput = function() {
+                    state.draft = this.value;
+                };
+            }
+            const scroll = document.getElementById('chatScroll');
+            if (scroll) scroll.scrollTop = scroll.scrollHeight;
+        }, 50);
+    } else if (screen === 'conta') {
+        content = renderContaScreen();
+    } else {
+        content = renderHomeContratante();
+        setTimeout(() => {
+            initAutocomplete();
+        }, 200);
+    }
+
+    let bottomNav = '';
+    if (!state.profileId && !state.rateTarget && !state.showServiceForm) {
+        if (screen === 'home' || screen === 'category' || screen === 'more') {
+            bottomNav = renderBottomNav('home');
+        } else if (screen === 'menu') {
+            bottomNav = renderBottomNav('menu');
+        } else if (screen === 'pedidos' || screen === 'favoritos' || screen === 'wallet' || screen === 'feed') {
+            bottomNav = renderBottomNav(screen);
+        } else if (screen === 'conta') {
+            bottomNav = renderBottomNav('conta');
+        } else if (screen === 'mensagens' && !state.openChat) {
+            bottomNav = renderBottomNav('mensagens');
+        }
+    }
+
+    let finalHtml = '';
+    if (state.rateTarget) {
+        finalHtml = content + bottomNav;
+    } else {
+        finalHtml = modePill + content + bottomNav;
+    }
+
+    container.innerHTML = finalHtml;
+
+    const scrollArea = container.querySelector('.scroll-area');
+    if (scrollArea) scrollArea.scrollTop = 0;
+}
+
+// ============================================================
+// RENDER MAIS LIST
+// ============================================================
+
+function renderMaisList() {
+    const container = document.getElementById('maisScroll');
+    if (!container) return;
+    
+    const q = state.maisSearch.toLowerCase();
+    const filtered = maisServicos.filter(s => 
+        s.name.toLowerCase().includes(q) || 
+        s.category.toLowerCase().includes(q) ||
+        s.desc.toLowerCase().includes(q)
+    );
+
+    let html = '';
+    if (filtered.length === 0) {
+        html += `
+            <div class="text-center py-12">
+                <i class="fas fa-search" style="font-size:40px;color:rgba(255,255,255,0.1);margin-bottom:16px;"></i>
+                <p class="text-white-50 text-14">Nenhum serviço encontrado</p>
+                <p class="text-white-40 text-12 mt-1">Tente buscar por outra palavra</p>
+                <button class="btn-outline-yellow mt-4" onclick="openServiceForm('Personalizado')">Solicitar serviço personalizado</button>
+            </div>
+        `;
+    } else {
+        const groups = {};
+        filtered.forEach(s => {
+            if (!groups[s.category]) groups[s.category] = [];
+            groups[s.category].push(s);
+        });
+
+        Object.keys(groups).forEach(cat => {
+            html += `
+                <div class="mb-5">
+                    <h3 class="text-white-70 font-semibold text-12-5 mb-2-5 uppercase tracking-wide">${cat}</h3>
+                    <div class="grid-cols-2">
+            `;
+            groups[cat].forEach(s => {
+                html += `
+                    <div class="service-card" onclick="openServiceForm('${s.name}')">
+                        <i class="fas ${s.icon}"></i>
+                        <div class="name">${esc(s.name)}</div>
+                        <div class="desc">${esc(s.desc)}</div>
+                    </div>
+                `;
+            });
+            html += `</div></div>`;
+        });
+
+        html += `
+            <div class="mt-4">
+                <button class="btn-outline-yellow" onclick="openServiceForm('Personalizado')">
+                    <i class="fas fa-plus" style="margin-right:8px;"></i> Solicitar serviço personalizado
+                </button>
+            </div>
+        `;
+    }
+    container.innerHTML = html;
+}
+
+// ============================================================
+// BIND INPUTS
+// ============================================================
+
+function bindAuthInputs() {
+    setTimeout(() => {
+        const nameInput = document.getElementById('authNameInput');
+        if (nameInput) {
+            nameInput.oninput = function() { state.authName = this.value; };
+        }
+        const companyInput = document.getElementById('authCompanyNameInput');
+        if (companyInput) companyInput.oninput = function() { state.authCompanyName = this.value; };
+        const cnpjInput = document.getElementById('authCnpjInput');
+        if (cnpjInput) cnpjInput.oninput = function() { state.authCnpj = this.value; };
+        const emailInput = document.getElementById('authEmailInput');
+        if (emailInput) {
+            emailInput.oninput = function() { state.authEmail = this.value; };
+        }
+        const passwordInput = document.getElementById('authPasswordInput');
+        if (passwordInput) {
+            passwordInput.oninput = function() { 
+                state.authPassword = this.value;
+                const btn = document.getElementById('authSubmitBtn');
+                if (btn) {
+                    const isLogin = state.authMode === 'login';
+                    const canLogin = isValidEmail(state.authEmail) && state.authPassword.length >= 8;
+                    const canSignup = state.authName.trim() && isValidEmail(state.authEmail) && state.authPassword.length >= 8 &&
+                        (state.authRoles.contratante || state.authRoles.freelancer || state.authRoles.empresa) && (!state.authRoles.empresa || (state.authCompanyName.trim() && isValidCNPJ(state.authCnpj)));
+                    btn.disabled = isLogin ? !canLogin : !canSignup;
+                }
+            };
+        }
+    }, 50);
+}
+
+function bindFormInputs() {
+    setTimeout(() => {
+        const title = document.getElementById('formTitle');
+        if (title) title.oninput = function() { state.serviceFormData.title = this.value; };
+        const quantity = document.getElementById('formQuantity');
+        if (quantity) quantity.oninput = function() { state.serviceFormData.quantity = Math.max(1, Math.min(100, Number(this.value) || 1)); };
+        const desc = document.getElementById('formDesc');
+        if (desc) desc.oninput = function() { state.serviceFormData.description = this.value; };
+        const date = document.getElementById('formDate');
+        if (date) date.onchange = function() { state.serviceFormData.date = this.value; };
+        const time = document.getElementById('formTime');
+        if (time) time.onchange = function() { state.serviceFormData.time = this.value; };
+        const address = document.getElementById('formAddress');
+        if (address) address.oninput = function() { state.address = this.value; };
+    }, 50);
+}
+
+// ============================================================
+// MENU, DOCUMENTOS LEGAIS E TIMELINE
+// ============================================================
+window.openAppMenu = function() { state.screen = 'menu'; render(); };
+window.showNotifications = function() { alert('Você não tem notificações novas.'); };
+window.openLegal = async function(type) {
+    state.legalType = ['terms_of_use','privacy_policy','company_policies'].includes(type) ? type : 'terms_of_use';
+    state.screen = 'legal';
+    render();
+    if (SERVIMAIS_CLOUD_ENABLED) {
+      try {
+        const {data,error}=await servimaisSupabase.from('chamo_legal_documents').select('document_type,title,version,content,published_at').eq('document_type',state.legalType).eq('status','published').order('version',{ascending:false}).limit(1);
+        if(error) throw error;
+        state.legalDocuments=data||[]; render();
+      } catch(error) { console.warn('Documentos legais indisponíveis:',error); }
+    }
+};
+function renderAppMenu() {
+ return `${renderScreenHeader('Menu do Chamô', "goToScreen('home')")}
+ <div class="scroll-area app-menu-scroll">
+   <div class="menu-intro"><span class="menu-kicker">SUA CONTA</span><h3>Central do Chamô</h3><p>Acesse seu perfil, acompanhe novidades e consulte as informações da plataforma.</p></div>
+   <section class="menu-section"><h4>Minha área</h4><div class="menu-list">
+    <button class="menu-link" onclick="goToScreen('conta')"><span class="menu-icon"><i class="fas fa-user"></i></span><span class="menu-copy"><strong>Meu perfil e conta</strong><small>Dados pessoais e configurações</small></span><i class="fas fa-chevron-right menu-chevron"></i></button>
+    <button class="menu-link" onclick="goToScreen('feed')"><span class="menu-icon"><i class="fas fa-stream"></i></span><span class="menu-copy"><strong>Feed / Timeline</strong><small>Publicações e atualizações do Chamô</small></span><i class="fas fa-chevron-right menu-chevron"></i></button>
+    <button class="menu-link" onclick="goToScreen('wallet')"><span class="menu-icon"><i class="fas fa-wallet"></i></span><span class="menu-copy"><strong>Minha carteira</strong><small>Saldo e movimentações</small></span><i class="fas fa-chevron-right menu-chevron"></i></button>
+    <button class="menu-link" onclick="goToScreen('favoritos')"><span class="menu-icon"><i class="fas fa-heart"></i></span><span class="menu-copy"><strong>Meus favoritos</strong><small>Profissionais salvos</small></span><i class="fas fa-chevron-right menu-chevron"></i></button>
+   </div></section>
+   <section class="menu-section"><h4>Informações e regras</h4><div class="menu-list">
+    <button class="menu-link" onclick="openLegal('company_policies')"><span class="menu-icon"><i class="fas fa-building"></i></span><span class="menu-copy"><strong>Políticas do aplicativo e da empresa</strong><small>Diretrizes de uso e convivência</small></span><i class="fas fa-chevron-right menu-chevron"></i></button>
+    <button class="menu-link" onclick="openLegal('terms_of_use')"><span class="menu-icon"><i class="fas fa-file-contract"></i></span><span class="menu-copy"><strong>Termos de Uso</strong><small>Condições para utilizar a plataforma</small></span><i class="fas fa-chevron-right menu-chevron"></i></button>
+    <button class="menu-link" onclick="openLegal('privacy_policy')"><span class="menu-icon"><i class="fas fa-shield-alt"></i></span><span class="menu-copy"><strong>Privacidade e LGPD</strong><small>Dados pessoais e direitos do titular</small></span><i class="fas fa-chevron-right menu-chevron"></i></button>
+   </div></section>
+   <button class="menu-logout" onclick="logout()"><i class="fas fa-sign-out-alt"></i> Sair da conta</button>
+ </div>`;
+}
+
+function renderLegalScreen() {
+ const type=state.legalType;
+ const fallback={terms_of_use:'Os Termos de Uso do Chamô serão publicados pela empresa após revisão jurídica. Este espaço apresentará as regras de cadastro, contratação, prestação de serviços, pagamentos, cancelamentos, responsabilidades e atendimento.',privacy_policy:'O Chamô deverá informar de forma clara quais dados pessoais coleta, para quais finalidades utiliza, com quem compartilha, por quanto tempo armazena e como o titular pode exercer seus direitos previstos na LGPD. A versão definitiva desta política depende de validação jurídica e operacional.',company_policies:'As políticas da empresa Chamô serão apresentadas aqui após aprovação. Elas deverão detalhar regras de conduta, segurança, atendimento, moderação, uso da plataforma e canais oficiais de suporte.'};
+ const doc=state.legalDocuments?.[0];
+ const title=doc?.title || ({terms_of_use:'Termos de Uso',privacy_policy:'Política de Privacidade e LGPD',company_policies:'Políticas do aplicativo e da empresa'}[type]);
+ return `${renderScreenHeader(title,"goToScreen('menu')")}<div class="scroll-area px-5 pb-5"><p class="feed-muted mb-3">${doc?`Versão ${esc(doc.version)} · Publicado em ${doc.published_at?new Date(doc.published_at).toLocaleDateString('pt-BR'):'—'}`:'Documento aguardando publicação oficial'}</p><div class="legal-content">${esc(doc?.content || fallback[type])}</div></div>`;
+}
+async function loadChamôFeed() {
+ if(!SERVIMAIS_CLOUD_ENABLED || !state.user?.id) { state.feedPosts=[]; return; }
+ state.feedLoading=true;
+ try { const {data,error}=await servimaisSupabase.from('chamo_feed_posts').select('id,author_id,content,media_path,media_mime_type,created_at').eq('status','published').eq('visibility','public').order('created_at',{ascending:false}).limit(50); if(error) throw error; state.feedPosts=data||[]; }
+ catch(error) { console.error('Falha ao carregar Timeline:',error); state.feedPosts=[]; }
+ finally { state.feedLoading=false; }
+}
+function renderFeedScreen() {
+ const posts=state.feedPosts||[];
+ return `${renderScreenHeader('Feed / Timeline',"goToScreen('home')",'<button class="wallet-refresh" aria-label="Atualizar feed" onclick="refreshChamôFeed()"><i class="fas fa-rotate"></i></button>')}
+ <div class="scroll-area"><div class="feed-compose"><label for="feedPostText" class="text-white font-semibold">Compartilhe uma atualização</label><textarea id="feedPostText" maxlength="3000" placeholder="O que você gostaria de compartilhar?"></textarea><button class="btn-yellow mt-2" onclick="publishChamôPost()">Publicar no Feed</button></div>
+ ${state.feedLoading?'<p class="feed-muted" style="text-align:center;padding:18px">Carregando publicações…</p>':posts.length?posts.map(post=>`<article class="feed-post"><p>${esc(post.content)}</p><div class="feed-muted mt-2">${new Date(post.created_at).toLocaleString('pt-BR')}</div></article>`).join(''):'<p class="feed-muted" style="text-align:center;padding:20px">Ainda não há publicações na Timeline. Seja o primeiro a compartilhar uma atualização.</p>'}</div>`;
+}
+window.refreshChamôFeed=async function(){await loadChamôFeed();render();};
+window.publishChamôPost=async function(){
+ const field=document.getElementById('feedPostText'); const content=(field?.value||'').trim();
+ if(!content){alert('Escreva uma mensagem antes de publicar.');return;}
+ if(!SERVIMAIS_CLOUD_ENABLED||!state.user?.id){alert('Entre na sua conta para publicar no Feed.');return;}
+ const {error}=await servimaisSupabase.from('chamo_feed_posts').insert({author_id:state.user.id,content,visibility:'public',status:'published'});
+ if(error){alert('Não foi possível publicar: '+error.message);return;}
+ await loadChamôFeed();render();
+};
+
+// ============================================================
+// ACTIONS
+// ============================================================
+
+window.goToScreen = function(screen) {
+    state.screen = screen;
+    state.profileId = null;
+    state.showServiceForm = false;
+    render();
+    if (screen === 'wallet') loadWalletData().then(render);
+    if (screen === 'feed') loadChamôFeed().then(render);
+    if (screen === 'pedidos' && SERVIMAIS_CLOUD_ENABLED) loadChamôCloudRequests().then(render).catch(e => console.warn('Falha ao atualizar pedidos:',e));
+};
+
+window.setMode = function(mode) {
+    state.mode = mode;
+    // Reset tabs ao mudar de modo
+    state.contratanteTab = "servicos";
+    state.freelancerTab = "pedidos";
+    render();
+};
+
+window.toggleFavorite = function(id) {
+    const idx = state.favorites.indexOf(id);
+    if (idx >= 0) {
+        state.favorites.splice(idx, 1);
+    } else {
+        state.favorites.push(id);
+    }
+    render();
+};
+
+window.openProfile = function(id) {
+    state.profileId = id;
+    state.showServiceForm = false;
+    render();
+};
+
+window.closeProfile = function() {
+    state.profileId = null;
+    render();
+};
+
+window.toggleOnline = function() {
+    state.online = !state.online;
+    // Força re-render da tab atual
+    if (state.mode === 'trabalhar') {
+        renderHomeFreelancerTab();
+    }
+    render();
+};
+
+window.acceptJobByIndex = function(index) {
+    const job = (window.__chamoJobs || [])[Number(index)];
+    if (!job) return;
+    alert(`Você aceitou o pedido: ${String(job.title || 'serviço').slice(0,120)}. O cliente será notificado.`);
+};
+
+// Slide
+window.goToSlide = function(index) {
+    state.slideIndex = index;
+    const track = document.getElementById('slideTrack');
+    if (track) track.style.transform = `translateX(-${index * 100}%)`;
+    document.querySelectorAll('.slide-dot').forEach((dot, i) => {
+        dot.classList.toggle('active', i === index);
+    });
+};
+
+window.changeSlide = function(direction) {
+    const total = 3;
+    let newIndex = state.slideIndex + direction;
+    if (newIndex < 0) newIndex = total - 1;
+    if (newIndex >= total) newIndex = 0;
+    goToSlide(newIndex);
+};
+
+// Auth
+window.setAuthMode = function(mode) {
+    state.authMode = mode;
+    render();
+};
+
+window.toggleAuthPw = function() {
+    state.authShowPw = !state.authShowPw;
+    render();
+};
+
+window.toggleAuthRole = function(role) {
+    if (!Object.prototype.hasOwnProperty.call(state.authRoles, role)) return;
+    state.authRoles[role] = !state.authRoles[role];
+    render();
+};
+
+window.handleDocUpload = function(e) {
+    const file = e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = function(ev) {
+        state.authDoc = ev.target.result;
+        render();
+    };
+    reader.readAsDataURL(file);
+};
+
+window.captureSelfie = function() {
+    const input = document.createElement('input');
+    input.type = 'file';
+    input.accept = 'image/*';
+    input.capture = 'user';
+    input.onchange = function(e) {
+        const file = e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = function(ev) {
+            state.authFace = ev.target.result;
+            render();
+        };
+        reader.readAsDataURL(file);
+    };
+    input.click();
+};
+
+window.submitAuth = async function() {
+    const isLogin = state.authMode === 'login';
+    if (!isValidEmail(state.authEmail) || state.authPassword.length < 8) {
+        alert('Informe um e-mail válido e uma senha com pelo menos 8 caracteres.'); return;
+    }
+    if (!SERVIMAIS_CLOUD_ENABLED) {
+        if (isLogin) {
+            state.user = { name: state.authEmail.split('@')[0] || 'Usuário', email: state.authEmail,
+                roles: { contratante: true, freelancer: true }, faceVerified: false, docVerified: false };
+            state.mode = 'contratar'; state.screen = 'home'; render(); return;
+        }
+        if (!state.authName.trim()) { alert('Informe seu nome completo.'); return; }
+        if (!state.authRoles.contratante && !state.authRoles.freelancer && !state.authRoles.empresa) return;
+        if (state.authRoles.empresa && (!state.authCompanyName.trim() || !isValidCNPJ(state.authCnpj))) {
+            alert('Informe o nome da empresa e um CNPJ válido.'); return;
+        }
+        state.user = { name: state.authName, email: state.authEmail, roles: { ...state.authRoles },
+            faceVerified: false, docVerified: false,
+            companyName: state.authRoles.empresa ? state.authCompanyName.trim() : '',
+            cnpj: state.authRoles.empresa ? state.authCnpj.replace(/\D/g, '') : '' };
+        state.mode = (state.authRoles.contratante || state.authRoles.empresa) ? 'contratar' : 'trabalhar';
+        state.screen = 'home'; render(); return;
+    }
+
+    try {
+        const button = document.getElementById('authSubmitBtn');
+        if (button) { button.disabled = true; button.textContent = 'Aguarde…'; }
+        if (isLogin) {
+            const { data, error } = await servimaisSupabase.auth.signInWithPassword({
+                email: state.authEmail.trim(), password: state.authPassword
+            });
+            if (error) throw error;
+            await loadChamôCloudUser(data.user);
+            state.authPassword = '';
+            render();
+        } else {
+            if (!state.authName.trim()) throw new Error('Informe seu nome completo.');
+            if (!state.authRoles.contratante && !state.authRoles.freelancer && !state.authRoles.empresa)
+                throw new Error('Selecione pelo menos uma finalidade de uso.');
+            if (state.authRoles.empresa && (!state.authCompanyName.trim() || !isValidCNPJ(state.authCnpj)))
+                throw new Error('Informe o nome da empresa e um CNPJ válido.');
+            const { data, error } = await servimaisSupabase.auth.signUp({
+                email: state.authEmail.trim(), password: state.authPassword,
+                options: { data: {
+                    full_name: state.authName.trim(), roles: { ...state.authRoles },
+                    company_name: state.authRoles.empresa ? state.authCompanyName.trim() : '',
+                    cnpj: state.authRoles.empresa ? state.authCnpj.replace(/\D/g, '') : ''
+                } }
+            });
+            if (error) throw error;
+            state.authPassword = '';
+            if (data.session && data.user) {
+                await loadChamôCloudUser(data.user);
+                render();
+            } else {
+                state.authMode = 'login';
+                render();
+                alert('Cadastro iniciado. Confirme seu e-mail e depois entre no Chamô.');
+            }
+        }
+    } catch (error) {
+        console.error('Erro de autenticação Chamô:', error);
+        alert(error.message || 'Não foi possível concluir a autenticação.');
+        render();
+    }
+};
+
+window.logout = async function() {
+    if (SERVIMAIS_CLOUD_ENABLED) {
+        const { error } = await servimaisSupabase.auth.signOut();
+        if (error) { alert('Não foi possível sair da conta: ' + error.message); return; }
+    }
+    state.user = null;
+    state.screen = 'home';
+    state.profileId = null;
+    state.showServiceForm = false;
+    render();
+};
+
+// Service Form
+window.openServiceForm = function(serviceName) {
+    state.selectedService = serviceName;
+    state.showServiceForm = true;
+    state.serviceFormData = { title: serviceName, description: "", date: "", time: "", quantity: 1 };
+    render();
+};
+
+window.closeServiceForm = function() {
+    state.showServiceForm = false;
+    state.selectedService = null;
+    render();
+};
+
+window.submitServiceRequest = async function() {
+    const title = (document.getElementById('formTitle')?.value || state.selectedService || '').trim();
+    const desc = (document.getElementById('formDesc')?.value || '').trim();
+    const date = document.getElementById('formDate')?.value || '';
+    const time = document.getElementById('formTime')?.value || '';
+    const address = (document.getElementById('formAddress')?.value || state.address || '').trim();
+    const quantity = state.user?.roles?.empresa ? Math.max(1, Math.min(100, Number(document.getElementById('formQuantity')?.value || 1))) : 1;
+    if (!title || !address) { alert('Informe o serviço e o endereço.'); return; }
+    if (SERVIMAIS_CLOUD_ENABLED && quantity > 1 && !state.user?.companyVerified) {
+        alert('Solicitações com mais de 1 profissional ficam disponíveis após a validação do CNPJ pela equipe Chamô.'); return;
+    }
+    if (date && date < new Date().toISOString().slice(0, 10)) { alert('Escolha uma data igual ou posterior a hoje.'); return; }
+    state.address = address;
+    let newOrder;
+    if (SERVIMAIS_CLOUD_ENABLED && state.user?.id) {
+        const scheduledFor = date ? new Date(`${date}T${time || '09:00'}:00`).toISOString() : null;
+        const { data, error } = await servimaisSupabase.from('service_requests').insert({
+            requester_id: state.user.id, service_title: title, description: desc || null,
+            quantity, service_address: address, scheduled_for: scheduledFor
+        }).select('*').single();
+        if (error) { alert('Não foi possível salvar a solicitação: ' + error.message); return; }
+        newOrder = { id: data.id, pro: 'Aguardando profissional', proId: '',
+            service: data.service_title + (data.description ? ' — ' + data.description : ''),
+            status: data.status, date: data.scheduled_for ? new Date(data.scheduled_for).toLocaleString('pt-BR') : 'A combinar',
+            quantity: data.quantity, address: data.service_address };
+    } else {
+        const nextId = Math.max(0, ...state.pedidosC.map(p => Number(p.id) || 0)) + 1;
+        newOrder = { id: nextId, pro: 'Aguardando profissional', proId: '',
+            service: title + (desc ? ' — ' + desc : ''), status: 'pendente',
+            date: [date, time].filter(Boolean).join(' · ') || 'A combinar', quantity, address };
+    }
+    state.pedidosC.unshift(newOrder);
+    if (SERVIMAIS_CLOUD_ENABLED) {
+        try { await loadChamôCloudRequests(); } catch (refreshError) { console.warn('Pedido salvo, mas a lista não atualizou:', refreshError); }
+    }
+    state.showServiceForm = false;
+    state.selectedService = null;
+    state.contratanteTab = 'pedidos';
+    state.screen = 'home';
+    alert(SERVIMAIS_CLOUD_ENABLED ? 'Solicitação salva na nuvem do Chamô.' : 'Solicitação registrada neste dispositivo.');
+    render();
+};
+
+// Rating
+window.openRating = function(id, name) {
+    if (name == null) { const found = [...(state.pedidosC||[]), ...(state.pedidosF||[])].find(item => String(item.id) === String(id)); name = found?.pro || found?.cliente || found?.name || 'Profissional'; }
+    state.rateTarget = { id, name };
+    state.rateStars = 0;
+    state.rateText = '';
+    render();
+};
+
+window.closeRating = function() {
+    state.rateTarget = null;
+    render();
+};
+
+window.setRateStars = function(n) {
+    state.rateStars = n;
+    render();
+};
+
+window.submitRating = function() {
+    if (!state.rateTarget || !state.rateStars) return;
+    const id = state.rateTarget.id;
+    const text = state.rateText || 'Ótimo serviço!';
+
+    if (state.mode === 'contratar') {
+        const p = state.pedidosC.find(p => p.id === id);
+        if (p) p.avaliado = true;
+    } else {
+        const p = state.pedidosF.find(p => p.id === id);
+        if (p) p.avaliado = true;
+    }
+
+    state.myReviewsGiven.push({
+        target: state.rateTarget.name,
+        stars: state.rateStars,
+        text: text
+    });
+
+    state.rateTarget = null;
+    state.rateStars = 0;
+    state.rateText = '';
+    render();
+};
+
+// Mensagens
+window.sendMessage = function() {
+    if (!state.openChat || !state.draft.trim()) return;
+    const chatId = state.openChat;
+    if (!state.chatMessages[chatId]) state.chatMessages[chatId] = [];
+    state.chatMessages[chatId].push({ from: 'me', text: state.draft.trim() });
+    state.draft = '';
+    render();
+};
+
+// Category Screen (fallback)
+function renderCategoryScreen() {
+    let html = `
+        ${renderScreenHeader("Faxina", "goToScreen('home')")}
+        <div class="scroll-area px-5 pb-4">
+            <div class="flex flex-col gap-2-5 pt-3">
+    `;
+    faxinaPros.forEach(p => {
+        const isFav = state.favorites.includes(p.id);
+        const heartColor = isFav ? '#2878F0' : '#5A5A60';
+        html += `
+            <div class="flex items-center gap-3 rounded-xl p-3 border" style="background:#19191C;border-color:rgba(247,184,23,.34);cursor:pointer;" onclick="openProfile('${p.id}')">
+                <div class="relative">
+                    ${avatarHtml(p.seed, 50)}
+                    <span class="status-dot online"></span>
+                </div>
+                <div class="flex-1 min-w-0">
+                    <p class="text-white text-14 font-semibold">${esc(p.name)}</p>
+                    <p class="text-white-50 text-12">Faxina</p>
+                    <div class="mt-0-5">${starRow(p.rating, p.count)}</div>
+                </div>
+                <div class="text-right shrink-0">
+                    <p class="text-10-5 text-white-50">A partir de</p>
+                    <p class="text-13-5 font-bold text-yellow">R$ ${p.price.toFixed(2)}</p>
+                </div>
+                <button onclick="event.stopPropagation();toggleFavorite('${p.id}')" class="shrink-0" style="background:none;border:none;cursor:pointer;color:${heartColor};font-size:17px;">
+                    <i class="fas fa-heart" style="color:${heartColor};"></i>
+                </button>
+            </div>
+        `;
+    });
+    html += `
+            </div>
+        </div>
+        <div class="px-5 py-3 shrink-0">
+            <button class="btn-yellow" onclick="openServiceForm('Faxina')">Solicitar Serviço</button>
+        </div>
+    `;
+    return html;
+}
+
+// ============================================================
+// INICIALIZAÇÃO
+// ============================================================
+
+// Auto-slide
+let slideInterval = null;
+function startSlideTimer() {
+    if (slideInterval || document.hidden) return;
+    slideInterval = window.setInterval(() => {
+        if (state.user && state.screen === 'home' && state.mode === 'contratar' && !document.hidden) changeSlide(1);
+    }, 4000);
+}
+function stopSlideTimer() {
+    if (slideInterval) window.clearInterval(slideInterval);
+    slideInterval = null;
+}
+document.addEventListener('visibilitychange', () => document.hidden ? stopSlideTimer() : startSlideTimer());
+startSlideTimer();
+
+bootstrapChamo();
+// A abertura acompanha a inicialização e não prende o usuário por seis segundos.
+window.setTimeout(() => {
+    const splash = document.getElementById('chamo-splash');
+    if (splash) splash.classList.add('is-gone');
+}, 1600);
+</script>
+
+</body>
+</html>
+</html>
