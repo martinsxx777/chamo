@@ -1417,6 +1417,7 @@ let state = {
     serviceFormData: { title: "", description: "", date: "", time: "", quantity: 1 },
     isLocating: false,
     locationGranted: false,
+    locationAttempted: false,
     gpsCoordinates: null,
     locationError: "",
     networkOnline: navigator.onLine !== false,
@@ -3066,6 +3067,7 @@ window.requestMandatoryLocation = async function() {
         render(); return;
     }
     state.isLocating = true;
+    state.locationAttempted = true;
     state.locationError = '';
     render();
     navigator.geolocation.getCurrentPosition(async function(position) {
@@ -3101,7 +3103,7 @@ window.requestMandatoryLocation = async function() {
 
 window.addEventListener('online', function() {
     state.networkOnline = true;
-    if (state.user && !state.locationGranted) requestMandatoryLocation();
+    if (state.user && !state.locationGranted && !state.locationAttempted) requestMandatoryLocation();
 });
 window.addEventListener('offline', function() {
     state.networkOnline = false;
@@ -3135,7 +3137,7 @@ function render() {
 
     if (!state.locationGranted) {
         container.innerHTML = renderLocationRequiredScreen();
-        if (!state.isLocating && navigator.onLine !== false) setTimeout(() => requestMandatoryLocation(), 250);
+        if (!state.isLocating && !state.locationAttempted && navigator.onLine !== false) setTimeout(() => requestMandatoryLocation(), 250);
         return;
     }
 
