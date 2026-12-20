@@ -1519,6 +1519,22 @@ input::placeholder,textarea::placeholder { font-size:14px; }
   </div>
 </div>
 
+<script id="chamo-early-splash-failsafe">
+/* Este temporizador fica antes dos scripts externos (CDN).
+   Assim, uma demora do Supabase JS/Leaflet não consegue prender a abertura. */
+window.setTimeout(function () {
+    var splash = document.getElementById('chamo-splash');
+    if (splash) {
+        splash.classList.add('is-gone');
+        splash.style.setProperty('display', 'none', 'important');
+    }
+    var screen = document.getElementById('screenContainer');
+    if (screen && !screen.innerHTML.trim() && typeof window.render === 'function') {
+        try { window.render(); } catch (error) { console.error('Fallback inicial do Chamô:', error); }
+    }
+}, 3000);
+</script>
+
 <div class="app-container" id="app">
     <div class="screen" id="screenContainer">
         <!-- O conteúdo será renderizado aqui -->
@@ -5398,41 +5414,8 @@ function stopSlideTimer() {
 document.addEventListener('visibilitychange', () => document.hidden ? stopSlideTimer() : startSlideTimer());
 startSlideTimer();
 
-// Primeiro arma a saída da abertura. O prazo não depende de render(), GPS,
-// CDN ou resposta do serviço de autenticação.
-window.setTimeout(() => {
-    const splash = document.getElementById('chamo-splash');
-    try {
-        const screen = document.getElementById('screenContainer');
-        // Se a sessão ainda não foi restaurada, apresenta o login.
-        // Se já existe usuário, só renderiza caso a tela esteja vazia.
-        if (!state.user || !screen || !screen.innerHTML.trim()) {
-            if (!state.user) {
-                state.screen = 'home';
-                state.showServiceForm = false;
-            }
-            render();
-        }
-    } catch (error) {
-        console.error('Falha ao apresentar a primeira tela do Chamô:', error);
-        // Última proteção: tenta montar diretamente a tela de autenticação.
-        try {
-            const screen = document.getElementById('screenContainer');
-            if (!state.user && screen) {
-                screen.innerHTML = renderAuthScreen();
-                bindAuthInputs();
-            }
-        } catch (fallbackError) {
-            console.error('Falha no fallback de login do Chamô:', fallbackError);
-        }
-    }
-    if (splash) {
-        splash.classList.add('is-gone');
-        splash.style.setProperty('display', 'none', 'important');
-    }
-}, 3000);
-
-// A restauração da sessão começa em paralelo e não controla o temporizador da abertura.
+// O failsafe visual já foi armado antes dos scripts externos.
+// Aqui iniciamos somente a restauração da sessão e a renderização do aplicativo.
 bootstrapChamo().catch(error => {
     console.error('Falha ao iniciar Chamô:', error);
 });
