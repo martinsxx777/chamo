@@ -4161,6 +4161,8 @@ async function loadChamôFeed() {
  try {
   const profile=await servimaisSupabase.from('profiles').select('full_name,avatar_url').eq('id',state.user.id).maybeSingle();
   if(!profile.error&&profile.data){state.user.avatar_url=profile.data.avatar_url||'';state.user.full_name=profile.data.full_name||state.user.full_name;}
+  const feedScore=await servimaisSupabase.from('users').select('feed_points').eq('id',state.user.id).maybeSingle();
+  if(!feedScore.error&&feedScore.data)state.user.feed_points=Number(feedScore.data.feed_points)||0;
   const result=await servimaisSupabase.from('chamo_feed_posts').select('id,author_id,author_name,author_avatar_url,content,before_photo_path,after_photo_path,created_at').eq('status','published').eq('visibility','public').order('created_at',{ascending:false}).limit(50);
   if(result.error)throw result.error;
   const posts=result.data||[],ids=posts.map(p=>p.id);
@@ -4201,7 +4203,7 @@ function renderFeedScreen() {
  const posts=state.feedPosts||[],avatar=state.user?.avatar_url||'';
  let html=renderScreenHeader('Feed Chamô',"goToScreen('home')",'<button class="wallet-refresh" aria-label="Atualizar feed" onclick="refreshChamôFeed()"><i class="fas fa-rotate"></i></button>');
  html+='<div class="scroll-area feed-scroll"><section class="feed-compose-v2"><div class="feed-compose-head">'+feedAvatar(avatar,state.user?.name||state.user?.full_name)+'<div><b>Mostre seu trabalho!</b><small>Compartilhe resultados e conquistas.</small></div></div>';
- html+='<textarea id="feedPostText" maxlength="3000" placeholder="Conte como foi seu serviço, mostre o antes e depois…"></textarea><div class="feed-reward-note"><b>⭐ Recompensas do Feed</b><span>+2 pontos por publicação · +1 ponto pela foto do antes · +1 ponto pela foto do depois.</span><span>Quem comenta ganha +1 ponto e quem recebe o comentário também ganha +1. Quem reage ganha +1 ponto e quem recebe a reação também ganha +1.</span></div><div class="feed-upload-grid">';
+ html+='<textarea id="feedPostText" maxlength="3000" placeholder="Conte como foi seu serviço, mostre o antes e depois…"></textarea><div class="feed-reward-note"><b>⭐ Recompensas do Feed</b><span>+2 estrelas por publicação · +1 ponto pela foto do antes · +1 ponto pela foto do depois.</span><span>Quem comenta ganha +1 ponto e quem recebe o comentário também ganha +1. Quem reage ganha +1 ponto e quem recebe a reação também ganha +1.</span></div><div class="feed-upload-grid">';
  html+='<label class="feed-upload-tile"><i class="fas fa-image"></i><b>Foto do antes</b><small>Como estava</small><input id="feedBeforePhoto" type="file" accept="image/jpeg,image/png,image/webp"></label>';
  html+='<label class="feed-upload-tile"><i class="fas fa-wand-magic-sparkles"></i><b>Foto do depois</b><small>Resultado final</small><input id="feedAfterPhoto" type="file" accept="image/jpeg,image/png,image/webp"></label></div>';
  html+='<div class="feed-profile-row"><label for="feedAvatarPhoto"><i class="fas fa-camera"></i> '+(avatar?'Atualizar foto de perfil':'Adicionar foto de perfil')+'</label><input id="feedAvatarPhoto" type="file" accept="image/jpeg,image/png,image/webp"></div>';
