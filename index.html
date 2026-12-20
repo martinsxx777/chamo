@@ -1320,6 +1320,69 @@ input::placeholder,textarea::placeholder { font-size:14px; }
 #homeScroll .private-tab { color:#F2E4C9!important; }
 #homeScroll .private-tab.active { background:linear-gradient(145deg,#FFE39A,#EAB94E)!important;color:#2A1B0C!important;border-color:#C18A2B!important; }
 
+
+/* Ajustes pontuais mobile: mais área útil para o mapa e app ocupando a tela */
+@media (max-width:600px) {
+  html, body {
+    width:100%;
+    min-width:0;
+    min-height:100%;
+    min-height:100dvh;
+    margin:0!important;
+    padding:0!important;
+    overflow-x:hidden;
+  }
+  body {
+    display:block;
+    align-items:stretch;
+    justify-content:flex-start;
+  }
+  .app-container {
+    width:100%!important;
+    max-width:none!important;
+    height:100dvh!important;
+    min-height:100dvh!important;
+    max-height:none!important;
+    margin:0!important;
+    border:0!important;
+    border-radius:0!important;
+    box-shadow:none!important;
+  }
+  .screen { min-height:0; }
+  .location-bar-wrapper {
+    gap:7px!important;
+    padding:2px 12px 5px!important;
+  }
+  .location-bar-wrapper .input-with-icon {
+    min-height:36px!important;
+    padding-top:5px!important;
+    padding-bottom:5px!important;
+  }
+  .location-bar-wrapper .input-with-icon input {
+    font-size:12px!important;
+    line-height:1.2!important;
+  }
+  .location-bar-wrapper .input-with-icon i { font-size:12px!important; }
+  .location-bar-wrapper .location-btn {
+    min-height:34px!important;
+    padding:6px 10px!important;
+    gap:5px!important;
+    font-size:10px!important;
+    line-height:1!important;
+  }
+  .location-bar-wrapper .location-btn i { font-size:11px!important; }
+  .provider-opportunity-map-panel { padding:8px!important; }
+  .chamo-map {
+    height:clamp(320px,54dvh,520px)!important;
+    min-height:320px!important;
+    border-radius:13px!important;
+  }
+}
+@media (max-width:380px) {
+  .location-bar-wrapper { padding-left:9px!important;padding-right:9px!important; }
+  .location-bar-wrapper .input-with-icon input { font-size:11px!important; }
+  .location-bar-wrapper .location-btn { padding:6px 8px!important; }
+}
 </style>
 </head>
 <body>
