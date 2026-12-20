@@ -1439,6 +1439,13 @@ let state = {
     freelancerTab: "pedidos", // "pedidos" | "entregas" | "ganhos" | "perfil"
     deliveryRadiusKm: 10,
     deliveryOrders: [],
+    nearbyRadiusKm: 10,
+    nearbyCategory: 'all',
+    nearbyRequests: [],
+    payoutDestination: {},
+    payoutHistory: [],
+    adminPayouts: [],
+    adminPayoutsLoading: false,
     professionalWalletSummary: null,
     professionalWalletLoading: false,
     professionalWalletLoaded: false,
@@ -1517,6 +1524,8 @@ async function loadChamôCloudUser(authUser) {
         faceVerified: false,
         docVerified: false
     };
+    const {data:adminFlag,error:adminFlagError}=await servimaisSupabase.rpc('chamo_is_admin');
+    state.user.isAdmin=!adminFlagError && adminFlag===true;
     state.mode = (roles.contratante || roles.empresa) ? 'contratar' : 'trabalhar';
     state.screen = 'home';
     await loadChamôCloudRequests();
@@ -2027,7 +2036,7 @@ function renderFreelancerDeliveries() {
           </div>
           <label class="delivery-muted">Raio de busca</label>
           <select id="deliveryRadiusSelect" class="delivery-field" onchange="changeDeliveryRadius(this.value)">
-            ${[1,2,3,4,5,6,7,8,9,10,30,80].map(n=>`<option value="${n}" ${state.deliveryRadiusKm===n?'selected':''}>${n} km</option>`).join('')}
+            ${[1,2,3,4,5,6,7,8,9,10,20,30,40,50,60,70,80].map(n=>`<option value="${n}" ${state.deliveryRadiusKm===n?'selected':''}>${n} km</option>`).join('')}
           </select>
           <button class="wallet-action primary mt-2" style="width:100%" onclick="loadDeliveryMarketplace(true)"><i class="fas fa-location-crosshairs"></i> Atualizar pelo meu GPS</button>
           <div id="providerDeliveryMap" class="chamo-map mt-3"></div>
@@ -2246,31 +2255,66 @@ function renderFreelancerGanhos() {
     setTimeout(loadProfessionalWallet,100);
     const w=state.professionalWalletSummary;
     const held=w?.held_cents||0, available=w?.available_cents||0, reserved=w?.reserved_cents||0, score=w?.score||0;
-    const fee=(w?.anticipation_fee_bps??(score>=100?0:299))/100;
+    const d=state.payoutDestination||{};
+    const history=state.payoutHistory||[];
+    const fee=(score>=100?0:2.99);
     return `
       <div class="px-5 pt-3 pb-4">
         <section class="wallet-panel">
           <h3 style="color:#fff;font-size:17px;font-weight:800">Carteira profissional</h3>
-          <p class="delivery-muted mt-1">Separada dos créditos que o cliente usa dentro do Chamô.</p>
+          <p class="delivery-muted mt-1">Recebimentos separados dos créditos do cliente. O Chamô libera o saldo normal após 7 dias e os repasses são feitos manualmente pelo administrador.</p>
           <div class="grid-cols-2 gap-2 mt-3">
-            <div class="stat-card"><div class="value">${walletMoney(held)}</div><div class="label">A receber · prazo de 7 dias</div></div>
-            <div class="stat-card"><div class="value">${walletMoney(available)}</div><div class="label">Disponível</div></div>
+            <div class="stat-card"><div class="value">${walletMoney(held)}</div><div class="label">A receber · em prazo</div></div>
+            <div class="stat-card"><div class="value">${walletMoney(available)}</div><div class="label">Disponível para repasse</div></div>
           </div>
           <div class="delivery-card">
-            <div class="flex justify-between"><span class="delivery-muted">Pontuação</span><strong style="color:#fff">${score} / 100</strong></div>
+            <div class="flex justify-between"><span class="delivery-muted">Pontuação</span><strong style="color:#fff">${score} pontos</strong></div>
             <div class="flex justify-between mt-2"><span class="delivery-muted">Taxa de antecipação</span><strong style="color:var(--yellow)">${fee.toFixed(2).replace('.',',')}%</strong></div>
             <div class="flex justify-between mt-2"><span class="delivery-muted">Saldo reservado</span><strong style="color:#fff">${walletMoney(reserved)}</strong></div>
-            <p class="delivery-muted mt-2">${score>=100?'Você atingiu 100 pontos: taxa do Chamô zerada.':'Com 100 pontos ou mais, a taxa de antecipação do Chamô será zero.'}</p>
+            <p class="delivery-muted mt-2">Repasse normal após 7 dias não tem taxa de antecipação. Se antecipar saldo ainda no prazo, a taxa é 2,99% abaixo de 100 pontos e zero a partir de 100.</p>
           </div>
-          <label class="delivery-muted block mt-4">Valor que deseja antecipar (R$)</label>
-          <input id="professionalAdvanceAmount" class="delivery-field" type="number" min="1" step="0.01" placeholder="Ex.: 50,00" oninput="previewProfessionalAdvance()" />
-          <div class="delivery-card">
-            <div class="flex justify-between"><span class="delivery-muted">Taxa estimada</span><strong id="advanceFeePreview" style="color:#fff">R$ 0,00</strong></div>
-            <div class="flex justify-between mt-2"><span class="delivery-muted">Valor líquido estimado</span><strong id="advanceNetPreview" style="color:#3ecf86">R$ 0,00</strong></div>
+        </section>
+        <section class="wallet-panel mt-3">
+          <h3 style="color:#fff;font-size:16px;font-weight:800">Dados para receber</h3>
+          <p class="delivery-muted mt-1 mb-3">Cadastre sua chave Pix ou seus dados bancários. O administrador verá essas informações somente nas solicitações de repasse.</p>
+          <label class="delivery-muted">Tipo da chave Pix</label>
+          <select id="payoutPixType" class="delivery-field">
+            <option value="">Selecione</option>
+            ${[['cpf','CPF'],['cnpj','CNPJ'],['email','E-mail'],['phone','Celular'],['random','Chave aleatória']].map(([v,l])=>`<option value="${v}" ${d.pix_key_type===v?'selected':''}>${l}</option>`).join('')}
+          </select>
+          <label class="delivery-muted block mt-2">Chave Pix</label>
+          <input id="payoutPixKey" class="delivery-field" value="${walletEscape(d.pix_key||'')}" placeholder="Sua chave Pix" />
+          <div class="delivery-muted mt-3 mb-2" style="font-weight:800">Ou dados bancários</div>
+          <label class="delivery-muted">Código do banco</label><input id="payoutBankCode" class="delivery-field" value="${walletEscape(d.bank_code||'')}" placeholder="Ex.: 001" />
+          <label class="delivery-muted block mt-2">Nome do banco</label><input id="payoutBankName" class="delivery-field" value="${walletEscape(d.bank_name||'')}" placeholder="Banco" />
+          <div class="grid-cols-2 gap-2 mt-2">
+            <div><label class="delivery-muted">Agência</label><input id="payoutAgency" class="delivery-field" value="${walletEscape(d.agency||'')}" /></div>
+            <div><label class="delivery-muted">Dígito agência</label><input id="payoutAgencyDigit" class="delivery-field" value="${walletEscape(d.agency_digit||'')}" /></div>
+            <div><label class="delivery-muted">Conta</label><input id="payoutAccount" class="delivery-field" value="${walletEscape(d.account_number||'')}" /></div>
+            <div><label class="delivery-muted">Dígito conta</label><input id="payoutAccountDigit" class="delivery-field" value="${walletEscape(d.account_digit||'')}" /></div>
           </div>
-          <button class="wallet-action mt-3" style="width:100%;opacity:.6" disabled><i class="fas fa-lock"></i> Saques aguardando integração bancária</button>
-          <p class="delivery-muted mt-2">A regra de 2,99% e a reserva de saldo estão preparadas no servidor. A transferência real só será habilitada quando o provedor de marketplace e a conta de repasse estiverem configurados e homologados.</p>
-          <button class="wallet-action primary mt-3" style="width:100%" onclick="loadProfessionalWallet(true)"><i class="fas fa-rotate"></i> Atualizar carteira</button>
+          <label class="delivery-muted block mt-2">Tipo da conta</label>
+          <select id="payoutAccountType" class="delivery-field"><option value="">Selecione</option><option value="corrente" ${d.account_type==='corrente'?'selected':''}>Corrente</option><option value="poupanca" ${d.account_type==='poupanca'?'selected':''}>Poupança</option></select>
+          <label class="delivery-muted block mt-2">Nome do titular</label><input id="payoutHolderName" class="delivery-field" value="${walletEscape(d.account_holder_name||state.user?.name||'')}" />
+          <label class="delivery-muted block mt-2">CPF/CNPJ do titular</label><input id="payoutHolderDocument" class="delivery-field" value="${walletEscape(d.holder_document||'')}" inputmode="numeric" />
+          <button class="wallet-action primary mt-3" style="width:100%" onclick="saveProfessionalPayoutDestination()"><i class="fas fa-floppy-disk"></i> Salvar dados de recebimento</button>
+        </section>
+        <section class="wallet-panel mt-3">
+          <h3 style="color:#fff;font-size:16px;font-weight:800">Solicitar repasse manual</h3>
+          <p class="delivery-muted mt-1">O pedido será enviado ao painel administrativo. A transferência será feita manualmente pelo Chamô.</p>
+          <label class="delivery-muted block mt-3">Valor (R$)</label>
+          <input id="professionalAdvanceAmount" class="delivery-field" type="number" min="1" step="0.01" placeholder="Ex.: 150,00" oninput="previewProfessionalAdvance()" />
+          <label class="flex items-center gap-2 mt-3" style="color:#ddd;font-size:12px"><input type="checkbox" id="professionalAnticipate" onchange="previewProfessionalAdvance()" /> Antecipar saldo que ainda está no prazo de 7 dias</label>
+          <div class="delivery-card mt-3">
+            <div class="flex justify-between"><span class="delivery-muted">Taxa Chamô estimada</span><strong id="advanceFeePreview" style="color:#fff">R$ 0,00</strong></div>
+            <div class="flex justify-between mt-2"><span class="delivery-muted">Valor líquido ao profissional</span><strong id="advanceNetPreview" style="color:#3ecf86">R$ 0,00</strong></div>
+          </div>
+          <button class="wallet-action primary mt-3" style="width:100%" onclick="requestProfessionalManualPayout()"><i class="fas fa-paper-plane"></i> Enviar solicitação ao Chamô</button>
+          <button class="wallet-action mt-2" style="width:100%" onclick="loadProfessionalWallet(true)"><i class="fas fa-rotate"></i> Atualizar carteira</button>
+        </section>
+        <section class="wallet-panel mt-3">
+          <h3 style="color:#fff;font-size:16px;font-weight:800">Histórico de repasses</h3>
+          ${history.length?history.map(h=>`<div class="delivery-card mt-2"><div class="flex justify-between"><strong style="color:#fff">${walletMoney(h.net_cents)}</strong><span class="delivery-muted">${esc(h.status||'')}</span></div><p class="delivery-muted mt-1">Solicitado em ${h.created_at?new Date(h.created_at).toLocaleString('pt-BR'):'—'} · Taxa ${walletMoney(h.fee_cents||0)}</p>${h.reference?'<p class="delivery-muted">Comprovante: '+walletEscape(h.reference)+'</p>':''}</div>`).join(''):'<p class="delivery-muted mt-2">Nenhuma solicitação de repasse ainda.</p>'}
         </section>
       </div>`;
 }
@@ -2279,19 +2323,56 @@ window.loadProfessionalWallet = async function(force=false){
   if(state.professionalWalletLoading || (state.professionalWalletLoaded && !force)) return;
   state.professionalWalletLoading=true;
   try{
-    const {data,error}=await servimaisSupabase.rpc('professional_wallet_summary');
-    if(error) throw error;
-    state.professionalWalletSummary=data;
+    const [summary,destination,history]=await Promise.all([
+      servimaisSupabase.rpc('professional_wallet_summary'),
+      servimaisSupabase.rpc('get_my_payout_destination'),
+      servimaisSupabase.rpc('my_manual_payout_history')
+    ]);
+    if(summary.error)throw summary.error;
+    if(destination.error)throw destination.error;
+    if(history.error)throw history.error;
+    state.professionalWalletSummary=summary.data;
+    state.payoutDestination=destination.data||{};
+    state.payoutHistory=Array.isArray(history.data)?history.data:[];
     state.professionalWalletLoaded=true;
-    const el=document.querySelector('.tab-content');
-    if(el&&state.freelancerTab==='ganhos'){const scroll=document.getElementById('homeScroll');if(scroll){const tabs=scroll.querySelector('.private-tabs');const content=scroll.querySelector('.tab-content');if(tabs&&content){tabs.remove();content.remove();scroll.insertAdjacentHTML('beforeend',renderFreelancerTabs()+renderFreelancerTabContent());}}}
+    const scroll=document.getElementById('homeScroll');
+    if(scroll&&state.freelancerTab==='ganhos'){const tabs=scroll.querySelector('.private-tabs');const content=scroll.querySelector('.tab-content');if(tabs&&content){tabs.remove();content.remove();scroll.insertAdjacentHTML('beforeend',renderFreelancerTabs()+renderFreelancerTabContent());}}
   }catch(e){console.error('Carteira profissional:',e);}
   finally{state.professionalWalletLoading=false;}
+};
+window.saveProfessionalPayoutDestination = async function(){
+  const v=id=>document.getElementById(id)?.value?.trim()||'';
+  try{
+    const {data,error}=await servimaisSupabase.rpc('save_professional_payout_destination',{
+      p_pix_key_type:v('payoutPixType')||null,p_pix_key:v('payoutPixKey')||null,
+      p_bank_code:v('payoutBankCode')||null,p_bank_name:v('payoutBankName')||null,
+      p_agency:v('payoutAgency')||null,p_agency_digit:v('payoutAgencyDigit')||null,
+      p_account_number:v('payoutAccount')||null,p_account_digit:v('payoutAccountDigit')||null,
+      p_account_type:v('payoutAccountType')||null,p_account_holder_name:v('payoutHolderName'),
+      p_holder_document:v('payoutHolderDocument')
+    });
+    if(error)throw error;
+    alert('Dados de recebimento salvos com segurança.');
+    await loadProfessionalWallet(true);
+  }catch(e){alert(e.message||'Não foi possível salvar os dados bancários.');}
+};
+window.requestProfessionalManualPayout = async function(){
+  const amount=Math.round(Number(document.getElementById('professionalAdvanceAmount')?.value||0)*100);
+  const anticipate=!!document.getElementById('professionalAnticipate')?.checked;
+  if(!amount||amount<1){alert('Informe o valor que deseja receber.');return;}
+  if(!state.payoutDestination?.pix_key&&!state.payoutDestination?.account_number){alert('Salve primeiro sua chave Pix ou conta bancária.');return;}
+  try{
+    const {data,error}=await servimaisSupabase.rpc('request_manual_professional_payout',{p_amount_cents:amount,p_anticipate:anticipate});
+    if(error)throw error;
+    alert('Solicitação enviada ao Chamô. O administrador fará a transferência manual e atualizará o status após o pagamento.');
+    await loadProfessionalWallet(true);
+  }catch(e){alert(e.message||'Não foi possível solicitar o repasse.');}
 };
 window.previewProfessionalAdvance = function(){
   const amount=Math.max(0,Number(document.getElementById('professionalAdvanceAmount')?.value||0));
   const score=state.professionalWalletSummary?.score||0;
-  const feeRate=score>=100?0:.0299;
+  const anticipate=!!document.getElementById('professionalAnticipate')?.checked;
+  const feeRate=anticipate&&score<100?.0299:0;
   const grossCents=Math.round(amount*100);
   const feeCents=Math.round(grossCents*feeRate);
   const feeEl=document.getElementById('advanceFeePreview'),netEl=document.getElementById('advanceNetPreview');
@@ -2349,6 +2430,7 @@ function renderHomeContratante() {
         <div class="scroll-area pb-3" id="homeScroll">
             <div class="chamo-brand-hero chamo-brand-poster-fallback" role="img" aria-label="Chamô Fast Services — profissionais qualificados, atendimento rápido e serviços em um só lugar"><div class="chamo-poster-mark">C<span>⌂</span></div><strong>Chamô</strong><small>FAST SERVICES</small></div>
             ${renderSlides()}
+            <button class="wallet-panel mx-5 mt-4 mb-3" style="width:calc(100% - 40px);text-align:left;border:1px solid rgba(247,184,23,.35)" onclick="goToScreen('nearby')"><div class="flex items-center justify-between"><div><strong style="color:#fff;font-size:15px">Serviços perto de você</strong><p class="delivery-muted mt-1">Veja no mapa os pedidos da sua região e ajuste o raio de 1 a 80 km.</p></div><i class="fas fa-map-location-dot" style="font-size:26px;color:var(--yellow)"></i></div><span class="delivery-muted" style="display:inline-block;margin-top:9px;color:var(--yellow)">Abrir mapa de oportunidades <i class="fas fa-arrow-right"></i></span></button>
             ${renderContratanteTabs()}
             ${renderContratanteTabContent()}
         </div>
@@ -3435,6 +3517,10 @@ function render() {
         setTimeout(() => {
             initAutocomplete();
         }, 200);
+    } else if (screen === 'nearby') {
+        content = renderNearbyMarketplaceScreen();
+    } else if (screen === 'admin-payouts' && state.user?.isAdmin) {
+        content = renderAdminPayoutsScreen();
     } else if (screen === 'category') {
         content = renderCategoryScreen();
     } else if (screen === 'more') {
@@ -3710,6 +3796,7 @@ function renderAppMenu() {
     <button class="menu-link" onclick="goToScreen('conta')"><span class="menu-icon"><i class="fas fa-user"></i></span><span class="menu-copy"><strong>Meu perfil e conta</strong><small>Dados pessoais e configurações</small></span><i class="fas fa-chevron-right menu-chevron"></i></button>
     <button class="menu-link" onclick="goToScreen('feed')"><span class="menu-icon"><i class="fas fa-stream"></i></span><span class="menu-copy"><strong>Feed / Timeline</strong><small>Publicações e atualizações do Chamô</small></span><i class="fas fa-chevron-right menu-chevron"></i></button>
     <button class="menu-link" onclick="goToScreen('wallet')"><span class="menu-icon"><i class="fas fa-wallet"></i></span><span class="menu-copy"><strong>Minha carteira</strong><small>Saldo e movimentações</small></span><i class="fas fa-chevron-right menu-chevron"></i></button>
+    ${state.user?.isAdmin?'<button class="menu-link" onclick="goToScreen(\'admin-payouts\')"><span class="menu-icon"><i class="fas fa-building-columns"></i></span><span class="menu-copy"><strong>Painel administrativo · repasses</strong><small>Conferir dados Pix e registrar transferências manuais</small></span><i class="fas fa-chevron-right menu-chevron"></i></button>':''}
     <button class="menu-link" onclick="goToScreen('favoritos')"><span class="menu-icon"><i class="fas fa-heart"></i></span><span class="menu-copy"><strong>Meus favoritos</strong><small>Profissionais salvos</small></span><i class="fas fa-chevron-right menu-chevron"></i></button>
    </div></section>
    <section class="menu-section"><h4>Informações e regras</h4><div class="menu-list">
@@ -3720,6 +3807,107 @@ function renderAppMenu() {
    <button class="menu-logout" onclick="logout()"><i class="fas fa-sign-out-alt"></i> Sair da conta</button>
  </div>`;
 }
+
+function renderNearbyMarketplaceScreen(){
+  setTimeout(loadNearbyMarketplace,120);
+  return `
+   ${renderScreenHeader('Serviços próximos',"goToScreen('home')")}
+   <div class="scroll-area px-5 pb-5">
+    <section class="wallet-panel">
+     <h3 style="color:#fff;font-size:17px;font-weight:800">Mapa de oportunidades na sua região</h3>
+     <p class="delivery-muted mt-1">Mostramos apenas pedidos reais ainda disponíveis. Os pontos são aproximados; o endereço completo não é exibido antes do aceite.</p>
+     <label class="delivery-muted block mt-3">Tipo de serviço</label>
+     <select id="nearbyCategory" class="delivery-field" onchange="changeNearbyCategory(this.value)">
+      <option value="all" ${state.nearbyCategory==='all'?'selected':''}>Todos os serviços</option>
+      <option value="service" ${state.nearbyCategory==='service'?'selected':''}>Serviços gerais</option>
+      <option value="delivery" ${state.nearbyCategory==='delivery'?'selected':''}>Entregas</option>
+     </select>
+     <label class="delivery-muted block mt-3">Raio de busca</label>
+     <select id="nearbyRadius" class="delivery-field" onchange="changeNearbyRadius(this.value)">
+      ${[1,2,3,4,5,6,7,8,9,10,20,30,40,50,60,70,80].map(n=>`<option value="${n}" ${state.nearbyRadiusKm===n?'selected':''}>${n} km</option>`).join('')}
+     </select>
+     <button class="wallet-action primary mt-2" style="width:100%" onclick="loadNearbyMarketplace(true)"><i class="fas fa-location-crosshairs"></i> Atualizar minha localização</button>
+     <div id="nearbyMarketplaceMap" class="chamo-map mt-3"></div>
+     <div class="flex justify-between mt-4"><strong style="color:#fff">Pedidos encontrados</strong><span id="nearbyResultCount" class="delivery-muted">Buscando...</span></div>
+     <div id="nearbyMarketplaceList"><p class="delivery-muted mt-3">Buscando pedidos reais...</p></div>
+    </section>
+   </div>`;
+}
+window.changeNearbyRadius=function(v){state.nearbyRadiusKm=Number(v)||10;loadNearbyMarketplace();};
+window.changeNearbyCategory=function(v){state.nearbyCategory=['all','service','delivery'].includes(v)?v:'all';loadNearbyMarketplace();};
+window.loadNearbyMarketplace=async function(forceGps=false){
+ if(!SERVIMAIS_CLOUD_ENABLED||!state.user?.id)return;
+ const list=document.getElementById('nearbyMarketplaceList'),count=document.getElementById('nearbyResultCount');
+ try{
+  if(forceGps||!state.gpsCoordinates){
+   const pos=await new Promise((resolve,reject)=>navigator.geolocation.getCurrentPosition(resolve,reject,{enableHighAccuracy:true,timeout:20000,maximumAge:30000}));
+   state.gpsCoordinates={latitude:pos.coords.latitude,longitude:pos.coords.longitude,accuracy:pos.coords.accuracy};
+  }
+  const c=state.gpsCoordinates;
+  const {data,error}=await servimaisSupabase.rpc('get_nearby_marketplace_requests',{
+   p_latitude:c.latitude,p_longitude:c.longitude,p_radius_km:state.nearbyRadiusKm,p_category:state.nearbyCategory
+  });
+  if(error)throw error;
+  state.nearbyRequests=Array.isArray(data)?data:[];
+  if(count)count.textContent=state.nearbyRequests.length+' pedido(s)';
+  if(list)list.innerHTML=state.nearbyRequests.length?state.nearbyRequests.map(r=>`<article class="delivery-card"><div class="flex justify-between"><strong style="color:#fff">${esc(r.service_title||'Solicitação')}</strong><span class="delivery-muted">${r.request_type==='delivery'?'Entrega':'Serviço'}</span></div><p class="delivery-muted mt-1">${Number(r.distance_km||0).toFixed(1).replace('.',',')} km de você · localização aproximada</p><p class="delivery-muted mt-1">${esc(r.description||'Sem descrição')}</p><strong style="color:var(--yellow)">${r.price_cents?walletMoney(r.price_cents):'Preço a combinar'}</strong></article>`).join(''):'<div class="empty-state mt-3"><i class="fas fa-map"></i><h4>Nenhum pedido neste raio</h4><p>Amplie a distância ou tente novamente mais tarde.</p></div>';
+  if(window.__chamoNearbyMap){window.__chamoNearbyMap.remove();window.__chamoNearbyMap=null;}
+  const el=document.getElementById('nearbyMarketplaceMap');
+  if(el&&window.L){
+   const map=L.map(el).setView([c.latitude,c.longitude],state.nearbyRadiusKm<=5?13:state.nearbyRadiusKm<=10?12:state.nearbyRadiusKm<=30?10:8);
+   window.__chamoNearbyMap=map;
+   L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}).addTo(map);
+   L.circle([c.latitude,c.longitude],{radius:state.nearbyRadiusKm*1000,color:'#F7B817',fillOpacity:.04}).addTo(map);
+   L.marker([c.latitude,c.longitude]).addTo(map).bindPopup('Você está aqui');
+   state.nearbyRequests.forEach(r=>{if(Number.isFinite(Number(r.pickup_latitude_approx))&&Number.isFinite(Number(r.pickup_longitude_approx)))L.circleMarker([r.pickup_latitude_approx,r.pickup_longitude_approx],{radius:8,color:'#F7B817',fillColor:'#F7B817',fillOpacity:.85}).addTo(map).bindPopup(esc(r.service_title||'Pedido disponível'));});
+   setTimeout(()=>map.invalidateSize(),120);
+  }
+ }catch(e){if(list)list.innerHTML='<p class="delivery-muted">'+esc(e.message||'Não foi possível carregar o mapa.')+'</p>';if(count)count.textContent='—';}
+};
+function renderAdminPayoutsScreen(){
+ setTimeout(loadAdminPayouts,100);
+ const rows=state.adminPayouts||[];
+ return `
+  ${renderScreenHeader('Painel administrativo · repasses',"goToScreen('menu')")}
+  <div class="scroll-area px-5 pb-5">
+   <section class="wallet-panel">
+    <h3 style="color:#fff;font-size:17px;font-weight:800">Pagamentos manuais aos profissionais</h3>
+    <p class="delivery-muted mt-1">Confira o valor líquido e a chave Pix ou conta bancária cadastrada. Faça a transferência pela sua conta e só então registre o comprovante abaixo.</p>
+    <button class="wallet-action primary mt-3" style="width:100%" onclick="loadAdminPayouts()"><i class="fas fa-rotate"></i> Atualizar solicitações</button>
+    ${state.adminPayoutsLoading?'<p class="delivery-muted mt-3">Carregando...</p>':rows.length?rows.map(r=>`
+     <article class="delivery-card mt-3">
+      <div class="flex justify-between"><strong style="color:#fff">${esc(r.professional_name||'Profissional')}</strong><span class="delivery-muted">${r.payout_type==='manual_anticipation'?'Antecipação':'Repasse normal'}</span></div>
+      <div class="flex justify-between mt-2"><span class="delivery-muted">Valor bruto</span><strong style="color:#fff">${walletMoney(r.gross_cents)}</strong></div>
+      <div class="flex justify-between mt-1"><span class="delivery-muted">Taxa</span><strong style="color:#fff">${walletMoney(r.fee_cents)}</strong></div>
+      <div class="flex justify-between mt-1"><span class="delivery-muted">Transferir</span><strong style="color:#3ecf86;font-size:18px">${walletMoney(r.net_cents)}</strong></div>
+      <div class="divider my-3"></div>
+      <p class="delivery-muted"><strong style="color:#fff">Titular:</strong> ${esc(r.account_holder_name||'—')} · CPF/CNPJ ${esc(r.holder_document||'—')}</p>
+      ${r.pix_key?'<p class="delivery-muted mt-2"><strong style="color:#fff">Pix ('+esc(r.pix_key_type||'chave')+'):</strong> '+esc(r.pix_key)+'</p>':''}
+      ${r.account_number?'<p class="delivery-muted mt-2"><strong style="color:#fff">Banco:</strong> '+esc(r.bank_name||'')+' ('+esc(r.bank_code||'')+') · Agência '+esc(r.agency||'')+'-'+esc(r.agency_digit||'')+' · Conta '+esc(r.account_number||'')+'-'+esc(r.account_digit||'')+' · '+esc(r.account_type||'')+'</p>':''}
+      <label class="delivery-muted block mt-3">Identificador / comprovante da transferência</label>
+      <input class="delivery-field" id="manualPayoutRef-${r.request_id}" placeholder="ID Pix, NSU ou referência bancária" />
+      <label class="delivery-muted block mt-2">Observação (opcional)</label>
+      <input class="delivery-field" id="manualPayoutNote-${r.request_id}" placeholder="Observação interna" />
+      <button class="wallet-action primary mt-3" style="width:100%" onclick="markManualPayoutPaid('${r.request_id}')"><i class="fas fa-check-circle"></i> Confirmar que transferi</button>
+     </article>`).join(''):'<p class="delivery-muted mt-3">Nenhuma solicitação pendente de pagamento manual.</p>'}
+   </section>
+  </div>`;
+}
+window.loadAdminPayouts=async function(){
+ if(!SERVIMAIS_CLOUD_ENABLED||!state.user?.isAdmin)return;
+ state.adminPayoutsLoading=true;
+ try{const {data,error}=await servimaisSupabase.rpc('admin_list_manual_payouts');if(error)throw error;state.adminPayouts=Array.isArray(data)?data:[];}
+ catch(e){console.error('Painel de repasses:',e);alert(e.message||'Não foi possível carregar os repasses.');}
+ finally{state.adminPayoutsLoading=false;if(state.screen==='admin-payouts')render();}
+};
+window.markManualPayoutPaid=async function(id){
+ const reference=document.getElementById('manualPayoutRef-'+id)?.value?.trim()||'';
+ const note=document.getElementById('manualPayoutNote-'+id)?.value?.trim()||'';
+ if(!reference){alert('Informe o identificador ou referência do comprovante.');return;}
+ if(!confirm('Confirma que a transferência bancária/Pix já foi realizada?'))return;
+ try{const {data,error}=await servimaisSupabase.rpc('admin_mark_manual_payout_paid',{p_request_id:id,p_payment_reference:reference,p_note:note||null});if(error)throw error;alert('Pagamento registrado como quitado.');await loadAdminPayouts();}
+ catch(e){alert(e.message||'Não foi possível registrar o pagamento.');}
+};
 
 function renderLegalScreen() {
  const type=state.legalType;
@@ -3794,6 +3982,8 @@ window.goToScreen = function(screen) {
     state.openChat = null;
     render();
     if (screen === 'wallet') loadWalletData().then(render);
+    if (screen === 'admin-payouts' && state.user?.isAdmin) loadAdminPayouts();
+    if (screen === 'nearby') setTimeout(loadNearbyMarketplace,120);
     if (screen === 'feed') loadChamôFeed().then(render);
     if (screen === 'pedidos' && SERVIMAIS_CLOUD_ENABLED) loadChamôCloudRequests().then(render).catch(e => console.warn('Falha ao atualizar pedidos:',e));
 };
@@ -4025,7 +4215,9 @@ window.submitServiceRequest = async function() {
         const scheduledFor = date ? new Date(`${date}T${time || '09:00'}:00`).toISOString() : null;
         const { data, error } = await servimaisSupabase.from('service_requests').insert({
             requester_id: state.user.id, service_title: title, description: desc || null,
-            quantity, service_address: address, scheduled_for: scheduledFor
+            quantity, service_address: address, scheduled_for: scheduledFor,
+            pickup_latitude: state.gpsCoordinates?.latitude ?? null,
+            pickup_longitude: state.gpsCoordinates?.longitude ?? null
         }).select('*').single();
         if (error) { alert('Não foi possível salvar a solicitação: ' + error.message); return; }
         newOrder = { id: data.id, pro: 'Aguardando profissional', proId: '',
