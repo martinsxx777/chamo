@@ -1300,7 +1300,8 @@ button:focus-visible,input:focus-visible,textarea:focus-visible {
   .nav-item i { font-size:18px; }
 }
 @media(prefers-reduced-motion:reduce) {
-  .chamo-hammer,.chamo-logo-hammer { animation:none!important; }
+  .chamo-hammer { animation:chamo-hammer-lift-hit 1.15s .55s cubic-bezier(.22,.75,.25,1) infinite!important; }
+  .chamo-logo-hammer { animation:chamo-logo-lift-hit 1.15s ease-in-out infinite!important; }
 }
 
 
@@ -5399,7 +5400,7 @@ startSlideTimer();
 window.setTimeout(() => {
     const splash = document.getElementById('chamo-splash');
     if (splash) splash.classList.add('is-gone');
-}, 2600);
+}, 6000);
 bootstrapChamo().catch(error => {
     console.error('Falha não bloqueante ao iniciar o Chamô:', error);
     render();
