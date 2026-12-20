@@ -1440,6 +1440,8 @@ let state = {
     deliveryRadiusKm: 10,
     deliveryOrders: [],
     professionalWalletSummary: null,
+    professionalWalletLoading: false,
+    professionalWalletLoaded: false,
     deliveryPins: { pickup: null, destination: null },
     // Localização
     useGooglePlaces: true,
@@ -2275,15 +2277,19 @@ function renderFreelancerGanhos() {
         </section>
       </div>`;
 }
-window.loadProfessionalWallet = async function(){
+window.loadProfessionalWallet = async function(force=false){
   if(!SERVIMAIS_CLOUD_ENABLED||!state.user?.id) return;
+  if(state.professionalWalletLoading || (state.professionalWalletLoaded && !force)) return;
+  state.professionalWalletLoading=true;
   try{
     const {data,error}=await servimaisSupabase.rpc('professional_wallet_summary');
     if(error) throw error;
     state.professionalWalletSummary=data;
+    state.professionalWalletLoaded=true;
     const el=document.querySelector('.tab-content');
     if(el&&state.freelancerTab==='ganhos'){const scroll=document.getElementById('homeScroll');if(scroll){const tabs=scroll.querySelector('.private-tabs');const content=scroll.querySelector('.tab-content');if(tabs&&content){tabs.remove();content.remove();scroll.insertAdjacentHTML('beforeend',renderFreelancerTabs()+renderFreelancerTabContent());}}}
   }catch(e){console.error('Carteira profissional:',e);}
+  finally{state.professionalWalletLoading=false;}
 };
 window.previewProfessionalAdvance = function(){
   const amount=Math.max(0,Number(document.getElementById('professionalAdvanceAmount')?.value||0));
@@ -2391,7 +2397,7 @@ function renderHomeFreelancerTab() {
     const newTabs = renderFreelancerTabs();
     const newContent = renderFreelancerTabContent();
     scrollArea.insertAdjacentHTML('beforeend', newTabs + newContent);
-    setTimeout(() => { initAutocomplete(); if (state.freelancerTab === 'entregas') loadDeliveryMarketplace(); if (state.freelancerTab === 'ganhos') loadProfessionalWallet(); }, 100);
+    setTimeout(() => { initAutocomplete(); }, 100);
 }
 
 // ============================================================
