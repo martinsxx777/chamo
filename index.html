@@ -56,6 +56,20 @@
 .nearby-map-frame.is-expanded .nearby-map-frame-head{flex:0 0 auto;margin-bottom:9px;font-size:13px}
 .nearby-map-frame.is-expanded #nearbyMarketplaceMap{flex:1 1 auto!important;height:auto!important;min-height:0!important;width:100%!important}
 @media(max-width:600px){.nearby-map-frame #nearbyMarketplaceMap{height:165px!important;min-height:165px!important}.nearby-map-frame.is-expanded{inset:5px!important}}
+
+/* Mapa individual das solicitações do contratante */
+.customer-opportunity-map-card{margin:14px;padding:14px;border:1px solid rgba(247,184,23,.38);border-radius:20px;background:linear-gradient(150deg,#172437,#101923);box-shadow:0 10px 26px rgba(0,0,0,.2)}
+.customer-opportunity-map-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}
+.customer-opportunity-map-head h3{font-size:16px;font-weight:850;color:#fff}
+.customer-opportunity-map-head p{font-size:11px;line-height:1.4;color:#a8bad0;margin-top:3px}
+.customer-opportunity-map-canvas{height:235px;min-height:235px;width:100%;overflow:hidden;border:1px solid rgba(247,184,23,.28);border-radius:13px;background:#172536}
+.customer-opportunity-map-status{font-size:11px;color:#9eb2ca;margin:9px 2px;line-height:1.4}
+.customer-opportunity-map-list{display:grid;gap:8px;margin-top:10px}
+.customer-opportunity-map-item{padding:10px 11px;border:1px solid rgba(255,255,255,.08);border-radius:12px;background:#101a28;color:#fff;text-align:left}
+.customer-opportunity-map-item b{display:block;font-size:12px}
+.customer-opportunity-map-item small{display:block;margin-top:4px;color:#9db0c8;font-size:10px;line-height:1.4}
+.customer-opportunity-map-refresh{border:1px solid rgba(247,184,23,.55);border-radius:10px;padding:8px 10px;background:#382b16;color:#ffe2a0;font-size:11px;font-weight:800;white-space:nowrap}
+@media(max-width:600px){.customer-opportunity-map-card{margin:10px;padding:11px}.customer-opportunity-map-canvas{height:215px;min-height:215px}}
 </style>
     <style>
         * {
@@ -1945,6 +1959,7 @@ function renderContratanteTabs() {
         { key: "servicos", label: "Serviços", icon: "fa-th-large" },
         { key: "pedidos", label: "Pedidos", icon: "fa-clipboard-list" },
         { key: "entregas", label: "Entregas", icon: "fa-box" },
+        { key: "mapa", label: "Mapa de oportunidades", icon: "fa-map-location-dot" },
         { key: "favoritos", label: "Favoritos", icon: "fa-heart" },
     ];
     let html = `<div class="private-tabs">`;
@@ -1970,6 +1985,8 @@ function renderContratanteTabContent() {
         html += renderFavoritosContent();
     } else if (tab === "entregas") {
         html += renderCustomerDeliveries();
+    } else if (tab === "mapa") {
+        html += renderCustomerOpportunityMap();
     }
 
     html += `</div>`;
@@ -2016,6 +2033,72 @@ function initCustomerExploreMap() {
     }
     setTimeout(()=>map.invalidateSize(true),250);
 }
+function renderCustomerOpportunityMap(){
+    setTimeout(()=>loadCustomerOpportunityMap(),180);
+    return `
+      <section class="customer-opportunity-map-card">
+        <div class="customer-opportunity-map-head">
+          <div><span class="customer-eyebrow">SEUS PEDIDOS NO MAPA</span><h3>Mapa de oportunidades</h3><p>Cada marcador corresponde a uma solicitação sua, no endereço informado.</p></div>
+          <button class="customer-opportunity-map-refresh" type="button" onclick="loadCustomerOpportunityMap(true)"><i class="fas fa-rotate"></i> Atualizar</button>
+        </div>
+        <div id="customerOpportunityMap" class="customer-opportunity-map-canvas" role="img" aria-label="Mapa de ruas com suas solicitações"></div>
+        <div id="customerOpportunityMapStatus" class="customer-opportunity-map-status">Carregando solicitações e mapa de ruas…</div>
+        <div id="customerOpportunityMapList" class="customer-opportunity-map-list"><p class="delivery-muted">Buscando seus pedidos…</p></div>
+      </section>`;
+}
+window.loadCustomerOpportunityMap=async function(){
+    const el=document.getElementById('customerOpportunityMap');
+    if(!el)return;
+    const status=document.getElementById('customerOpportunityMapStatus');
+    const list=document.getElementById('customerOpportunityMapList');
+    if(!SERVIMAIS_CLOUD_ENABLED||!state.user?.id){
+      if(status)status.textContent='Entre na sua conta para visualizar suas solicitações no mapa.';
+      return;
+    }
+    try{
+      const {data,error}=await servimaisSupabase.rpc('list_my_service_requests');
+      if(error)throw error;
+      const rows=(Array.isArray(data)?data:[]).filter(r=>
+        (Number.isFinite(Number(r.pickup_latitude))&&Number.isFinite(Number(r.pickup_longitude)))||
+        (Number.isFinite(Number(r.destination_latitude))&&Number.isFinite(Number(r.destination_longitude)))
+      );
+      if(window.__chamoCustomerOpportunityMap){window.__chamoCustomerOpportunityMap.remove();window.__chamoCustomerOpportunityMap=null;}
+      const initial=state.gpsCoordinates?[state.gpsCoordinates.latitude,state.gpsCoordinates.longitude]:[-15.78,-47.93];
+      const map=L.map(el,{zoomControl:true,scrollWheelZoom:false}).setView(initial,state.gpsCoordinates?12:5);
+      window.__chamoCustomerOpportunityMap=map;
+      const tiles=L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap contributors'}).addTo(map);
+      tiles.on('load',()=>{if(status)status.textContent='Ruas e quadras carregadas · OpenStreetMap · escala em metros e quilômetros.';});
+      tiles.on('tileerror',()=>{if(status)status.textContent='Não foi possível carregar as ruas. Verifique sua conexão e toque em Atualizar.';});
+      L.control.scale({metric:true,imperial:false,position:'bottomleft',maxWidth:130}).addTo(map);
+      const bounds=[];
+      const safeText=v=>esc(String(v??''));
+      rows.forEach(r=>{
+        const delivery=r.request_type==='delivery';
+        const title=safeText(r.service_title||(delivery?'Entrega':'Serviço'));
+        const statusText=safeText(r.status||'pendente');
+        const start=Number.isFinite(Number(r.pickup_latitude))&&Number.isFinite(Number(r.pickup_longitude))?[Number(r.pickup_latitude),Number(r.pickup_longitude)]:null;
+        const end=Number.isFinite(Number(r.destination_latitude))&&Number.isFinite(Number(r.destination_longitude))?[Number(r.destination_latitude),Number(r.destination_longitude)]:null;
+        const color=delivery?'#3b91ff':'#f7b817';
+        const icon=L.divIcon({className:'chamo-opportunity-marker',html:'<span style="background:'+color+';color:#fff"><i class="fas '+(delivery?'fa-box':'fa-screwdriver-wrench')+'"></i></span>',iconSize:[38,38],iconAnchor:[19,19]});
+        if(start){L.marker(start,{icon}).addTo(map).bindPopup('<strong>'+title+'</strong><br><small>'+(delivery?'Entrega':'Serviço')+' · '+statusText+'</small><br><small>Coleta/endereço do pedido</small>');bounds.push(start);}
+        if(end){const destIcon=L.divIcon({className:'chamo-opportunity-marker',html:'<span style="background:#28b985;color:#fff"><i class="fas fa-flag-checkered"></i></span>',iconSize:[38,38],iconAnchor:[19,19]});L.marker(end,{icon:destIcon}).addTo(map).bindPopup('<strong>'+title+'</strong><br><small>Destino · '+statusText+'</small>');bounds.push(end);}
+        if(start&&end)L.polyline([start,end],{color:'#f7b817',weight:3,opacity:.8,dashArray:'7 7'}).addTo(map);
+      });
+      if(bounds.length)map.fitBounds(bounds,{padding:[24,24],maxZoom:14});
+      else if(state.gpsCoordinates)map.setView(initial,12);
+      setTimeout(()=>map.invalidateSize(true),250);
+      if(list)list.innerHTML=rows.length?rows.map(r=>{
+        const delivery=r.request_type==='delivery';
+        const hasCoords=Number.isFinite(Number(r.pickup_latitude))&&Number.isFinite(Number(r.pickup_longitude));
+        return '<article class="customer-opportunity-map-item"><b>'+(delivery?'📦 ':'🛠️ ')+safeText(r.service_title|| (delivery?'Entrega':'Serviço'))+'</b><small>'+safeText(delivery?(r.address||r.service_address||'Coleta cadastrada'):(r.service_address||'Endereço cadastrado'))+' · '+safeText(r.status||'pendente')+'</small></article>';
+      }).join(''):'<div class="empty-state"><i class="fas fa-map-location-dot"></i><h4>Nenhuma solicitação com localização</h4><p>Quando você publicar um serviço ou entrega com endereço localizado, o marcador aparecerá aqui. Não exibimos pontos de exemplo.</p></div>';
+      if(status&&rows.length===0)status.textContent='Mapa real carregado. Ainda não há solicitações suas com coordenadas para marcar.';
+    }catch(error){
+      if(status)status.textContent=error.message||'Não foi possível carregar suas solicitações.';
+      if(list)list.innerHTML='<p class="delivery-muted">Tente atualizar o mapa novamente.</p>';
+    }
+};
+
 function renderCustomerDeliveries() {
     setTimeout(() => initCustomerDeliveryMap(), 120);
     return `
