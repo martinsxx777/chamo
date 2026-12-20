@@ -80,6 +80,8 @@
 .screen.delivery-focus-mode .top-bar,.screen.delivery-focus-mode .location-bar-wrapper,.screen.delivery-focus-mode .mode-pill,.screen.delivery-focus-mode .chamo-brand-hero,.screen.delivery-focus-mode .chamo-home-slides,.screen.delivery-focus-mode .bottom-nav{display:none!important}
 .screen.delivery-focus-mode #homeScroll{position:absolute;inset:0;width:100%;height:100%;max-height:100%;padding:0!important;margin:0!important;z-index:8;background:#0e0e10;overflow-y:auto;overscroll-behavior:contain;animation:chamoDeliveryExpand .28s ease-out}
 .screen.delivery-focus-mode #homeScroll>.private-tabs{position:sticky;top:0;z-index:12;background:rgba(14,14,16,.97);backdrop-filter:blur(12px);padding-top:10px;padding-bottom:10px;border-bottom:1px solid rgba(247,184,23,.18)}
+.contractor-focus-close{margin-left:auto;flex:0 0 38px;min-width:38px;max-width:38px;height:38px;border:1px solid rgba(247,184,23,.45)!important;border-radius:50%!important;color:#f7b817!important;background:rgba(247,184,23,.10)!important;font-size:17px!important;padding:0!important}
+.contractor-focus-close i{pointer-events:none}
 .screen.delivery-focus-mode #homeScroll>.tab-content{padding-bottom:calc(24px + env(safe-area-inset-bottom))}
 .screen.delivery-focus-mode .tab-content>.px-5.pt-3.pb-5{padding:10px 12px calc(30px + env(safe-area-inset-bottom))!important}
 .screen.delivery-focus-mode .tab-content>.px-5.pt-3.pb-5>.wallet-panel{padding:14px!important;border-radius:0!important;border-left:0!important;border-right:0!important;min-height:calc(100dvh - 54px)}
@@ -2076,7 +2078,7 @@ function renderContratanteTabs() {
             <i class="fas ${t.icon}"></i> ${t.label}
         </button>`;
     });
-    html += `</div>`;
+    html += `<button type="button" class="private-tab contractor-focus-close" onclick="closeContractorFocusMode()" aria-label="Recolher tela" title="Recolher"><i class="fas fa-xmark"></i></button></div>`;
     return html;
 }
 
@@ -2090,6 +2092,12 @@ function setContractorDeliveryFocusMode(active){
     const viewport=window.visualViewport;
     if(app&&viewport)app.style.height=Math.round(viewport.height)+'px';
 }
+function closeContractorFocusMode(){
+    const scrollArea=document.getElementById('homeScroll');
+    setContractorDeliveryFocusMode(false);
+    if(scrollArea)scrollArea.scrollTo({top:0,behavior:'smooth'});
+}
+
 function ensureContractorDeliveryViewportListeners(){
     if(window.__chamoDeliveryViewportListeners)return;
     window.__chamoDeliveryViewportListeners=true;
@@ -2121,6 +2129,22 @@ function ensureContractorDeliveryViewportListeners(){
             if(screen&&!screen.querySelector('#homeScroll input:focus,#homeScroll select:focus,#homeScroll textarea:focus'))screen.classList.remove('delivery-keyboard-mode');
         },180);
     },true);
+    // Gesto para recolher: deslizar para baixo quando a lista já está no topo.
+    let touchStartY=0,touchStartX=0;
+    document.addEventListener('touchstart',event=>{
+        const screen=document.getElementById('screenContainer');
+        const area=document.getElementById('homeScroll');
+        if(!screen?.classList.contains('delivery-focus-mode')||!area||!event.touches?.length)return;
+        touchStartY=event.touches[0].clientY;touchStartX=event.touches[0].clientX;
+    },{passive:true});
+    document.addEventListener('touchend',event=>{
+        const screen=document.getElementById('screenContainer');
+        const area=document.getElementById('homeScroll');
+        if(!screen?.classList.contains('delivery-focus-mode')||!area||!event.changedTouches?.length)return;
+        const dy=event.changedTouches[0].clientY-touchStartY;
+        const dx=event.changedTouches[0].clientX-touchStartX;
+        if(dy>95&&Math.abs(dy)>Math.abs(dx)*1.25&&area.scrollTop<=2&&!screen.classList.contains('delivery-keyboard-mode'))closeContractorFocusMode();
+    },{passive:true});
 }
 ensureContractorDeliveryViewportListeners();
 
@@ -2506,8 +2530,8 @@ function renderFavoritosContent() {
 function renderFreelancerTabs() {
     const tabs = [
         { key: "mapa", label: "Mapa de oportunidades", icon: "fa-map-location-dot" },
-        { key: "entregas", label: "Entregas", icon: "fa-box" },
         { key: "pedidos", label: "Meus pedidos", icon: "fa-clipboard-list" },
+        { key: "entregas", label: "Entregas", icon: "fa-box" },
         { key: "ganhos", label: "Carteira", icon: "fa-wallet" },
         { key: "perfil", label: "Perfil", icon: "fa-user-cog" },
     ];
