@@ -3548,7 +3548,9 @@ function render() {
             initAutocomplete();
         }, 200);
     } else if (screen === 'nearby') {
-        content = renderNearbyMarketplaceScreen();
+        if (state.mode === 'trabalhar') { state.freelancerTab = 'mapa'; content = renderHomeFreelancer(); }
+        else { state.screen = 'home'; content = renderHomeContratante(); }
+
     } else if (screen === 'admin-payouts' && state.user?.isAdmin) {
         content = renderAdminPayoutsScreen();
     } else if (screen === 'category') {
@@ -4059,6 +4061,7 @@ window.goToScreen = function(screen) {
     state.profileId = null;
     state.showServiceForm = false;
     state.openChat = null;
+    if (screen !== 'mensagens' && state.chatChannel) { servimaisSupabase.removeChannel(state.chatChannel); state.chatChannel = null; state.chatConversation = null; }
     render();
     if (screen === 'wallet') loadWalletData().then(render);
     if (screen === 'admin-payouts' && state.user?.isAdmin) loadAdminPayouts();
