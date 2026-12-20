@@ -2489,8 +2489,8 @@ function renderFavoritosContent() {
 function renderFreelancerTabs() {
     const tabs = [
         { key: "mapa", label: "Mapa de oportunidades", icon: "fa-map-location-dot" },
-        { key: "pedidos", label: "Meus pedidos", icon: "fa-clipboard-list" },
         { key: "entregas", label: "Entregas", icon: "fa-box" },
+        { key: "pedidos", label: "Meus pedidos", icon: "fa-clipboard-list" },
         { key: "ganhos", label: "Carteira", icon: "fa-wallet" },
         { key: "perfil", label: "Perfil", icon: "fa-user-cog" },
     ];
@@ -3083,7 +3083,8 @@ function renderHomeContratanteTab() {
     const newTabs = renderContratanteTabs();
     const newContent = renderContratanteTabContent();
     scrollArea.insertAdjacentHTML('beforeend', newTabs + newContent);
-    setContractorDeliveryFocusMode(state.contratanteTab === 'entregas');
+    // Qualquer aba do contratante abre no topo, sem deixar o conteúdo preso abaixo do cabeçalho e dos slides.
+    setContractorDeliveryFocusMode(true);
     scrollArea.scrollTo({top:0,behavior:'smooth'});
     setTimeout(() => { initAutocomplete(); if (state.contratanteTab === 'entregas') initCustomerDeliveryMap(); }, 100);
 }
@@ -3113,6 +3114,7 @@ function renderHomeFreelancerTab() {
     const newTabs = renderFreelancerTabs();
     const newContent = renderFreelancerTabContent();
     scrollArea.insertAdjacentHTML('beforeend', newTabs + newContent);
+    scrollArea.scrollTo({top:0,behavior:'smooth'});
     setTimeout(() => { initAutocomplete(); }, 100);
 }
 
