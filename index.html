@@ -1669,6 +1669,9 @@ async function loadChamôCloudUser(authUser) {
         cnpj: profile?.cnpj || metadata.cnpj || '',
         cpfCnpj: profile?.cpf_cnpj || profile?.cnpj || metadata.cpf_cnpj || metadata.cnpj || '',
         companyVerified: profile?.company_verified === true,
+        vehicleType: profile?.vehicle_type || '',
+        vehicleModel: profile?.vehicle_model || '',
+        vehiclePlate: profile?.vehicle_plate || '',
         faceVerified: false,
         docVerified: false
     };
@@ -2637,6 +2640,22 @@ function renderFreelancerPerfil() {
                     <div class="label">Taxa de aceitação</div>
                 </div>
             </div>
+            <div class="rounded-xl p-4 border mb-4" style="background:var(--card);border-color:var(--border);">
+                <p class="text-white font-bold mb-2">Dados do veículo para entregas</p>
+                <label class="delivery-muted">Tipo de veículo</label>
+                <select id="professionalVehicleType" class="delivery-field mt-1">
+                  <option value="bike" ${user.vehicleType==='bike'?'selected':''}>Bicicleta</option>
+                  <option value="moto" ${user.vehicleType==='moto'?'selected':''}>Moto</option>
+                  <option value="carro" ${user.vehicleType==='carro'?'selected':''}>Carro</option>
+                  <option value="utilitario" ${user.vehicleType==='utilitario'?'selected':''}>Utilitário</option>
+                  <option value="van" ${user.vehicleType==='van'?'selected':''}>Van</option>
+                </select>
+                <label class="delivery-muted block mt-2">Modelo / identificação</label>
+                <input id="professionalVehicleModel" class="delivery-field mt-1" maxlength="60" value="${esc(user.vehicleModel||'')}" placeholder="Ex.: Honda CG 160">
+                <label class="delivery-muted block mt-2">Placa</label>
+                <input id="professionalVehiclePlate" class="delivery-field mt-1" maxlength="10" value="${esc(user.vehiclePlate||'')}" placeholder="ABC1D23">
+                <button class="wallet-action primary mt-3" style="width:100%" onclick="saveProfessionalVehicle()">Salvar dados do veículo</button>
+            </div>
             <div class="rounded-xl p-4 border" style="background:var(--card);border-color:var(--border);">
                 <p class="text-white-50 text-12 mb-2">Especialidades</p>
                 <div class="flex flex-wrap gap-1">
@@ -2686,6 +2705,7 @@ function renderHomeContratanteTab() {
 // ============================================================
 
 function renderHomeFreelancer() {
+    if(state.online) setTimeout(()=>window.startProfessionalLocationSharing?.(),120);
     return `
         ${renderTopBar("openAppMenu()", "showNotifications()")}
         ${renderLocationBarWithButton(state.address)}
@@ -4504,7 +4524,7 @@ window.stopProfessionalLocationSharing = async function() {
         window.__chamoProfessionalGpsWatchId = null;
     }
     if (servimaisSupabase && state.user?.id) {
-        try { await servimaisSupabase.from('professional_live_locations').delete().eq('professional_id', state.user.id); } catch (_) {}
+        try { await servimaisSupabase.rpc('clear_professional_location'); } catch (_) {}
     }
 };
 window.startProfessionalLocationSharing = function() {
@@ -4520,6 +4540,18 @@ window.startProfessionalLocationSharing = function() {
     }, err => console.warn('GPS profissional indisponível:', err.message), {
         enableHighAccuracy: true, maximumAge: 5000, timeout: 20000
     });
+};
+window.saveProfessionalVehicle = async function(){
+  const type=document.getElementById('professionalVehicleType')?.value||'';
+  const model=document.getElementById('professionalVehicleModel')?.value?.trim()||'';
+  const plate=document.getElementById('professionalVehiclePlate')?.value?.trim()||'';
+  if(!plate){alert('Informe a placa do veículo.');return;}
+  try{
+    const {error}=await servimaisSupabase.rpc('set_professional_vehicle',{p_vehicle_type:type,p_vehicle_model:model,p_vehicle_plate:plate});
+    if(error)throw error;
+    state.user.vehicleType=type;state.user.vehicleModel=model;state.user.vehiclePlate=plate.toUpperCase().replace(/[^A-Z0-9]/g,'');
+    alert('Dados do veículo salvos. Esses dados serão exibidos ao cliente quando você aceitar uma entrega.');
+  }catch(e){alert(e.message||'Não foi possível salvar os dados do veículo.');}
 };
 window.toggleOnline = function() {
     state.online = !state.online;
