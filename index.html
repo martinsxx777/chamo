@@ -1416,6 +1416,10 @@ let state = {
     showServiceForm: false,
     serviceFormData: { title: "", description: "", date: "", time: "", quantity: 1 },
     isLocating: false,
+    locationGranted: false,
+    gpsCoordinates: null,
+    locationError: "",
+    networkOnline: navigator.onLine !== false,
     avatarFlipped: false,
     // Tabs privativas
     contratanteTab: "servicos", // "servicos" | "pedidos" | "favoritos"
@@ -1435,7 +1439,8 @@ function saveAppData() {
             user: (!SERVIMAIS_CLOUD_ENABLED && state.user) ? { name: state.user.name, email: state.user.email, roles: state.user.roles || {}, companyName: state.user.companyName || '' } : null,
             mode: state.mode, screen: state.screen, address: state.address,
             favorites: state.favorites, pedidosC: state.pedidosC, pedidosF: state.pedidosF,
-            myReviewsGiven: state.myReviewsGiven, online: state.online
+            myReviewsGiven: state.myReviewsGiven, online: state.online,
+            gpsCoordinates: state.gpsCoordinates, address: state.address
         }));
     } catch (error) { console.warn('Não foi possível salvar os dados locais.', error); }
 }
@@ -1449,6 +1454,7 @@ function restoreAppData() {
         if (!SERVIMAIS_CLOUD_ENABLED && saved.user && typeof saved.user === 'object') state.user = saved.user;
         if (['contratar', 'trabalhar'].includes(saved.mode)) state.mode = saved.mode;
         if (typeof saved.address === 'string') state.address = saved.address;
+        if (saved.gpsCoordinates && Number.isFinite(saved.gpsCoordinates.latitude) && Number.isFinite(saved.gpsCoordinates.longitude)) state.gpsCoordinates = saved.gpsCoordinates;
         if (Array.isArray(saved.favorites)) state.favorites = saved.favorites;
         if (Array.isArray(saved.pedidosC)) state.pedidosC = saved.pedidosC;
         if (Array.isArray(saved.pedidosF)) state.pedidosF = saved.pedidosF;
@@ -1520,7 +1526,7 @@ async function bootstrapChamo() {
         try {
             const { data: { session }, error } = await servimaisSupabase.auth.getSession();
             if (error) throw error;
-            if (session?.user) await loadChamôCloudUser(session.user);
+            if (session?.user) { await loadChamôCloudUser(session.user); state.locationGranted = false; }
         } catch (error) {
             console.error('Falha ao restaurar sessão Chamô:', error);
             alert('Não foi possível conectar à sua conta. Entre novamente.');
@@ -3025,6 +3031,82 @@ window.getCurrentLocation = function() {
 };
 
 // ============================================================
+// LOCALIZAÇÃO OBRIGATÓRIA APÓS AUTENTICAÇÃO
+// ============================================================
+
+function renderLocationRequiredScreen() {
+    const offline = navigator.onLine === false;
+    return `
+      <div style="min-height:100%;display:flex;align-items:center;justify-content:center;padding:28px 22px;background:#080d19;color:#fff;">
+        <div style="width:100%;max-width:420px;text-align:center;background:#111a2b;border:1px solid rgba(245,185,20,.35);border-radius:24px;padding:28px 22px;box-shadow:0 18px 55px rgba(0,0,0,.35);">
+          <div style="width:72px;height:72px;margin:0 auto 18px;border-radius:22px;background:rgba(245,185,20,.13);display:grid;place-items:center;color:#f5b914;font-size:30px;"><i class="fas fa-location-crosshairs"></i></div>
+          <div style="font:800 24px Manrope,Arial,sans-serif;margin-bottom:10px;">Ative sua localização</div>
+          <p style="color:#c2cada;font-size:15px;line-height:1.55;margin-bottom:18px;">Para conectar contratantes e prestadores próximos, o Chamô precisa identificar sua localização pelo GPS assim que você entra.</p>
+          <div style="text-align:left;background:#0b1321;border-radius:14px;padding:14px;margin-bottom:18px;font-size:13px;line-height:1.6;color:#dce3ef;">
+            <div><i class="fas fa-location-dot" style="color:#f5b914;margin-right:8px;"></i>GPS do aparelho: necessário</div>
+            <div><i class="fas fa-wifi" style="color:#f5b914;margin-right:8px;"></i>Internet: necessária para atualizar o aplicativo</div>
+            <div style="color:#9eabc0;margin-top:6px;">A autorização é solicitada pelo próprio Android ou navegador. O Chamô não consegue ligar o GPS ou os dados móveis por você.</div>
+          </div>
+          ${offline ? '<p style="color:#ffcc70;font-size:13px;margin-bottom:14px;">Você está sem conexão. Ative os dados móveis ou conecte-se ao Wi-Fi e tente novamente.</p>' : ''}
+          ${state.locationError ? '<p style="color:#ffcc70;font-size:13px;margin-bottom:14px;">'+esc(state.locationError)+'</p>' : ''}
+          <button onclick="requestMandatoryLocation()" style="width:100%;border:0;border-radius:14px;padding:16px;background:#f5b914;color:#151515;font-size:16px;font-weight:800;">${state.isLocating ? 'Buscando GPS…' : 'Permitir e localizar agora'}</button>
+          <p style="font-size:11px;color:#8996aa;margin-top:14px;">Se a permissão já foi bloqueada, abra as configurações do navegador e permita o acesso à localização para este site.</p>
+        </div>
+      </div>`;
+}
+
+window.requestMandatoryLocation = async function() {
+    if (state.isLocating) return;
+    if (!navigator.geolocation) {
+        state.locationError = 'Este navegador não oferece suporte ao GPS. Abra o Chamô em um navegador atualizado.';
+        render(); return;
+    }
+    if (navigator.onLine === false) {
+        state.locationError = 'Sem internet. Ative os dados móveis ou conecte-se ao Wi-Fi.';
+        render(); return;
+    }
+    state.isLocating = true;
+    state.locationError = '';
+    render();
+    navigator.geolocation.getCurrentPosition(async function(position) {
+        const latitude = position.coords.latitude;
+        const longitude = position.coords.longitude;
+        state.gpsCoordinates = { latitude, longitude, accuracy: position.coords.accuracy, capturedAt: new Date().toISOString() };
+        state.address = `Localização GPS: ${latitude.toFixed(5)}, ${longitude.toFixed(5)}`;
+        state.locationGranted = true;
+        state.isLocating = false;
+        state.locationError = '';
+        saveAppData();
+        if (SERVIMAIS_CLOUD_ENABLED && state.user?.id && servimaisSupabase?.auth) {
+            const { error } = await servimaisSupabase.auth.updateUser({ data: {
+                gps_latitude: latitude, gps_longitude: longitude,
+                gps_accuracy_meters: Math.round(position.coords.accuracy),
+                gps_updated_at: state.gpsCoordinates.capturedAt
+            }});
+            if (error) console.warn('Não foi possível sincronizar a localização com o perfil:', error);
+        }
+        render();
+    }, function(error) {
+        state.isLocating = false;
+        state.locationGranted = false;
+        if (error.code === error.PERMISSION_DENIED) state.locationError = 'Permissão de localização negada. Nas configurações do aparelho/navegador, permita a localização para chamo-service.vercel.app e tente novamente.';
+        else if (error.code === error.POSITION_UNAVAILABLE) state.locationError = 'O GPS não conseguiu determinar sua posição. Ative a localização do aparelho e tente em local aberto.';
+        else if (error.code === error.TIMEOUT) state.locationError = 'A busca pelo GPS demorou demais. Verifique se a localização do aparelho está ligada e tente novamente.';
+        else state.locationError = 'Não foi possível obter o GPS. Confira as permissões e tente novamente.';
+        render();
+    }, { enableHighAccuracy: true, timeout: 25000, maximumAge: 0 });
+};
+
+window.addEventListener('online', function() {
+    state.networkOnline = true;
+    if (state.user && !state.locationGranted) requestMandatoryLocation();
+});
+window.addEventListener('offline', function() {
+    state.networkOnline = false;
+    if (state.user) render();
+});
+
+// ============================================================
 // MAIN RENDER
 // ============================================================
 
@@ -3046,6 +3128,12 @@ function render() {
     if (!user) {
         container.innerHTML = renderAuthScreen();
         bindAuthInputs();
+        return;
+    }
+
+    if (!state.locationGranted) {
+        container.innerHTML = renderLocationRequiredScreen();
+        if (!state.isLocating && navigator.onLine !== false) setTimeout(() => requestMandatoryLocation(), 250);
         return;
     }
 
@@ -3463,7 +3551,7 @@ window.submitAuth = async function() {
         if (isLogin) {
             state.user = { name: state.authEmail.split('@')[0] || 'Usuário', email: state.authEmail,
                 roles: { contratante: true, freelancer: true }, faceVerified: false, docVerified: false };
-            state.mode = 'contratar'; state.screen = 'home'; render(); return;
+            state.mode = 'contratar'; state.screen = 'home'; state.locationGranted = false; render(); return;
         }
         if (!state.authName.trim()) { alert('Informe seu nome completo.'); return; }
         if (!state.authRoles.contratante && !state.authRoles.freelancer && !state.authRoles.empresa) return;
@@ -3475,7 +3563,7 @@ window.submitAuth = async function() {
             companyName: state.authRoles.empresa ? state.authCompanyName.trim() : '',
             cnpj: state.authRoles.empresa ? state.authCnpj.replace(/\D/g, '') : '' };
         state.mode = (state.authRoles.contratante || state.authRoles.empresa) ? 'contratar' : 'trabalhar';
-        state.screen = 'home'; render(); return;
+        state.screen = 'home'; state.locationGranted = false; render(); return;
     }
 
     try {
@@ -3487,6 +3575,7 @@ window.submitAuth = async function() {
             });
             if (error) throw error;
             await loadChamôCloudUser(data.user);
+            state.locationGranted = false;
             state.authPassword = '';
             render();
         } else {
@@ -3507,6 +3596,7 @@ window.submitAuth = async function() {
             state.authPassword = '';
             if (data.session && data.user) {
                 await loadChamôCloudUser(data.user);
+                state.locationGranted = false;
                 render();
             } else {
                 state.authMode = 'login';
