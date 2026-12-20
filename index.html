@@ -2051,6 +2051,14 @@ function renderCustomerDeliveries() {
           <label class="delivery-muted block mt-3">Observações</label>
           <textarea id="deliveryNotes" class="delivery-field" rows="2" placeholder="O que será transportado?"></textarea>
           <button class="btn-yellow mt-4" style="width:100%" onclick="submitDeliveryRequest()"><i class="fas fa-route mr-2"></i> Calcular rota e publicar entrega</button>
+          <section id="customerDeliveryTrackingCard" class="delivery-card mt-4" style="display:none">
+            <h3 style="color:#fff;font-size:16px;font-weight:800">Acompanhe seu motoboy</h3>
+            <p id="customerDeliveryTrackingStatus" class="delivery-muted mt-1">Procurando profissional disponível...</p>
+            <div class="flex justify-between mt-2"><span class="delivery-muted">Busca</span><strong id="customerDeliverySearchTime" style="color:var(--yellow)">Em andamento</strong></div>
+            <div class="flex justify-between mt-2"><span class="delivery-muted">Chegada à retirada</span><strong id="customerDeliveryPickupEta" style="color:var(--yellow)">Após o aceite</strong></div>
+            <div id="customerDeliveryTrackingMap" class="chamo-map mt-3" style="height:250px"></div>
+            <div id="customerDeliveryProviderDetails" class="delivery-muted mt-2">Aguardando profissionais online com GPS ativo.</div>
+          </section>
           <p class="delivery-muted mt-2">A bicicleta custa R$ 7,00 fixos por entrega, sem cobrança por km, peso ou volume. Moto e veículos maiores seguem a tarifa por km. O profissional verá apenas uma localização aproximada até aceitar o pedido.</p>
         </section>
       </div>`;
@@ -2416,6 +2424,57 @@ window.setDeliveryPickupGps = function(){
     }
   },()=>alert('Não foi possível acessar o GPS. Marque a coleta manualmente no mapa.'),{enableHighAccuracy:true,timeout:20000});
 };
+window.__customerDeliveryTrackingTimer=null;
+window.startCustomerDeliveryTracking=function(requestId){
+ const card=document.getElementById('customerDeliveryTrackingCard');if(!card)return;
+ card.style.display='block';window.__customerDeliveryTrackingId=requestId;window.__customerDeliveryTrackingStarted=Date.now();
+ if(window.__customerDeliveryTrackingTimer)clearInterval(window.__customerDeliveryTrackingTimer);
+ if(window.__customerDeliveryTrackingMap){window.__customerDeliveryTrackingMap.remove();window.__customerDeliveryTrackingMap=null;}
+ const map=L.map('customerDeliveryTrackingMap').setView(state.gpsCoordinates?[state.gpsCoordinates.latitude,state.gpsCoordinates.longitude]:[-21.76,-43.35],13);
+ window.__customerDeliveryTrackingMap=map;
+ L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png',{maxZoom:19,attribution:'© OpenStreetMap © CARTO'}).addTo(map);
+ window.__customerDeliveryNearbyMarkers=[];
+ window.refreshCustomerDeliveryTracking();
+ window.__customerDeliveryTrackingTimer=setInterval(window.refreshCustomerDeliveryTracking,5000);
+};
+window.refreshCustomerDeliveryTracking=async function(){
+ const id=window.__customerDeliveryTrackingId,map=window.__customerDeliveryTrackingMap;if(!id||!map||!servimaisSupabase)return;
+ try{
+  const [nearRes,trackRes]=await Promise.all([
+   servimaisSupabase.rpc('get_nearby_delivery_professionals',{p_request_id:id}),
+   servimaisSupabase.rpc('get_delivery_tracking',{p_request_id:id})
+  ]);
+  if(nearRes.error)throw nearRes.error;if(trackRes.error)throw trackRes.error;
+  const near=nearRes.data||[],t=Array.isArray(trackRes.data)?trackRes.data[0]:trackRes.data;
+  const elapsed=Math.max(0,Math.floor((Date.now()-window.__customerDeliveryTrackingStarted)/60000));
+  const status=document.getElementById('customerDeliveryTrackingStatus');
+  const search=document.getElementById('customerDeliverySearchTime');
+  const eta=document.getElementById('customerDeliveryPickupEta');
+  const details=document.getElementById('customerDeliveryProviderDetails');
+  if(t?.provider_name){
+   status.textContent='Profissional encontrado';search.textContent='Encontrado';details.innerHTML='<b>'+esc(t.provider_name)+'</b><br>Veículo: '+esc(t.vehicle_type||'Não informado')+' '+esc(t.vehicle_model||'')+'<br>Placa: '+esc(t.vehicle_plate||'Aguardando cadastro');
+   if(t.provider_latitude&&t.provider_longitude){
+    const ll=[t.provider_latitude,t.provider_longitude];
+    if(window.__customerDeliveryProviderMarker)map.removeLayer(window.__customerDeliveryProviderMarker);
+    window.__customerDeliveryProviderMarker=L.marker(ll).addTo(map).bindPopup('Seu entregador');
+    if(t.pickup_latitude&&t.pickup_longitude){
+     const u='https://router.project-osrm.org/route/v1/driving/'+t.provider_longitude+','+t.provider_latitude+';'+t.pickup_longitude+','+t.pickup_latitude+'?overview=false';
+     const res=await fetch(u);const route=await res.json();const mins=route.routes?.[0]?.duration?Math.max(1,Math.round(route.routes[0].duration/60)):null;
+     eta.textContent=mins?mins+' min até a retirada':'Calculando rota';
+     map.fitBounds([ll,[t.pickup_latitude,t.pickup_longitude]],{padding:[20,20]});
+    }
+   }else{eta.textContent='Aguardando GPS do profissional';}
+   if(['concluido','cancelado'].includes(t.request_status)){clearInterval(window.__customerDeliveryTrackingTimer);window.__customerDeliveryTrackingTimer=null;}
+  }else{
+   status.textContent='Procurando profissional disponível';
+   search.textContent=elapsed+' min buscando · '+near.length+' profissional(is) próximo(s)';
+   eta.textContent='Após o aceite';
+   details.textContent='Os pontos azuis mostram profissionais online em posição aproximada. O tempo para encontrar alguém depende da disponibilidade real na região.';
+  }
+  (window.__customerDeliveryNearbyMarkers||[]).forEach(m=>map.removeLayer(m));window.__customerDeliveryNearbyMarkers=[];
+  if(!t?.provider_name)near.forEach(p=>window.__customerDeliveryNearbyMarkers.push(L.circleMarker([p.latitude,p.longitude],{radius:7,color:'#2878f0',fillColor:'#2878f0',fillOpacity:.8}).addTo(map).bindPopup('Profissional online · '+p.distance_km+' km da retirada')));
+ }catch(e){if(status)status.textContent='Atualizando localização...';console.warn('Rastreamento de entrega:',e);}
+};
 window.submitDeliveryRequest = async function(){
   if(!SERVIMAIS_CLOUD_ENABLED||!state.user?.id){alert('Entre na sua conta para publicar uma entrega.');return;}
   const pickup=state.deliveryPins.pickup,dest=state.deliveryPins.destination;
@@ -2439,7 +2498,8 @@ window.submitDeliveryRequest = async function(){
     state.deliveryPins={pickup:null,destination:null};
     await loadChamôCloudRequests();
     alert('Entrega publicada! Rota: '+data.distanceKm.toFixed(1)+' km. Valor total: '+walletMoney(data.priceCents)+'. Chamô: 10%; profissional: 90%.');
-    state.contratanteTab='pedidos';render();
+    state.contratanteTab='entregas';renderHomeContratanteTab();
+    setTimeout(()=>startCustomerDeliveryTracking(data.request.id),180);
   }catch(e){alert(e.message||'Falha ao publicar entrega.');}
   finally{if(button){button.disabled=false;button.innerHTML='<i class="fas fa-route mr-2"></i> Calcular rota e publicar entrega';}}
 };
