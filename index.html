@@ -2214,7 +2214,12 @@ async function initChamoDeliveryTracking(requestId) {
     const mapEl=document.getElementById('chamoTrackingMap-'+requestId);
     const statusEl=document.getElementById('chamoTrackingStatus-'+requestId);
     const detailsEl=document.getElementById('chamoTrackingDetails-'+requestId);
-    if(!mapEl||!statusEl||!detailsEl||!servimaisSupabase)return;
+    if(!mapEl||!statusEl||!detailsEl){
+        if(chamoTrackingTimers[requestId]){clearInterval(chamoTrackingTimers[requestId]);delete chamoTrackingTimers[requestId];}
+        if(chamoTrackingMaps[requestId]){chamoTrackingMaps[requestId].map.remove();delete chamoTrackingMaps[requestId];}
+        return;
+    }
+    if(!servimaisSupabase)return;
     if(!window.L){statusEl.textContent='Não foi possível carregar o mapa agora.';return;}
     let entry=chamoTrackingMaps[requestId];
     if(!entry){
@@ -2254,19 +2259,20 @@ async function initChamoDeliveryTracking(requestId) {
             chips+='<span class="chamo-tracking-chip">GPS atualizado há <strong>'+age+' s</strong></span>';
         }
         detailsEl.innerHTML=chips;
-        if(driver&&destination){
-            const key=driver.join(',')+'>'+destination.join(',');
+        const routeTarget=status==='aceito'?pickup:destination;
+        if(driver&&routeTarget){
+            const key=driver.join(',')+'>'+routeTarget.join(',')+'|'+status;
             if(key!==entry.lastRouteKey){
                 entry.lastRouteKey=key;
                 try{
-                    const url='https://router.project-osrm.org/route/v1/driving/'+driver[1]+','+driver[0]+';'+destination[1]+','+destination[0]+'?overview=full&geometries=geojson';
+                    const url='https://router.project-osrm.org/route/v1/driving/'+driver[1]+','+driver[0]+';'+routeTarget[1]+','+routeTarget[0]+'?overview=full&geometries=geojson';
                     const response=await fetch(url);const routeData=await response.json();
                     if(routeData.code==='Ok'&&routeData.routes?.[0]){
                         const coords=routeData.routes[0].geometry.coordinates.map(c=>[c[1],c[0]]);
                         if(entry.route)entry.map.removeLayer(entry.route);
                         entry.route=L.polyline(coords,{color:'#2878f0',weight:6,opacity:.9}).addTo(entry.map);
                         const mins=Math.round(routeData.routes[0].duration/60);
-                        chips+='<span class="chamo-tracking-chip">Previsão de rota: <strong>'+mins+' min</strong></span>';
+                        chips+='<span class="chamo-tracking-chip">'+(status==='aceito'?'Até a coleta: ':'Até o destino: ')+'<strong>'+mins+' min</strong></span>';
                         detailsEl.innerHTML=chips;
                     }
                 }catch(e){/* ETA fica indisponível se o serviço de rotas falhar. */}
