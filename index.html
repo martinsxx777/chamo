@@ -46,7 +46,17 @@
 
 .feed-scroll{padding:10px 12px 24px}.feed-compose-v2,.feed-post-v2{background:linear-gradient(150deg,#172437,#111923);border:1px solid rgba(247,184,23,.2);border-radius:19px;padding:14px;margin:0 0 13px;box-shadow:0 10px 24px rgba(0,0,0,.18)}.feed-compose-head,.feed-post-author{display:flex;align-items:center;gap:10px;margin-bottom:12px}.feed-compose-head b,.feed-post-author b{display:block;color:#fff;font-size:13px}.feed-compose-head small,.feed-post-author small{display:block;color:#93a7c0;font-size:10px;margin-top:2px}.feed-avatar{width:40px;height:40px;border-radius:50%;object-fit:cover;border:2px solid rgba(247,184,23,.65);flex-shrink:0}.feed-avatar-fallback{display:grid;place-items:center;background:#233d5d;color:#fff;font-weight:900}.feed-compose-v2 textarea{width:100%;min-height:74px;background:#0b1522;color:#fff;border:1px solid #314966;border-radius:13px;padding:12px;resize:vertical}.feed-upload-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin-top:10px}.feed-upload-tile{display:flex;flex-direction:column;align-items:flex-start;gap:3px;padding:12px;border:1px dashed rgba(247,184,23,.48);border-radius:13px;background:rgba(247,184,23,.055);color:#f7c94d;font-size:11px}.feed-upload-tile i{font-size:17px;margin-bottom:4px}.feed-upload-tile b{color:#fff}.feed-upload-tile small{color:#9db0c8}.feed-upload-tile input{width:100%;font-size:10px!important;color:#aebed1}.feed-profile-row{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:11px 0;color:#9eb4ce;font-size:11px}.feed-profile-row input{max-width:56%;font-size:10px!important}.feed-publish-btn{width:100%;padding:13px!important;border-radius:13px!important}.feed-post-badge{margin-left:auto;color:#f7c84e;background:rgba(247,184,23,.1);padding:5px 8px;border-radius:99px;font-size:9px}.feed-post-copy{color:#eaf1fb;font-size:13px;line-height:1.55;white-space:pre-wrap;margin:5px 0 12px}.feed-before-after{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.feed-before-after figure{position:relative;margin:0;overflow:hidden;border-radius:13px;background:#0a111b}.feed-before-after img{width:100%;height:180px;object-fit:cover;display:block}.feed-before-after figcaption{position:absolute;left:8px;bottom:8px;background:#080d16d9;color:#fff;padding:5px 9px;border-radius:8px;font-size:9px;font-weight:900;letter-spacing:1px}.feed-post-stats{display:flex;justify-content:space-between;color:#91a5bf;font-size:10px;padding:11px 2px 8px}.feed-post-stats i{color:#f47b92}.feed-post-actions{display:flex;border-top:1px solid #2a3a50;padding-top:8px;gap:5px}.feed-post-actions button{flex:1;background:transparent;color:#c1d0e3;font-size:11px;padding:9px 3px;border-radius:10px}.feed-post-actions button i{margin-right:5px}.feed-post-actions button.liked{color:#ff6e91}.feed-heart-pop{animation:feedHeartPop .5s ease}.feed-heart-pop i{animation:feedHeartPulse .55s ease}@keyframes feedHeartPop{0%{transform:scale(1)}35%{transform:scale(1.12)}70%{transform:scale(.96)}100%{transform:scale(1)}}@keyframes feedHeartPulse{0%{transform:scale(.6)}45%{transform:scale(1.7);filter:drop-shadow(0 0 9px #ff4f82)}100%{transform:scale(1)}}.feed-comments{border-top:1px solid #2a3a50;margin-top:8px;padding-top:10px}.feed-comment{display:flex;align-items:flex-start;gap:8px;margin:10px 0}.feed-comment .feed-avatar{width:30px;height:30px}.feed-comment b{font-size:10px;color:#fff}.feed-comment p{font-size:11px;color:#d1dceb;margin:2px 0}.feed-comment small{font-size:9px;color:#8195ad}.feed-comment-form{display:flex;gap:7px;margin-top:10px}.feed-comment-form input{min-width:0;background:#0b1522;color:#fff;border:1px solid #334a66;border-radius:10px;padding:10px;font-size:12px!important}.feed-comment-form button{background:#f7b817;color:#17130a;border-radius:10px;padding:0 14px}
 
-.feed-reward-note{display:flex;flex-direction:column;gap:5px;padding:11px 12px;margin:9px 0 12px;border:1px solid rgba(247,184,23,.35);border-radius:12px;background:linear-gradient(135deg,rgba(247,184,23,.13),rgba(247,184,23,.04));color:#f5d987;font-size:11px;line-height:1.45}.feed-reward-note b{font-size:12px;color:#ffd76a}.feed-reward-note span{color:#d7e0ed}</style>
+.feed-reward-note{display:flex;flex-direction:column;gap:5px;padding:11px 12px;margin:9px 0 12px;border:1px solid rgba(247,184,23,.35);border-radius:12px;background:linear-gradient(135deg,rgba(247,184,23,.13),rgba(247,184,23,.04));color:#f5d987;font-size:11px;line-height:1.45}.feed-reward-note b{font-size:12px;color:#ffd76a}.feed-reward-note span{color:#d7e0ed}
+/* Mapa de oportunidades: moldura compacta com expansão sob demanda */
+.nearby-map-frame{position:relative;padding:8px;border:1px solid rgba(247,184,23,.48);border-radius:16px;background:linear-gradient(145deg,#202631,#121923);box-shadow:0 5px 18px rgba(0,0,0,.22);z-index:2}
+.nearby-map-frame-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 7px;color:#f5d58a;font-size:11px;font-weight:800;letter-spacing:.04em;text-transform:uppercase}
+.nearby-map-expand{display:inline-flex;align-items:center;gap:6px;border:1px solid rgba(247,184,23,.65);border-radius:9px;padding:7px 10px;background:#382b16;color:#ffe2a0;font-size:12px;font-weight:800}
+.nearby-map-frame #nearbyMarketplaceMap{height:190px!important;min-height:190px!important;border-radius:10px!important;box-shadow:none!important}
+.nearby-map-frame.is-expanded{position:fixed!important;inset:8px!important;width:auto!important;height:auto!important;z-index:99999!important;display:flex;flex-direction:column;padding:10px!important;background:#111923!important;border:2px solid #d6a43a!important;border-radius:14px!important;box-shadow:0 0 0 9999px rgba(0,0,0,.78)!important}
+.nearby-map-frame.is-expanded .nearby-map-frame-head{flex:0 0 auto;margin-bottom:9px;font-size:13px}
+.nearby-map-frame.is-expanded #nearbyMarketplaceMap{flex:1 1 auto!important;height:auto!important;min-height:0!important;width:100%!important}
+@media(max-width:600px){.nearby-map-frame #nearbyMarketplaceMap{height:165px!important;min-height:165px!important}.nearby-map-frame.is-expanded{inset:5px!important}}
+</style>
     <style>
         * {
             margin: 0;
@@ -2219,7 +2229,11 @@ function renderFreelancerMapTab() {
             <div><h3 style="font-size:19px;color:#fff;font-weight:900">Mapa de oportunidades</h3><p class="delivery-muted">Serviços e entregas disponíveis perto de você, em um só mapa.</p></div>
             <i class="fas fa-map-location-dot" style="color:var(--yellow);font-size:28px"></i>
           </div>
-          <div id="nearbyMarketplaceMap" class="chamo-map mt-2" role="img" aria-label="Mapa real de ruas e oportunidades"></div><div id="nearbyMapStatus" class="delivery-muted mt-2">Carregando mapa de ruas…</div><button class="wallet-action secondary mt-2" style="width:100%" onclick="loadNearbyMarketplace(true)"><i class="fas fa-rotate"></i> Recarregar mapa e GPS</button>
+          <div class="nearby-map-frame mt-2" id="nearbyMapFrame">
+            <div class="nearby-map-frame-head"><span><i class="fas fa-map"></i> Mapa compacto</span><button type="button" class="nearby-map-expand" id="nearbyMapExpandBtn" onclick="toggleNearbyMapSize()" aria-label="Ampliar mapa"><i class="fas fa-expand"></i> Ampliar</button></div>
+            <div id="nearbyMarketplaceMap" class="chamo-map" role="img" aria-label="Mapa real de ruas e oportunidades"></div>
+          </div>
+          <div id="nearbyMapStatus" class="delivery-muted mt-2">Carregando mapa de ruas…</div><button class="wallet-action secondary mt-2" style="width:100%" onclick="loadNearbyMarketplace(true)"><i class="fas fa-rotate"></i> Recarregar mapa e GPS</button>
           <div class="provider-map-legend">
             <span><i class="provider-map-dot" style="background:#F7B817"></i> Serviços</span>
             <span><i class="provider-map-dot" style="background:#2878F0"></i> Entregas</span>
@@ -4440,6 +4454,27 @@ window.setMode = function(mode) {
     state.freelancerTab = "mapa";
     render();
 };
+
+
+window.toggleNearbyMapSize=function(){
+ const frame=document.getElementById('nearbyMapFrame');
+ const mapEl=document.getElementById('nearbyMarketplaceMap');
+ const btn=document.getElementById('nearbyMapExpandBtn');
+ if(!frame||!mapEl)return;
+ const expanded=frame.classList.toggle('is-expanded');
+ if(btn)btn.innerHTML=expanded?'<i class="fas fa-compress"></i> Reduzir':'<i class="fas fa-expand"></i> Ampliar';
+ if(expanded&&frame.requestFullscreen){const p=frame.requestFullscreen();if(p&&p.catch)p.catch(()=>{});}
+ else if(!expanded&&document.fullscreenElement&&document.exitFullscreen){document.exitFullscreen().catch(()=>{});}
+ setTimeout(()=>{if(window.__chamoNearbyMap)window.__chamoNearbyMap.invalidateSize(true);},180);
+};
+document.addEventListener('fullscreenchange',()=>{
+ const frame=document.getElementById('nearbyMapFrame');
+ if(frame&&!document.fullscreenElement&&frame.classList.contains('is-expanded')){
+  frame.classList.remove('is-expanded');
+  const btn=document.getElementById('nearbyMapExpandBtn');if(btn)btn.innerHTML='<i class="fas fa-expand"></i> Ampliar';
+  setTimeout(()=>{if(window.__chamoNearbyMap)window.__chamoNearbyMap.invalidateSize(true);},180);
+ }
+});
 
 window.toggleFavorite = function(id) {
     const idx = state.favorites.indexOf(id);
