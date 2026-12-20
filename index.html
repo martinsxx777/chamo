@@ -931,7 +931,7 @@ input, textarea, select { border-radius:14px!important; }
 .chamo-brand-hero { margin:0 18px 18px; overflow:hidden; border-radius:22px; border:1px solid rgba(247,184,23,.25); box-shadow:0 12px 32px rgba(0,0,0,.26); }
 .chamo-brand-hero img { display:block; width:100%; height:auto; aspect-ratio:3/2; object-fit:cover; }
 .chamo-brand-poster-fallback{aspect-ratio:3/2;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;background:radial-gradient(ellipse at 50% 35%,rgba(247,184,23,.23),transparent 58%),linear-gradient(135deg,#262117,#111114 70%);color:#fff}.chamo-poster-mark{font-size:64px;font-weight:950;line-height:1;color:#F7B817;text-shadow:0 0 25px rgba(247,184,23,.2)}.chamo-poster-mark span{font-size:35px;margin-left:-8px}.chamo-brand-poster-fallback strong{font-size:28px;letter-spacing:-1px}.chamo-brand-poster-fallback small{font-size:9px;letter-spacing:3px;color:#bcb6a5}
-@media (prefers-reduced-motion: reduce) { *,*::before,*::after { animation-duration:.01ms!important; animation-iteration-count:1!important; scroll-behavior:auto!important; transition-duration:.01ms!important; } #chamo-splash { display:flex!important; } .chamo-hammer,.chamo-logo-hammer { animation:none!important; } }
+@media (prefers-reduced-motion: reduce) { *,*::before,*::after { animation-duration:.01ms!important; animation-iteration-count:1!important; scroll-behavior:auto!important; transition-duration:.01ms!important; } #chamo-splash { display:flex!important; } }
 .logo.chamo-logo-visible,.logo.chamo-logo-visible span { color:#F7B817!important; }
 .chamo-logo-hammer { animation:chamo-logo-hammer-tap 1.05s ease-in-out infinite; }
 @keyframes chamo-logo-hammer-tap { 0%,100%{transform:rotate(0)} 38%{transform:rotate(-18deg)} 58%{transform:rotate(6deg)} 76%{transform:rotate(-4deg)} }
@@ -1300,7 +1300,14 @@ button:focus-visible,input:focus-visible,textarea:focus-visible {
   .nav-item i { font-size:18px; }
 }
 @media(prefers-reduced-motion:reduce) {
-  .chamo-hammer,.chamo-logo-hammer { animation:none!important; }
+}
+
+/* A marca Chamô mantém o martelinho infinito na abertura, no login e no cabeçalho da tela inicial, inclusive com redução de movimento do sistema. */
+.chamo-hammer,.chamo-logo-hammer {
+  animation-duration:1.45s!important;
+  animation-timing-function:cubic-bezier(.35,.02,.25,1)!important;
+  animation-iteration-count:infinite!important;
+  animation-play-state:running!important;
 }
 
 
