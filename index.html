@@ -2462,7 +2462,7 @@ window.refreshCustomerDeliveryTracking=async function(){
   const eta=document.getElementById('customerDeliveryPickupEta');
   const details=document.getElementById('customerDeliveryProviderDetails');
   if(t?.provider_name){
-   status.textContent='Profissional encontrado';search.textContent='Encontrado';details.innerHTML='<b>'+esc(t.provider_name)+'</b><br>Veículo: '+esc(t.vehicle_type||'Não informado')+' '+esc(t.vehicle_model||'')+'<br>Placa: '+esc(t.vehicle_plate||'Aguardando cadastro');
+   status.textContent='Profissional encontrado';search.textContent='Encontrado';details.innerHTML='<b>'+esc(t.provider_name)+'</b><br>Veículo: '+esc(t.vehicle_type||'Não informado')+' '+esc(t.vehicle_model||'')+'<br>Placa: '+esc(t.vehicle_type==='bike'?'Não se aplica (bicicleta)':(t.vehicle_plate||'Aguardando cadastro'));
    if(t.provider_latitude&&t.provider_longitude){
     const ll=[t.provider_latitude,t.provider_longitude];
     if(window.__customerDeliveryProviderMarker)map.removeLayer(window.__customerDeliveryProviderMarker);
