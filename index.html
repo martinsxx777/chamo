@@ -5412,7 +5412,7 @@ render = function() {
 };
 function finishChamoSplash() {
     const elapsed = performance.now() - chamoSplashStartedAt;
-    const remainingAnimation = Math.max(0, 2600 - elapsed);
+    const remainingAnimation = Math.max(0, 3000 - elapsed);
     window.setTimeout(() => {
         const splash = document.getElementById('chamo-splash');
         if (splash) splash.classList.add('is-gone');
@@ -5420,7 +5420,7 @@ function finishChamoSplash() {
 }
 const chamoBootstrap = Promise.resolve().then(() => bootstrapChamo());
 const chamoStartupFallback = new Promise(resolve => {
-    window.setTimeout(() => resolve('show-login-fallback'), 4500);
+    window.setTimeout(() => resolve('show-login-fallback'), 3000);
 });
 Promise.race([chamoBootstrap, chamoStartupFallback])
     .catch(error => console.error('Falha ao iniciar Chamô:', error))
