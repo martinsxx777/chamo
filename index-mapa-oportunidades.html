@@ -81,6 +81,10 @@ async function refreshDeliveryTracking(){
   ]);
   if(nearErr)throw nearErr;if(trackErr)throw trackErr;
   const t=Array.isArray(track)?track[0]:track;
+  if(t?.pickup_latitude&&t?.pickup_longitude&&!window.__trackingPickupPin){
+   window.__trackingPickupPin=L.marker([t.pickup_latitude,t.pickup_longitude]).addTo(trackingMap).bindPopup('Local de retirada');
+   trackingMap.setView([t.pickup_latitude,t.pickup_longitude],13);
+  }
   const elapsed=Math.max(0,Math.floor((Date.now()-trackingStartedAt)/60000));
   $('searchEta').textContent=t?.provider_name?'Motoboy encontrado':(near?.length?'Profissionais próximos: '+near.length:'Buscando profissionais...');
   if(!t?.provider_name){
