@@ -2030,6 +2030,16 @@ function renderCustomerDeliveries() {
           <input id="deliveryPickupAddress" class="delivery-field" placeholder="Rua, número, bairro e cidade" />
           <label class="delivery-muted block mt-3">Endereço de destino</label>
           <input id="deliveryDestinationAddress" class="delivery-field" placeholder="Rua, número, bairro e cidade" />
+          <label class="delivery-muted block mt-3">Nome de quem entrega</label>
+          <input id="deliverySenderName" class="delivery-field" maxlength="120" placeholder="Nome completo do remetente" />
+          <label class="delivery-muted block mt-3">Telefone de quem entrega</label>
+          <input id="deliverySenderPhone" class="delivery-field" type="tel" maxlength="30" placeholder="(00) 00000-0000" />
+          <label class="delivery-muted block mt-3">Nome de quem recebe</label>
+          <input id="deliveryRecipientName" class="delivery-field" maxlength="120" placeholder="Nome completo do destinatário" />
+          <label class="delivery-muted block mt-3">Telefone de quem recebe</label>
+          <input id="deliveryRecipientPhone" class="delivery-field" type="tel" maxlength="30" placeholder="(00) 00000-0000" />
+          <label class="delivery-muted block mt-3">Instruções para a entrega</label>
+          <input id="deliveryHandoff" class="delivery-field" maxlength="300" placeholder="Entregar em mãos, portaria, recepção..." />
           <div class="flex gap-2 mt-3">
             <button class="wallet-action primary" style="flex:1" onclick="setDeliveryPickupGps()"><i class="fas fa-location-crosshairs"></i> Usar meu GPS na coleta</button>
           </div>
@@ -2482,6 +2492,7 @@ window.submitDeliveryRequest = async function(){
   const destinationAddress=document.getElementById('deliveryDestinationAddress')?.value.trim();
   if(!pickup||!dest){alert('Marque os dois pontos no mapa: coleta e destino.');return;}
   if(!pickupAddress||!destinationAddress){alert('Informe os dois endereços completos.');return;}
+  if(!['deliverySenderName','deliverySenderPhone','deliveryRecipientName','deliveryRecipientPhone','deliveryHandoff'].every(id=>document.getElementById(id)?.value.trim())){alert('Preencha os dados de contato de quem entrega e recebe e as instruções de entrega.');return;}
   const num=id=>document.getElementById(id)?.value||null;
   const button=document.querySelector('#customerDeliveryMap')?.parentElement?.querySelector('button.btn-yellow');
   if(button){button.disabled=true;button.textContent='Calculando rota...';}
@@ -2491,6 +2502,7 @@ window.submitDeliveryRequest = async function(){
       destinationLatitude:dest.latitude,destinationLongitude:dest.longitude,
       weightKg:num('deliveryWeightKg'),lengthCm:num('deliveryLengthCm'),widthCm:num('deliveryWidthCm'),
       heightCm:num('deliveryHeightCm'),vehicleRequirement:num('deliveryVehicle'),
+      senderName:num('deliverySenderName'),senderPhone:num('deliverySenderPhone'),recipientName:num('deliveryRecipientName'),recipientPhone:num('deliveryRecipientPhone'),handoffInstructions:num('deliveryHandoff'),
       notes:'Tipo de encomenda: '+(num('deliveryPackageType')||'Pacote comum')+'\\n'+(num('deliveryNotes')||'')
     }});
     if(error) throw error;
