@@ -5398,12 +5398,12 @@ function stopSlideTimer() {
 document.addEventListener('visibilitychange', () => document.hidden ? stopSlideTimer() : startSlideTimer());
 startSlideTimer();
 
-bootstrapChamo();
-// A abertura acompanha a inicialização e não prende o usuário por seis segundos.
+// Inicia o prazo da abertura imediatamente, sem depender da resposta da sessão/Supabase.
 window.setTimeout(() => {
     const splash = document.getElementById('chamo-splash');
     if (splash) splash.classList.add('is-gone');
 }, 6000);
+bootstrapChamo();
 </script>
 
 </body>
