@@ -19,7 +19,7 @@
 <div class="field"><label for="length">Comprimento (cm)</label><input id="length" type="number" min=".1" placeholder="40"></div>
 <div class="field"><label for="width">Largura (cm)</label><input id="width" type="number" min=".1" placeholder="30"></div>
 <div class="field"><label for="height">Altura (cm)</label><input id="height" type="number" min=".1" placeholder="20"></div>
-<div class="field"><label for="vehicle">Veículo necessário</label><select id="vehicle"><option value="qualquer">A definir pelo Chamô</option><option value="moto">Moto</option><option value="carro">Carro</option><option value="utilitario">Utilitário</option><option value="van">Van</option></select></div>
+<div class="field"><label for="vehicle">Veículo necessário</label><select id="vehicle"><option value="qualquer">A definir pelo Chamô</option><option value="bike">Bicicleta — R$ 7,00 fixos</option><option value="moto">Moto</option><option value="carro">Carro</option><option value="utilitario">Utilitário</option><option value="van">Van</option></select></div>
 <div class="field full"><label for="notes">O que será enviado / cuidados especiais</label><textarea id="notes" placeholder="Descreva o objeto e cuidados necessários."></textarea></div>
 </div></section>
 <section class="card"><div class="head"><span class="step">2</span><div><h2>Retirada</h2><p>Endereço e contato de quem entrega a encomenda.</p></div></div>
@@ -39,15 +39,15 @@
 <div class="mapbox"><div id="map"></div></div><div class="mapstatus" id="mapStatus">Aguardando sua localização ou seleção dos pontos.</div><p class="maphint">O endereço digitado e o ponto marcado precisam corresponder. O sistema calcula a rota real entre as coordenadas escolhidas.</p>
 <div class="actions"><button class="btn secondary" id="gpsBtn" type="button">Usar GPS na retirada</button><button class="btn secondary" id="resetPins" type="button">Limpar pontos do mapa</button></div>
 </section>
-<section class="card"><div class="head"><span class="step">5</span><div><h2>Publicar solicitação</h2><p>O Chamô calcula a rota e registra a solicitação real.</p></div></div><button class="btn" id="submitBtn" type="button" style="width:100%">Calcular rota e publicar entrega</button><p class="maphint">Tarifa-base vigente: R$ 5,00 por km. A comissão do Chamô é 10% do total e 90% são destinados ao profissional, antes de eventuais tarifas do meio de pagamento.</p></section>
-<section class="card"><div class="head"><span class="step">↻</span><div><h2>Minhas entregas</h2><p>Solicitações reais vinculadas à sua conta.</p></div></div><div id="myRequests"><span class="maphint">Carregando solicitações...</span></div></section>
+<section class="card"><div class="head"><span class="step">5</span><div><h2>Publicar solicitação</h2><p>O Chamô calcula a rota e registra a solicitação real.</p></div></div><button class="btn" id="submitBtn" type="button" style="width:100%">Calcular rota e publicar entrega</button><p class="maphint">Bicicleta: R$ 7,00 fixos por entrega, sem cobrança por km, peso ou volume. Moto e veículos maiores: R$ 5,00 por km. A comissão do Chamô é 10% do total e 90% são destinados ao profissional, antes de eventuais tarifas do meio de pagamento.</p></section>
+<section class="card hidden" id="trackingCard"><div class="head"><span class="step">GPS</span><div><h2>Acompanhe seu motoboy</h2><p id="trackingStatus">Procurando profissional próximo...</p></div></div><div class="line"><span>Tempo para encontrar</span><b id="searchEta">Calculando...</b></div><div class="line"><span>Chegada para retirada</span><b id="pickupEta">Aguardando aceite</b></div><div class="mapbox" style="height:260px;margin-top:12px"><div id="trackingMap"></div></div><div id="providerDetails" class="notice">Estamos buscando profissionais reais que estejam online e compartilhando GPS.</div></section><section class="card"><div class="head"><span class="step">↻</span><div><h2>Minhas entregas</h2><p>Solicitações reais vinculadas à sua conta.</p></div></div><div id="myRequests"><span class="maphint">Carregando solicitações...</span></div></section>
 </main>
 <aside class="summary"><section class="card"><div class="head"><span class="step">✓</span><div><h2>Resumo</h2><p>Dados atualizados conforme o formulário.</p></div></div>
 <div class="line"><span>Encomenda</span><b id="sumType">Pacote comum</b></div><div class="line"><span>Peso</span><b id="sumWeight">—</b></div><div class="line"><span>Retirada</span><b id="sumPickup">—</b></div><div class="line"><span>Entrega para</span><b id="sumRecipient">—</b></div><div class="line"><span>Destino</span><b id="sumDestination">—</b></div><div class="line"><span>Deixar com</span><b id="sumHandoff">—</b></div>
 <div class="notice" id="authNotice">Conectando à conta Chamô...</div></section></aside></div><div class="footer">CHAMÔ • Página independente integrada ao banco oficial</div></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.57.0"></script><script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script><script src="/config.js"></script>
 <script>
-const $=id=>document.getElementById(id);const config=window.CHAMO_CONFIG||{};let sb=null,user=null,map=null,pickup=null,destination=null,markers={pickup:null,destination:null},userLocation=null;
+const $=id=>document.getElementById(id);const config=window.CHAMO_CONFIG||{};let sb=null,user=null,map=null,pickup=null,destination=null,markers={pickup:null,destination:null},userLocation=null,trackingMap=null,trackingRequestId=null,trackingStartedAt=null,trackingTimer=null,nearbyMarkers=[];
 function alertBox(message,error=false){const el=$('pageAlert');el.textContent=message;el.classList.remove('hidden','error');if(error)el.classList.add('error');el.scrollIntoView({behavior:'smooth',block:'nearest'});}
 function clearAlert(){$('pageAlert').classList.add('hidden')}
 function text(id,v){$(id).textContent=v||'—'}
@@ -58,9 +58,56 @@ function initMap(){map=L.map('map').setView([-15.78,-47.93],5);L.tileLayer('http
 function setGps(){if(!navigator.geolocation){alertBox('GPS não está disponível neste navegador.',true);return} $('gpsBtn').disabled=true;navigator.geolocation.getCurrentPosition(pos=>{userLocation={lat:pos.coords.latitude,lon:pos.coords.longitude};map.setView([userLocation.lat,userLocation.lon],16);setPin('pickup',L.latLng(userLocation.lat,userLocation.lon));$('gpsBtn').disabled=false;},err=>{alertBox('Não foi possível acessar o GPS. Autorize a localização no navegador.',true);$('gpsBtn').disabled=false;},{enableHighAccuracy:true,timeout:15000,maximumAge:20000});}
 function resetPins(){pickup=null;destination=null;Object.values(markers).forEach(m=>m&&map.removeLayer(m));markers={pickup:null,destination:null};$('mapStatus').textContent='Pontos removidos. Marque coleta e destino novamente.'}
 function valid(){const ids=['pickupAddress','senderName','senderPhone','destinationAddress','recipientName','recipientPhone','handoff'];for(const id of ids)if(!$(id).value.trim()){$(id).focus();throw new Error('Preencha os endereços e todos os dados de contato e recebimento.')}if(!pickup||!destination)throw new Error('Marque a retirada e o destino no mapa.')}
-async function publish(){clearAlert();try{if(!user)throw new Error('Entre na sua conta Chamô antes de publicar uma entrega.');valid();const b=$('submitBtn');b.disabled=true;b.textContent='Calculando rota e salvando...';const body={pickupAddress:$('pickupAddress').value.trim(),destinationAddress:$('destinationAddress').value.trim(),pickupLatitude:pickup.latitude,pickupLongitude:pickup.longitude,destinationLatitude:destination.latitude,destinationLongitude:destination.longitude,title:$('packageType').value,weightKg:$('weight').value||null,lengthCm:$('length').value||null,widthCm:$('width').value||null,heightCm:$('height').value||null,vehicleRequirement:$('vehicle').value,notes:'Tipo: '+$('packageType').value+'\n'+$('notes').value.trim(),senderName:$('senderName').value.trim(),senderPhone:$('senderPhone').value.trim(),recipientName:$('recipientName').value.trim(),recipientPhone:$('recipientPhone').value.trim(),handoffInstructions:$('handoff').value.trim()};const {data,error}=await sb.functions.invoke('create-delivery-request',{body});if(error)throw error;if(!data?.ok)throw new Error(data?.error||'Não foi possível registrar a entrega.');alertBox('Entrega registrada no banco do Chamô. Distância: '+Number(data.distanceKm).toFixed(2).replace('.',',')+' km · Total: '+(data.priceCents/100).toLocaleString('pt-BR',{style:'currency',currency:'BRL'}));resetPins();await loadMyRequests();}catch(e){alertBox(e.message||'Falha ao publicar a entrega.',true)}finally{$('submitBtn').disabled=false;$('submitBtn').textContent='Calcular rota e publicar entrega'}}
+async function publish(){clearAlert();try{if(!user)throw new Error('Entre na sua conta Chamô antes de publicar uma entrega.');valid();const b=$('submitBtn');b.disabled=true;b.textContent='Calculando rota e salvando...';const body={pickupAddress:$('pickupAddress').value.trim(),destinationAddress:$('destinationAddress').value.trim(),pickupLatitude:pickup.latitude,pickupLongitude:pickup.longitude,destinationLatitude:destination.latitude,destinationLongitude:destination.longitude,title:$('packageType').value,weightKg:$('weight').value||null,lengthCm:$('length').value||null,widthCm:$('width').value||null,heightCm:$('height').value||null,vehicleRequirement:$('vehicle').value,notes:'Tipo: '+$('packageType').value+'\n'+$('notes').value.trim(),senderName:$('senderName').value.trim(),senderPhone:$('senderPhone').value.trim(),recipientName:$('recipientName').value.trim(),recipientPhone:$('recipientPhone').value.trim(),handoffInstructions:$('handoff').value.trim()};const {data,error}=await sb.functions.invoke('create-delivery-request',{body});if(error)throw error;if(!data?.ok)throw new Error(data?.error||'Não foi possível registrar a entrega.');alertBox('Entrega registrada no banco do Chamô. Distância: '+Number(data.distanceKm).toFixed(2).replace('.',',')+' km · Total: '+(data.priceCents/100).toLocaleString('pt-BR',{style:'currency',currency:'BRL'}));resetPins();await loadMyRequests();startDeliveryTracking(data.request.id);}catch(e){alertBox(e.message||'Falha ao publicar a entrega.',true)}finally{$('submitBtn').disabled=false;$('submitBtn').textContent='Calcular rota e publicar entrega'}}
 async function loadMyRequests(){if(!user)return;const {data,error}=await sb.from('service_requests').select('id,service_title,status,service_address,destination_address,delivery_distance_km,price_cents,created_at,provider_id,delivery_sender_name,delivery_recipient_name').eq('requester_id',user.id).eq('request_type','delivery').order('created_at',{ascending:false}).limit(20);if(error){$('myRequests').textContent='Não foi possível carregar suas entregas.';return}if(!data?.length){$('myRequests').innerHTML='<span class="maphint">Você ainda não possui solicitações de entrega.</span>';return}$('myRequests').innerHTML=data.map(r=>'<div class="request"><strong>'+escapeHtml(r.service_title||'Entrega')+'</strong><span class="status"> · '+escapeHtml(r.status)+'</span><small>Retirada: '+escapeHtml(r.service_address)+'<br>Destino: '+escapeHtml(r.destination_address||'')+'<br>Recebedor: '+escapeHtml(r.delivery_recipient_name||'')+' · '+(Number(r.delivery_distance_km||0).toFixed(1).replace('.',',')+' km')+' · '+(Number(r.price_cents||0)/100).toLocaleString('pt-BR',{style:'currency',currency:'BRL'})+'</small></div>').join('')}
 function escapeHtml(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+
+function startDeliveryTracking(id){
+ trackingRequestId=id;trackingStartedAt=Date.now();$('trackingCard').classList.remove('hidden');
+ if(trackingTimer)clearInterval(trackingTimer);
+ if(trackingMap)trackingMap.remove();
+ trackingMap=L.map('trackingMap').setView([pickup?.latitude||-21.76,pickup?.longitude||-43.35],13);
+ L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png',{maxZoom:19,attribution:'© OpenStreetMap © CARTO'}).addTo(trackingMap);
+ if(pickup)L.marker([pickup.latitude,pickup.longitude]).addTo(trackingMap).bindPopup('Local de retirada');
+ trackingTimer=setInterval(refreshDeliveryTracking,5000);refreshDeliveryTracking();
+ $('trackingCard').scrollIntoView({behavior:'smooth',block:'start'});
+}
+async function refreshDeliveryTracking(){
+ if(!trackingRequestId||!user)return;
+ try{
+  const [{data:near,error:nearErr},{data:track,error:trackErr}]=await Promise.all([
+   sb.rpc('get_nearby_delivery_professionals',{p_request_id:trackingRequestId}),
+   sb.rpc('get_delivery_tracking',{p_request_id:trackingRequestId})
+  ]);
+  if(nearErr)throw nearErr;if(trackErr)throw trackErr;
+  const t=Array.isArray(track)?track[0]:track;
+  const elapsed=Math.max(0,Math.floor((Date.now()-trackingStartedAt)/60000));
+  $('searchEta').textContent=t?.provider_name?'Motoboy encontrado':(near?.length?'Profissionais próximos: '+near.length:'Buscando profissionais...');
+  if(!t?.provider_name){
+   $('trackingStatus').textContent='Procurando motoboy disponível perto da retirada';
+   $('pickupEta').textContent='Será calculado após o aceite';
+   $('providerDetails').textContent='Busca em andamento há '+elapsed+' min. Os pontos do mapa representam profissionais online em localização aproximada.';
+  }else{
+   $('trackingStatus').textContent='Motoboy encontrado · entrega em preparação';
+   $('pickupEta').textContent='Calculando rota até a retirada...';
+   $('providerDetails').innerHTML='<b>'+escapeHtml(t.provider_name)+'</b><br>Veículo: '+escapeHtml(t.vehicle_type||'Não informado')+' '+escapeHtml(t.vehicle_model||'')+'<br>Placa: '+escapeHtml(t.vehicle_plate||'Aguardando cadastro')+'<br><small>Localização atualizada: '+(t.location_updated_at?new Date(t.location_updated_at).toLocaleTimeString('pt-BR'):'sem sinal recente')+'</small>';
+   if(t.provider_latitude&&t.provider_longitude){
+    const ll=[t.provider_latitude,t.provider_longitude];
+    if(window.__providerPin)trackingMap.removeLayer(window.__providerPin);
+    window.__providerPin=L.marker(ll).addTo(trackingMap).bindPopup('Seu motoboy');
+    if(t.pickup_latitude&&t.pickup_longitude){
+     const url='https://router.project-osrm.org/route/v1/driving/'+t.provider_longitude+','+t.provider_latitude+';'+t.pickup_longitude+','+t.pickup_latitude+'?overview=false';
+     const rr=await fetch(url);const rd=await rr.json();const mins=rd.routes?.[0]?.duration?Math.max(1,Math.round(rd.routes[0].duration/60)):null;
+     $('pickupEta').textContent=mins?mins+' min até a retirada':'Rota indisponível';
+     trackingMap.fitBounds([ll,[t.pickup_latitude,t.pickup_longitude]],{padding:[24,24]});
+    }
+   }
+   if(t.request_status==='concluido'||t.request_status==='cancelado'){clearInterval(trackingTimer);trackingTimer=null;}
+  }
+  nearbyMarkers.forEach(m=>trackingMap.removeLayer(m));nearbyMarkers=[];
+  if(!t?.provider_name)(near||[]).forEach((p,i)=>{const m=L.circleMarker([p.latitude,p.longitude],{radius:7,color:'#2878f0',fillColor:'#2878f0',fillOpacity:.8}).addTo(trackingMap).bindPopup('Profissional online · '+p.distance_km+' km da retirada');nearbyMarkers.push(m)});
+ }catch(e){$('trackingStatus').textContent='Atualizando rastreamento...';$('providerDetails').textContent=e.message||'Aguardando dados de localização.'}
+}
 async function boot(){initMap();if(!config.url||!config.anonKey){$('authAlert').textContent='Configuração do Chamô indisponível.';$('authAlert').classList.remove('hidden');return}sb=window.supabase.createClient(config.url,config.anonKey);const {data:{session}}=await sb.auth.getSession();if(!session){$('authAlert').innerHTML='Para usar esta página, primeiro entre na sua conta pelo <a href="/" style="color:#f4d78e">aplicativo Chamô</a>. Depois, volte para esta página.';$('authAlert').classList.remove('hidden');$('authNotice').textContent='Aguardando autenticação';$('submitBtn').disabled=true;return}user=session.user;$('authNotice').textContent='Conectado à conta Chamô';$('authNotice').style.color='var(--green)';$('authAlert').classList.add('hidden');await loadMyRequests();sb.auth.onAuthStateChange((_event,s)=>{user=s?.user||null;if(!user){$('authNotice').textContent='Sessão encerrada. Entre novamente no aplicativo.';$('submitBtn').disabled=true}})}
 $('gpsBtn').addEventListener('click',setGps);$('resetPins').addEventListener('click',resetPins);$('submitBtn').addEventListener('click',publish);boot();
 </script></body></html>
