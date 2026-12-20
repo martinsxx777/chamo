@@ -2271,7 +2271,7 @@ window.previewProfessionalAdvance = function(){
   const score=state.professionalWalletSummary?.score||0;
   const feeRate=score>=100?0:.0299;
   const grossCents=Math.round(amount*100);
-  const feeCents=Math.ceil(grossCents*feeRate);
+  const feeCents=Math.round(grossCents*feeRate);
   const feeEl=document.getElementById('advanceFeePreview'),netEl=document.getElementById('advanceNetPreview');
   if(feeEl)feeEl.textContent=walletMoney(feeCents);
   if(netEl)netEl.textContent=walletMoney(Math.max(0,grossCents-feeCents));
