@@ -1445,6 +1445,7 @@ let state = {
     payoutDestination: {},
     payoutHistory: [],
     adminPayouts: [],
+    adminBalances: [],
     adminPayoutsLoading: false,
     professionalWalletSummary: null,
     professionalWalletLoading: false,
@@ -3865,38 +3866,83 @@ window.loadNearbyMarketplace=async function(forceGps=false){
 };
 function renderAdminPayoutsScreen(){
  const rows=state.adminPayouts||[];
+ const balances=state.adminBalances||[];
  return `
   ${renderScreenHeader('Painel administrativo · repasses',"goToScreen('menu')")}
   <div class="scroll-area px-5 pb-5">
    <section class="wallet-panel">
-    <h3 style="color:#fff;font-size:17px;font-weight:800">Pagamentos manuais aos profissionais</h3>
-    <p class="delivery-muted mt-1">Confira o valor líquido e a chave Pix ou conta bancária cadastrada. Faça a transferência pela sua conta e só então registre o comprovante abaixo.</p>
-    <button class="wallet-action primary mt-3" style="width:100%" onclick="loadAdminPayouts()"><i class="fas fa-rotate"></i> Atualizar solicitações</button>
-    ${state.adminPayoutsLoading?'<p class="delivery-muted mt-3">Carregando...</p>':rows.length?rows.map(r=>`
+    <h3 style="color:#fff;font-size:17px;font-weight:800">Repasses manuais aos profissionais</h3>
+    <p class="delivery-muted mt-1">Confira a chave Pix ou os dados bancários cadastrados. Faça a transferência pela sua conta e só depois registre o comprovante no Chamô.</p>
+    <button class="wallet-action primary mt-3" style="width:100%" onclick="loadAdminPayouts()"><i class="fas fa-rotate"></i> Atualizar painel</button>
+   </section>
+   <section class="wallet-panel mt-3">
+    <h3 style="color:#fff;font-size:16px;font-weight:800">Solicitações aguardando pagamento</h3>
+    ${rows.length?rows.map(r=>`
      <article class="delivery-card mt-3">
       <div class="flex justify-between"><strong style="color:#fff">${esc(r.professional_name||'Profissional')}</strong><span class="delivery-muted">${r.payout_type==='manual_anticipation'?'Antecipação':'Repasse normal'}</span></div>
-      <div class="flex justify-between mt-2"><span class="delivery-muted">Valor bruto</span><strong style="color:#fff">${walletMoney(r.gross_cents)}</strong></div>
+      <div class="flex justify-between mt-2"><span class="delivery-muted">Bruto</span><strong style="color:#fff">${walletMoney(r.gross_cents)}</strong></div>
       <div class="flex justify-between mt-1"><span class="delivery-muted">Taxa</span><strong style="color:#fff">${walletMoney(r.fee_cents)}</strong></div>
       <div class="flex justify-between mt-1"><span class="delivery-muted">Transferir</span><strong style="color:#3ecf86;font-size:18px">${walletMoney(r.net_cents)}</strong></div>
-      <div class="divider my-3"></div>
-      <p class="delivery-muted"><strong style="color:#fff">Titular:</strong> ${esc(r.account_holder_name||'—')} · CPF/CNPJ ${esc(r.holder_document||'—')}</p>
+      <p class="delivery-muted mt-2">Titular: ${esc(r.account_holder_name||'—')} · CPF/CNPJ ${esc(r.holder_document||'—')}</p>
       ${r.pix_key?'<p class="delivery-muted mt-2"><strong style="color:#fff">Pix ('+esc(r.pix_key_type||'chave')+'):</strong> '+esc(r.pix_key)+'</p>':''}
       ${r.account_number?'<p class="delivery-muted mt-2"><strong style="color:#fff">Banco:</strong> '+esc(r.bank_name||'')+' ('+esc(r.bank_code||'')+') · Agência '+esc(r.agency||'')+'-'+esc(r.agency_digit||'')+' · Conta '+esc(r.account_number||'')+'-'+esc(r.account_digit||'')+' · '+esc(r.account_type||'')+'</p>':''}
-      <label class="delivery-muted block mt-3">Identificador / comprovante da transferência</label>
-      <input class="delivery-field" id="manualPayoutRef-${r.request_id}" placeholder="ID Pix, NSU ou referência bancária" />
-      <label class="delivery-muted block mt-2">Observação (opcional)</label>
-      <input class="delivery-field" id="manualPayoutNote-${r.request_id}" placeholder="Observação interna" />
-      <button class="wallet-action primary mt-3" style="width:100%" onclick="markManualPayoutPaid('${r.request_id}')"><i class="fas fa-check-circle"></i> Confirmar que transferi</button>
-     </article>`).join(''):'<p class="delivery-muted mt-3">Nenhuma solicitação pendente de pagamento manual.</p>'}
+      <label class="delivery-muted block mt-3">Identificador / comprovante da transferência</label><input class="delivery-field" id="manualPayoutRef-${r.request_id}" placeholder="ID Pix, NSU ou referência bancária" />
+      <label class="delivery-muted block mt-2">Observação</label><input class="delivery-field" id="manualPayoutNote-${r.request_id}" placeholder="Opcional" />
+      <button class="wallet-action primary mt-3" style="width:100%" onclick="markManualPayoutPaid('${r.request_id}')"><i class="fas fa-check-circle"></i> Confirmar transferência realizada</button>
+     </article>`).join(''):'<p class="delivery-muted mt-2">Nenhuma solicitação pendente.</p>'}
+   </section>
+   <section class="wallet-panel mt-3">
+    <h3 style="color:#fff;font-size:16px;font-weight:800">Saldos de todos os profissionais</h3>
+    <p class="delivery-muted mt-1">Você também pode realizar o repasse diretamente por aqui, sem aguardar uma solicitação do profissional.</p>
+    ${balances.length?balances.map(r=>`
+     <article class="delivery-card mt-3">
+      <strong style="color:#fff">${esc(r.professional_name||'Profissional')}</strong>
+      <div class="flex justify-between mt-2"><span class="delivery-muted">Disponível</span><strong style="color:#3ecf86">${walletMoney(r.available_cents)}</strong></div>
+      <div class="flex justify-between mt-1"><span class="delivery-muted">A liberar (7 dias)</span><strong style="color:#fff">${walletMoney(r.held_cents)}</strong></div>
+      <div class="flex justify-between mt-1"><span class="delivery-muted">Reservado</span><strong style="color:#fff">${walletMoney(r.reserved_cents)}</strong></div>
+      <p class="delivery-muted mt-2">Titular: ${esc(r.account_holder_name||'Dados de recebimento não cadastrados')} · CPF/CNPJ ${esc(r.holder_document||'—')}</p>
+      ${r.pix_key?'<p class="delivery-muted mt-2"><strong style="color:#fff">Pix ('+esc(r.pix_key_type||'chave')+'):</strong> '+esc(r.pix_key)+'</p>':''}
+      ${r.account_number?'<p class="delivery-muted mt-2"><strong style="color:#fff">Banco:</strong> '+esc(r.bank_name||'')+' ('+esc(r.bank_code||'')+') · Agência '+esc(r.agency||'')+'-'+esc(r.agency_digit||'')+' · Conta '+esc(r.account_number||'')+'-'+esc(r.account_digit||'')+' · '+esc(r.account_type||'')+'</p>':''}
+      ${!r.pix_key&&!r.account_number?'<p class="delivery-muted mt-2">O profissional precisa cadastrar os dados de recebimento.</p>':''}
+      <label class="delivery-muted block mt-3">Valor bruto a transferir (R$)</label><input class="delivery-field" id="adminAmount-${r.professional_id}" type="number" min="1" step="0.01" max="${(Number(r.available_cents||0)+Number(r.held_cents||0))/100}" placeholder="Ex.: 250,00" />
+      <label class="flex items-center gap-2 mt-2" style="color:#ddd;font-size:12px"><input type="checkbox" id="adminAnticipate-${r.professional_id}" /> Incluir saldo ainda no prazo de 7 dias (antecipação)</label>
+      <label class="delivery-muted block mt-2">Comprovante / referência</label><input class="delivery-field" id="adminReference-${r.professional_id}" placeholder="ID Pix ou referência bancária" />
+      <label class="delivery-muted block mt-2">Observação</label><input class="delivery-field" id="adminNote-${r.professional_id}" placeholder="Opcional" />
+      <button class="wallet-action primary mt-3" style="width:100%" onclick="adminRecordProfessionalPayout('${r.professional_id}')"><i class="fas fa-money-bill-transfer"></i> Registrar pagamento manual</button>
+     </article>`).join(''):'<p class="delivery-muted mt-2">Ainda não há recebíveis de profissionais no sistema.</p>'}
    </section>
   </div>`;
 }
 window.loadAdminPayouts=async function(){
  if(!SERVIMAIS_CLOUD_ENABLED||!state.user?.isAdmin)return;
  state.adminPayoutsLoading=true;
- try{const {data,error}=await servimaisSupabase.rpc('admin_list_manual_payouts');if(error)throw error;state.adminPayouts=Array.isArray(data)?data:[];}
- catch(e){console.error('Painel de repasses:',e);alert(e.message||'Não foi possível carregar os repasses.');}
+ try{
+  const [pending,balances]=await Promise.all([
+   servimaisSupabase.rpc('admin_list_manual_payouts'),
+   servimaisSupabase.rpc('admin_list_professional_balances')
+  ]);
+  if(pending.error)throw pending.error;if(balances.error)throw balances.error;
+  state.adminPayouts=Array.isArray(pending.data)?pending.data:[];
+  state.adminBalances=Array.isArray(balances.data)?balances.data:[];
+ }catch(e){console.error('Painel de repasses:',e);alert(e.message||'Não foi possível carregar os repasses.');}
  finally{state.adminPayoutsLoading=false;if(state.screen==='admin-payouts')render();}
+};
+window.adminRecordProfessionalPayout=async function(id){
+ const amount=Math.round(Number(document.getElementById('adminAmount-'+id)?.value||0)*100);
+ const anticipate=!!document.getElementById('adminAnticipate-'+id)?.checked;
+ const reference=document.getElementById('adminReference-'+id)?.value?.trim()||'';
+ const note=document.getElementById('adminNote-'+id)?.value?.trim()||'';
+ if(!amount){alert('Informe o valor bruto que foi transferido.');return;}
+ if(!reference){alert('Informe o identificador do Pix ou da transferência.');return;}
+ if(!confirm('Confirma que você já transferiu este valor para o profissional?'))return;
+ try{
+  const {data,error}=await servimaisSupabase.rpc('admin_record_manual_payout',{
+   p_professional_id:id,p_amount_cents:amount,p_anticipate:anticipate,p_payment_reference:reference,p_note:note||null
+  });
+  if(error)throw error;
+  alert('Pagamento manual registrado. Valor líquido: '+walletMoney(data.net_cents));
+  await loadAdminPayouts();
+ }catch(e){alert(e.message||'Não foi possível registrar o repasse.');}
 };
 window.markManualPayoutPaid=async function(id){
  const reference=document.getElementById('manualPayoutRef-'+id)?.value?.trim()||'';
