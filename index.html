@@ -3809,7 +3809,6 @@ function renderAppMenu() {
 }
 
 function renderNearbyMarketplaceScreen(){
-  setTimeout(loadNearbyMarketplace,120);
   return `
    ${renderScreenHeader('Serviços próximos',"goToScreen('home')")}
    <div class="scroll-area px-5 pb-5">
@@ -3865,7 +3864,6 @@ window.loadNearbyMarketplace=async function(forceGps=false){
  }catch(e){if(list)list.innerHTML='<p class="delivery-muted">'+esc(e.message||'Não foi possível carregar o mapa.')+'</p>';if(count)count.textContent='—';}
 };
 function renderAdminPayoutsScreen(){
- setTimeout(loadAdminPayouts,100);
  const rows=state.adminPayouts||[];
  return `
   ${renderScreenHeader('Painel administrativo · repasses',"goToScreen('menu')")}
