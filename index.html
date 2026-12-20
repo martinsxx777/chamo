@@ -2224,7 +2224,7 @@ async function initChamoDeliveryTracking(requestId) {
     let entry=chamoTrackingMaps[requestId];
     if(!entry){
         const map=L.map(mapEl,{zoomControl:true,scrollWheelZoom:false}).setView([-21.76,-43.35],13);
-        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}).addTo(map);
+        L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png',{subdomains:'abcd',maxZoom:19,attribution:'© OpenStreetMap © CARTO'}).addTo(map);
         entry=chamoTrackingMaps[requestId]={map,markers:{},route:null,lastRouteKey:''};
         setTimeout(()=>map.invalidateSize(),180);
     } else { entry.map.invalidateSize(); }
