@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Chamô • Rastreamento de teste</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<style>
+:root{--yellow:#f7b817;--ink:#111318;--panel:#191c22;--muted:#aab1bd;--blue:#3b82f6}
+*{box-sizing:border-box}html,body{margin:0;height:100%;font-family:Inter,system-ui,-apple-system,Segoe UI,sans-serif;background:#0e1014;color:#fff}
+body{overflow:hidden}.app{height:100dvh;display:flex;flex-direction:column}.top{height:58px;flex:none;display:flex;align-items:center;justify-content:space-between;padding:0 16px;background:#101217;border-bottom:1px solid #ffffff12;z-index:500}
+.brand{font-size:20px;font-weight:900;letter-spacing:-.7px}.brand span{color:var(--yellow)}.demo{font-size:10px;font-weight:900;letter-spacing:.7px;color:#171717;background:var(--yellow);padding:7px 10px;border-radius:30px}
+.content{display:grid;grid-template-columns:minmax(300px,390px) 1fr;min-height:0;flex:1}.side{padding:16px;overflow:auto;background:#11141a;border-right:1px solid #ffffff12;z-index:400}
+h1{font-size:22px;line-height:1.15;margin:7px 0 5px}.sub{color:var(--muted);font-size:12px;line-height:1.5}.status{display:inline-flex;align-items:center;gap:7px;margin:12px 0 14px;padding:8px 11px;background:#183624;border:1px solid #2d7448;border-radius:30px;color:#9ef0b7;font-size:11px;font-weight:800}.dot{width:7px;height:7px;border-radius:50%;background:#4ade80;box-shadow:0 0 0 4px #4ade8022}
+.card{background:var(--panel);border:1px solid #ffffff12;border-radius:15px;padding:13px;margin:10px 0}.card-title{font-size:11px;text-transform:uppercase;letter-spacing:.7px;color:#9da5b1;font-weight:800;margin-bottom:10px}
+.person{display:flex;align-items:center;gap:11px}.avatar{width:42px;height:42px;display:grid;place-items:center;border-radius:50%;background:#303746;color:var(--yellow);font-weight:900;font-size:17px}.person strong{display:block;font-size:14px}.person small{display:block;color:var(--muted);font-size:11px;margin-top:3px}
+.route-row{display:grid;grid-template-columns:18px 1fr;gap:9px;margin:10px 0}.rail{display:flex;flex-direction:column;align-items:center}.pin{width:10px;height:10px;border-radius:50%;border:2px solid var(--yellow);margin-top:4px}.pin.end{border-color:#4ade80}.line{width:2px;flex:1;min-height:25px;background:#525b6a}.route-row strong{font-size:12px;display:block}.route-row small{font-size:10px;color:var(--muted);display:block;margin-top:4px}
+.progress-wrap{margin-top:12px}.progress-label{display:flex;justify-content:space-between;color:#cbd2dd;font-size:10px;margin-bottom:7px}.bar{height:7px;background:#343a45;border-radius:20px;overflow:hidden}.bar>i{display:block;height:100%;width:35%;background:var(--yellow);border-radius:20px;transition:width .2s}
+.controls{display:flex;gap:8px;margin-top:12px}.btn{border:0;border-radius:10px;padding:11px 12px;font-weight:800;font-size:11px;cursor:pointer}.primary{background:var(--yellow);color:#171717;flex:1}.secondary{background:#303642;color:white}
+.steps{display:grid;gap:9px}.step{display:flex;align-items:center;gap:9px;color:#727b89;font-size:11px}.step b{width:20px;height:20px;border:1px solid #4a5260;border-radius:50%;display:grid;place-items:center;font-size:10px}.step.done{color:#dce4ef}.step.done b{background:#245b39;border-color:#3c9b5e;color:#fff}
+.notice{font-size:10px;line-height:1.5;color:#e9c978;background:#302817;border:1px solid #5e4b21;padding:10px;border-radius:10px;margin-top:12px}
+#map{height:100%;min-height:300px;background:#252b34}.leaflet-container{background:#202833}.leaflet-control-attribution{font-size:9px!important}
+.courier-icon{width:40px;height:40px;border-radius:50%;background:#f7b817;border:3px solid white;display:grid;place-items:center;color:#171717;box-shadow:0 3px 15px #0008;font-size:18px}
+.map-tag{background:#111923;color:white;border:1px solid #ffffff33;border-radius:7px;padding:5px 8px;font-size:10px;font-weight:800;white-space:nowrap}
+.footer{font-size:9px;color:#78818f;text-align:center;padding:10px}
+@media(max-width:760px){.content{display:flex;flex-direction:column-reverse}.side{height:48%;max-height:48%;border-right:0;border-top:1px solid #ffffff12;padding:12px}.mapbox{height:52%;min-height:0}#map{height:100%;min-height:0}.top{height:52px}.card{padding:10px;margin:8px 0}h1{font-size:19px}.notice{margin-top:8px}}
+</style></head>
+<body><div class="app">
+<header class="top"><div class="brand">chamô<span>.</span></div><div class="demo">AMBIENTE DE TESTE</div></header>
+<main class="content">
+<aside class="side">
+<div class="sub">RASTREAMENTO DE ENTREGA</div><h1>Sua entrega está a caminho</h1><div class="sub">Pedido de demonstração • Juiz de Fora, MG</div>
+<div class="status"><i class="dot"></i><span id="statusText">Motoboy a caminho da coleta</span></div>
+<section class="card"><div class="card-title">Profissional de teste</div><div class="person"><div class="avatar">RT</div><div><strong>Rafael • Motoboy de teste</strong><small>Moto • Perfil fictício</small><small>Documentos: não verificados (simulação)</small></div></div></section>
+<section class="card"><div class="card-title">Trajeto da entrega</div>
+<div class="route-row"><div class="rail"><i class="pin"></i><i class="line"></i></div><div><strong>Local de coleta</strong><small>Praça Doutor João Penido (Praça da Estação), Centro</small></div></div>
+<div class="route-row"><div class="rail"><i class="pin end"></i></div><div><strong>Destino</strong><small>Rua Halfeld, 805, Centro, Juiz de Fora</small></div></div>
+<div class="progress-wrap"><div class="progress-label"><span>Progresso simulado</span><b id="percent">35%</b></div><div class="bar"><i id="bar"></i></div></div>
+<div class="controls"><button class="btn primary" id="toggle">Ⅱ Pausar simulação</button><button class="btn secondary" id="restart">↻ Reiniciar</button></div>
+</section>
+<section class="card"><div class="card-title">Etapas do pedido</div><div class="steps" id="steps">
+<div class="step done"><b>✓</b> Pedido criado</div><div class="step done"><b>✓</b> Motoboy designado (fictício)</div><div class="step"><b>3</b> A caminho da coleta</div><div class="step"><b>4</b> Em rota para o destino</div><div class="step"><b>5</b> Entrega concluída</div>
+</div></section>
+<div class="notice">Esta é uma simulação visual. O motoboy, o deslocamento e os documentos são fictícios. Nenhum profissional real foi chamado e nenhuma coleta será realizada.</div>
+<div class="footer">Pedido de teste: c50da3db-4dc3-4cfb-bf48-bdec679abad1</div>
+</aside><div class="mapbox"><div id="map"></div></div>
+</main></div>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+(function(){
+const start=[-21.7596,-43.3500],end=[-21.7590,-43.3480];let route=[start,end],progress=.35,playing=true,timer=null;
+const map=L.map('map',{zoomControl:true,scrollWheelZoom:false,dragging:true,touchZoom:true}).setView(start,16);
+L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png',{attribution:'© OpenStreetMap © CARTO',subdomains:'abcd',maxZoom:20}).addTo(map);
+const path=L.polyline(route,{color:'#3b82f6',weight:6,opacity:.9}).addTo(map);
+const pickup=L.marker(start).addTo(map).bindTooltip('Coleta',{permanent:true,direction:'top',className:'map-tag'});
+const destination=L.marker(end).addTo(map).bindTooltip('Destino',{permanent:true,direction:'top',className:'map-tag'});
+const bike=L.marker(start,{icon:L.divIcon({className:'',html:'<div class="courier-icon">🏍</div>',iconSize:[40,40],iconAnchor:[20,20]})}).addTo(map);
+function pointAt(p){const n=route.length-1,scaled=Math.max(0,Math.min(.999999,p))*n,i=Math.floor(scaled),f=scaled-i;return [route[i][0]+(route[i+1][0]-route[i][0])*f,route[i][1]+(route[i+1][1]-route[i][1])*f]}
+function update(){const pos=pointAt(progress);bike.setLatLng(pos);document.getElementById('percent').textContent=Math.round(progress*100)+'%';document.getElementById('bar').style.width=(progress*100)+'%';let status=progress<.18?'Motoboy confirmado':progress<.48?'Motoboy a caminho da coleta':progress<.58?'Chegou ao local de coleta':progress<.96?'Em rota para o destino':'Entrega concluída';document.getElementById('statusText').textContent=status;
+const stages=[progress>=0,progress>=.12,progress>=.2,progress>=.58,progress>=1];document.querySelectorAll('.step').forEach((el,i)=>{el.classList.toggle('done',stages[i]);el.querySelector('b').textContent=stages[i]?'✓':String(i+1)})}
+async function loadRoute(){try{const url='https://router.project-osrm.org/route/v1/driving/'+start[1]+','+start[0]+';'+end[1]+','+end[0]+'?overview=full&geometries=geojson';const r=await fetch(url);if(!r.ok)throw Error('route');const data=await r.json();if(data.routes?.[0]?.geometry?.coordinates?.length>2){route=data.routes[0].geometry.coordinates.map(c=>[c[1],c[0]]);path.setLatLngs(route);map.fitBounds(path.getBounds(),{padding:[45,45]})}}catch(e){path.setLatLngs(route)}update()}
+function tick(){if(!playing)return;progress=Math.min(1,progress+.0018);update();if(progress>=1){playing=false;document.getElementById('toggle').textContent='▶ Reproduzir novamente';clearInterval(timer)}}
+function startTimer(){clearInterval(timer);timer=setInterval(tick,650)}
+document.getElementById('toggle').onclick=()=>{if(progress>=1)progress=0;playing=!playing;document.getElementById('toggle').textContent=playing?'Ⅱ Pausar simulação':'▶ Continuar simulação';if(playing)startTimer();else clearInterval(timer);update()};
+document.getElementById('restart').onclick=()=>{progress=0;playing=true;document.getElementById('toggle').textContent='Ⅱ Pausar simulação';update();startTimer()};
+loadRoute().then(startTimer);setTimeout(()=>map.invalidateSize(),250);
+})();
+</script></body></html>
