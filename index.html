@@ -2128,6 +2128,8 @@ function initCustomerDeliveryMap() {
   window.__chamoCustomerMap=map;
   L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}).addTo(map);
   window.__chamoDeliveryMarkers={pickup:null,destination:null};
+  if(state.deliveryPins.pickup) window.__chamoDeliveryMarkers.pickup=L.marker([state.deliveryPins.pickup.latitude,state.deliveryPins.pickup.longitude]).addTo(map).bindPopup('Coleta');
+  if(state.deliveryPins.destination) window.__chamoDeliveryMarkers.destination=L.marker([state.deliveryPins.destination.latitude,state.deliveryPins.destination.longitude]).addTo(map).bindPopup('Destino');
   map.on('click',e=>{
     const point={latitude:e.latlng.lat,longitude:e.latlng.lng};
     if(!state.deliveryPins.pickup) {
@@ -2185,7 +2187,7 @@ function renderFreelancerPedidos() {
     if (!state.online) {
       html += `<div class="delivery-card"><strong style="color:#fff">Você está offline</strong><p class="delivery-muted mt-1">Ative o modo online para receber novas solicitações.</p></div>`;
     } else if (SERVIMAIS_CLOUD_ENABLED) {
-      const rows=state.providerRequests||[];
+      const rows=(state.providerRequests||[]).filter(r=>r.request_type!=='delivery'||r.provider_id===state.user?.id);
       if(!rows.length) html += `<div class="empty-state"><i class="fas fa-clipboard-check"></i><h4>Nenhum pedido real</h4><p>Quando um cliente publicar um pedido, ele aparecerá aqui.</p></div>`;
       rows.forEach(r=>{
         const delivery=r.request_type==='delivery';
