@@ -4249,11 +4249,7 @@ function render() {
         return;
     }
 
-    if (!state.locationGranted) {
-        container.innerHTML = renderLocationRequiredScreen();
-        if (!state.isLocating && !state.locationAttempted && navigator.onLine !== false) setTimeout(() => requestMandatoryLocation(), 250);
-        return;
-    }
+    // A localização não bloqueia a entrada no app; recursos de mapa podem solicitá-la quando necessários.
 
     if (state.profileId) {
         container.innerHTML = renderProfessionalProfile(state.profileId);
