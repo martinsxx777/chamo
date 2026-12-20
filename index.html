@@ -1292,6 +1292,34 @@ input::placeholder,textarea::placeholder { font-size:14px; }
 #authScroll .chamo-legal-note { font-size:12px; line-height:1.55; }
 @media(max-width:430px) { #authScroll { padding-left:16px!important; padding-right:16px!important; } #authScroll > div:first-child { padding:22px 13px 20px!important; } .nav-item { font-size:10.5px!important; } }
 
+
+/* Correção visual solicitada: GPS escuro/dourado, alternância legível e slides em bege/mel */
+.location-bar-wrapper .input-with-icon,
+.location-bar-wrapper .input-with-icon:focus-within {
+ background:linear-gradient(145deg,#21190F,#17120C)!important;
+ border:1px solid rgba(226,177,83,.72)!important;
+ box-shadow:inset 0 1px 2px rgba(0,0,0,.38),0 0 0 2px rgba(226,177,83,.10)!important;
+}
+.location-bar-wrapper .input-with-icon i { color:#E8BC68!important; }
+.location-bar-wrapper .input-with-icon input { color:#FFF4DE!important; }
+.location-bar-wrapper .input-with-icon input::placeholder { color:#D1B98E!important; opacity:1!important; }
+.location-bar-wrapper .location-btn { background:linear-gradient(145deg,#392A17,#241A0E)!important;border:1px solid #C9983D!important;color:#FFE0A0!important; }
+.location-bar-wrapper .location-btn.gps-active { background:linear-gradient(145deg,#FFE39A,#EAB94E)!important;color:#2A1B0C!important;border-color:#D5A13E!important; }
+#homeScroll .customer-welcome { background:linear-gradient(135deg,#F1E2C5,#E4CAA0)!important;border-color:rgba(126,85,35,.30)!important; }
+#homeScroll .customer-welcome h2 { color:#352414!important; }
+#homeScroll .customer-welcome p { color:#6A5132!important; }
+#homeScroll .customer-eyebrow { color:#865A1E!important; }
+#homeScroll .customer-welcome-icon { background:rgba(126,85,35,.12)!important;color:#80551B!important; }
+#homeScroll .slide-item i { color:#8A5B19!important; }
+#homeScroll .slide-item h3 { color:#352414!important; }
+#homeScroll .slide-item p { color:#62482A!important; }
+#homeScroll .slide-dots .slide-dot { background:rgba(88,58,24,.28)!important; }
+#homeScroll .slide-dots .slide-dot.active { background:#8C5C1B!important; }
+#homeScroll .slide-btn { background:rgba(74,48,19,.16)!important;color:#4B3218!important;border:1px solid rgba(74,48,19,.20)!important; }
+#homeScroll .private-tabs { background:rgba(35,25,14,.94)!important; }
+#homeScroll .private-tab { color:#F2E4C9!important; }
+#homeScroll .private-tab.active { background:linear-gradient(145deg,#FFE39A,#EAB94E)!important;color:#2A1B0C!important;border-color:#C18A2B!important; }
+
 </style>
 </head>
 <body>
@@ -1789,15 +1817,15 @@ function renderLocationBarWithButton(address) {
 
 function renderModePill(mode, canWork) {
     const contratarActive=mode==='contratar', trabalharActive=mode==='trabalhar';
-    const contratarColor=contratarActive?'#17130A':'#E0E5ED';
-    const trabalharColor=trabalharActive?'#17130A':(canWork?'#E0E5ED':'#8993A2');
-    const activeBg='linear-gradient(145deg,#FFE08A,#F7B817)';
+    const contratarColor=contratarActive?'#2A1B0C':'#5B452B';
+    const trabalharColor=trabalharActive?'#2A1B0C':'#5B452B';
+    const activeBg='linear-gradient(145deg,#FFE39A,#EAB94E)';
     const trabalharDisabled=!canWork?'disabled':'';
-    return `<div class="mx-5 mt-1 mb-2 flex rounded-full border shrink-0" style="background:#111A28;border-color:rgba(247,184,23,.42);padding:5px;box-shadow:inset 0 1px 3px rgba(0,0,0,.24);">
-        <button onclick="setMode('contratar')" aria-pressed="${contratarActive}" class="flex-1 flex items-center justify-center gap-2 rounded-full font-bold" style="color:${contratarColor};background:${contratarActive?activeBg:'transparent'};border:1px solid ${contratarActive?'#FFE08A':'transparent'};cursor:pointer;padding:13px 10px;font-size:15px;min-width:0;">
+    return `<div class="mx-5 mt-1 mb-2 flex rounded-full shrink-0" style="background:linear-gradient(145deg,#F4E8D0,#E9D6B3);border:1px solid rgba(126,85,35,.42);padding:5px;box-shadow:0 5px 16px rgba(0,0,0,.16);">
+        <button onclick="setMode('contratar')" aria-pressed="${contratarActive}" class="flex-1 flex items-center justify-center gap-2 rounded-full font-bold" style="color:${contratarColor};background:${contratarActive?activeBg:'#E8D8BC'};border:1px solid ${contratarActive?'#C18A2B':'rgba(126,85,35,.22)'};cursor:pointer;padding:13px 10px;font-size:15px;min-width:0;font-weight:850;text-shadow:none;">
             <i class="fas fa-search" style="font-size:16px;"></i> Contratar
         </button>
-        <button onclick="${canWork ? "setMode('trabalhar')" : ''}" ${trabalharDisabled} aria-pressed="${trabalharActive}" class="flex-1 flex items-center justify-center gap-2 rounded-full font-bold" style="color:${trabalharColor};background:${trabalharActive?activeBg:'transparent'};border:1px solid ${trabalharActive?'#FFE08A':'transparent'};cursor:${canWork?'pointer':'not-allowed'};padding:13px 10px;font-size:15px;min-width:0;">
+        <button onclick="${canWork ? "setMode('trabalhar')" : ''}" ${trabalharDisabled} aria-pressed="${trabalharActive}" class="flex-1 flex items-center justify-center gap-2 rounded-full font-bold" style="color:${trabalharColor};background:${trabalharActive?activeBg:'#E8D8BC'};border:1px solid ${trabalharActive?'#C18A2B':'rgba(126,85,35,.22)'};cursor:${canWork?'pointer':'not-allowed'};padding:13px 10px;font-size:15px;min-width:0;font-weight:850;text-shadow:none;">
             <i class="fas fa-briefcase" style="font-size:16px;"></i> Trabalhar
         </button>
     </div>`;
@@ -2554,7 +2582,7 @@ function renderHomeContratante() {
         ${renderTopBar("openAppMenu()", "showNotifications()")}
         ${renderLocationBarWithButton(state.address)}
         <div class="scroll-area pb-3" id="homeScroll">
-            <section class="customer-welcome"><div><span class="customer-eyebrow">CHAMÔ · FAST SERVICES</span><h2>O que você precisa hoje?</h2><p>Encontre serviços e entregas perto de você.</p></div><span class="customer-welcome-icon"><i class="fas fa-location-arrow"></i></span></section>
+            <section class="customer-welcome"><div><span class="customer-eyebrow">CHAMÔ · FAST SERVICES</span><h2>O que você precisa hoje?</h2><p>Escolha o que você precisa e encontre o profissional certo.</p></div><span class="customer-welcome-icon"><i class="fas fa-location-arrow"></i></span></section>
             ${renderSlides()}
             ${renderContratanteTabs()}
             ${renderContratanteTabContent()}
@@ -2629,7 +2657,7 @@ function renderSlides() {
     `).join('');
 
     return `
-        <div class="mx-5 rounded-2xl overflow-hidden relative" style="background:#2878F0;">
+        <div class="mx-5 rounded-2xl overflow-hidden relative" style="background:linear-gradient(135deg,#F3E3C3 0%,#E7C98E 52%,#D9B36B 100%);border:1px solid rgba(111,75,31,.22);box-shadow:0 10px 24px rgba(52,35,15,.14);">
             <div class="slide-container">
                 <div class="slide-track" id="slideTrack" style="transform:translateX(-${state.slideIndex * 100}%)">
                     ${slidesHtml}
