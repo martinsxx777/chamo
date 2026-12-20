@@ -4161,8 +4161,8 @@ async function loadChamôFeed() {
  try {
   const profile=await servimaisSupabase.from('profiles').select('full_name,avatar_url').eq('id',state.user.id).maybeSingle();
   if(!profile.error&&profile.data){state.user.avatar_url=profile.data.avatar_url||'';state.user.full_name=profile.data.full_name||state.user.full_name;}
-  const feedScore=await servimaisSupabase.from('users').select('feed_points').eq('id',state.user.id).maybeSingle();
-  if(!feedScore.error&&feedScore.data)state.user.feed_points=Number(feedScore.data.feed_points)||0;
+  const feedScore=await servimaisSupabase.from('chamo_feed_points').select('points').eq('user_id',state.user.id).maybeSingle();
+  if(!feedScore.error&&feedScore.data)state.user.feed_points=Number(feedScore.data.points)||0;
   const result=await servimaisSupabase.from('chamo_feed_posts').select('id,author_id,author_name,author_avatar_url,content,before_photo_path,after_photo_path,created_at').eq('status','published').eq('visibility','public').order('created_at',{ascending:false}).limit(50);
   if(result.error)throw result.error;
   const posts=result.data||[],ids=posts.map(p=>p.id);
