@@ -4338,6 +4338,27 @@ function renderAdminPayoutsScreen(){
      </article>`).join(''):'<p class="delivery-muted mt-2">Nenhuma solicitação pendente.</p>'}
    </section>
    <section class="wallet-panel mt-3">
+    <h3 style="color:#fff;font-size:16px;font-weight:800">Validação de veículos para entregas</h3>
+    <p class="delivery-muted mt-1">Confira identidade, CNH, CRLV e certidão de regularidade do Detran antes de liberar entregas motorizadas.</p>
+    ${(state.adminDeliveryVerifications||[]).length?(state.adminDeliveryVerifications||[]).map(v=>`
+      <article class="delivery-card mt-3">
+       <div class="flex justify-between gap-2"><strong style="color:#fff">${esc(v.full_name)}</strong><span class="badge badge-yellow">Aguardando análise</span></div>
+       <p class="delivery-muted mt-1">CPF: ${esc(v.cpf)} · CNH: ${esc(v.cnh_number)}</p>
+       <p class="delivery-muted mt-1">Veículo: ${esc(v.vehicle_type)} · ${esc(v.vehicle_model)} · Placa ${esc(v.vehicle_plate)}</p>
+       <div class="flex flex-wrap gap-2 mt-3">
+        <a class="wallet-action secondary" href="${v.identity_url||'#'}" target="_blank" rel="noopener">Identidade</a>
+        <a class="wallet-action secondary" href="${v.cnh_url||'#'}" target="_blank" rel="noopener">CNH</a>
+        <a class="wallet-action secondary" href="${v.crlv_url||'#'}" target="_blank" rel="noopener">CRLV</a>
+        <a class="wallet-action secondary" href="${v.regularity_url||'#'}" target="_blank" rel="noopener">Certidão Detran</a>
+       </div>
+       <label class="delivery-muted block mt-3">Observação / motivo de reprovação</label><textarea id="vehicleReviewNote-${v.id}" class="delivery-field" rows="2" maxlength="1000" placeholder="Registre o resultado da conferência"></textarea>
+       <div class="grid-cols-2 gap-2 mt-3">
+        <button class="wallet-action primary" onclick="adminReviewDeliveryVehicle('${v.id}','approved')"><i class="fas fa-check"></i> Aprovar</button>
+        <button class="wallet-action secondary" onclick="adminReviewDeliveryVehicle('${v.id}','rejected')"><i class="fas fa-times"></i> Reprovar</button>
+       </div>
+      </article>`).join(''):'<p class="delivery-muted mt-2">Nenhum cadastro aguardando análise.</p>'}
+   </section>
+   <section class="wallet-panel mt-3">
     <h3 style="color:#fff;font-size:16px;font-weight:800">Saldos de todos os profissionais</h3>
     <p class="delivery-muted mt-1">Você também pode realizar o repasse diretamente por aqui, sem aguardar uma solicitação do profissional.</p>
     ${balances.length?balances.map(r=>`
@@ -4363,15 +4384,35 @@ window.loadAdminPayouts=async function(){
  if(!SERVIMAIS_CLOUD_ENABLED||!state.user?.isAdmin)return;
  state.adminPayoutsLoading=true;
  try{
-  const [pending,balances]=await Promise.all([
+  const [pending,balances,vehicles]=await Promise.all([
    servimaisSupabase.rpc('admin_list_manual_payouts'),
-   servimaisSupabase.rpc('admin_list_professional_balances')
+   servimaisSupabase.rpc('admin_list_professional_balances'),
+   servimaisSupabase.rpc('admin_list_delivery_vehicle_verifications',{p_status:'pending'})
   ]);
-  if(pending.error)throw pending.error;if(balances.error)throw balances.error;
+  if(pending.error)throw pending.error;if(balances.error)throw balances.error;if(vehicles.error)throw vehicles.error;
   state.adminPayouts=Array.isArray(pending.data)?pending.data:[];
   state.adminBalances=Array.isArray(balances.data)?balances.data:[];
+  const verifications=Array.isArray(vehicles.data)?vehicles.data:[];
+  state.adminDeliveryVerifications=await Promise.all(verifications.map(async v=>{
+   const paths=[['identity_url',v.identity_document_path],['cnh_url',v.cnh_document_path],['crlv_url',v.crlv_document_path],['regularity_url',v.regularity_document_path]];
+   const urls={};
+   for(const [key,path] of paths){const {data}=await servimaisSupabase.storage.from('chamo-identity').createSignedUrl(path,300);urls[key]=data?.signedUrl||'';}
+   return {...v,...urls};
+  }));
  }catch(e){console.error('Painel de repasses:',e);alert(e.message||'Não foi possível carregar os repasses.');}
  finally{state.adminPayoutsLoading=false;if(state.screen==='admin-payouts')render();}
+};
+window.adminReviewDeliveryVehicle=async function(id,decision){
+ const note=document.getElementById('vehicleReviewNote-'+id)?.value?.trim()||'';
+ const action=decision==='approved'?'aprovar':'reprovar';
+ if(decision==='rejected'&&!note){alert('Informe o motivo da reprovação para orientar o profissional.');return;}
+ if(!confirm('Confirma '+action+' a documentação deste veículo?'))return;
+ try{
+  const {error}=await servimaisSupabase.rpc('admin_review_delivery_vehicle_verification',{p_verification_id:id,p_decision:decision,p_notes:note||null});
+  if(error)throw error;
+  alert(decision==='approved'?'Veículo aprovado. O profissional já poderá receber entregas desta modalidade.':'Documentação reprovada. O profissional continuará podendo usar as outras modalidades.');
+  await loadAdminPayouts();
+ }catch(e){alert(e.message||'Não foi possível atualizar a análise.');}
 };
 window.adminRecordProfessionalPayout=async function(id){
  const amount=Math.round(Number(document.getElementById('adminAmount-'+id)?.value||0)*100);
