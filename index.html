@@ -14,6 +14,14 @@
   .delivery-field{width:100%;background:#202024;color:#fff;border:1px solid rgba(247,184,23,.25);border-radius:10px;padding:11px;margin-top:5px}
   .delivery-muted{font-size:12px;color:#aaa;line-height:1.45}
   .delivery-card{background:#1b1b1f;border:1px solid rgba(247,184,23,.2);border-radius:12px;padding:12px;margin-top:10px}
+ .app-container,.screen,.scroll-area,#homeScroll,.tab-content{min-width:0;max-width:100%;overflow-x:hidden}
+ .wallet-panel,.delivery-card,.private-tabs,.private-tab{box-sizing:border-box;min-width:0;max-width:100%}
+ input,select,textarea,button{box-sizing:border-box;max-width:100%}
+ .grid-cols-2,.grid-cols-3{min-width:0}
+ .grid-cols-2>*,.grid-cols-3>*{min-width:0}
+ .delivery-field{min-width:0}
+ .private-tab{white-space:normal;overflow-wrap:anywhere}
+
 </style>
     <style>
         * {
@@ -1405,11 +1413,11 @@ let state = {
     notificationItems: [],
     notificationLoading: false,
     navigationStack: [],
-    chatMessages: {
-        1: [{ from: "them", text: "Chego em 15 minutos!" }, { from: "me", text: "Perfeito, te espero." }],
-        2: [{ from: "them", text: "Combinado, até amanhã." }],
-        3: [{ from: "them", text: "Como podemos ajudar?" }],
-    },
+    chatMessages: {},
+    chatConversations: [],
+    chatConversation: null,
+    chatChannel: null,
+    chatLoading: false,
     draft: "",
     authMode: "login",
     authName: "",
@@ -1992,6 +2000,7 @@ function renderFavoritosContent() {
 function renderFreelancerTabs() {
     const tabs = [
         { key: "pedidos", label: "Pedidos", icon: "fa-clipboard-list" },
+        { key: "mapa", label: "Mapa de serviços", icon: "fa-map-location-dot" },
         { key: "entregas", label: "Entregas", icon: "fa-box" },
         { key: "ganhos", label: "Carteira", icon: "fa-wallet" },
         { key: "perfil", label: "Perfil", icon: "fa-user-cog" },
@@ -2013,6 +2022,8 @@ function renderFreelancerTabContent() {
 
     if (tab === "pedidos") {
         html += renderFreelancerPedidos();
+    } else if (tab === "mapa") {
+        html += renderFreelancerMapTab();
     } else if (tab === "entregas") {
         html += renderFreelancerDeliveries();
     } else if (tab === "ganhos") {
@@ -2026,13 +2037,40 @@ function renderFreelancerTabContent() {
 }
 
 
+function renderFreelancerMapTab() {
+    setTimeout(() => loadNearbyMarketplace(), 160);
+    return `
+      <div class="px-5 pt-3 pb-4">
+        <section class="wallet-panel">
+          <div class="flex items-center justify-between mb-2">
+            <div><h3 style="font-size:17px;color:#fff;font-weight:800">Oportunidades em toda a região</h3><p class="delivery-muted">Entregas e serviços de todas as categorias, publicados por clientes reais.</p></div>
+            <i class="fas fa-map-location-dot" style="color:var(--yellow);font-size:22px"></i>
+          </div>
+          <label class="delivery-muted block mt-3">Categoria</label>
+          <select id="nearbyCategory" class="delivery-field" onchange="changeNearbyCategory(this.value)">
+            <option value="all" ${state.nearbyCategory==='all'?'selected':''}>Todas as categorias</option>
+            <option value="service" ${state.nearbyCategory==='service'?'selected':''}>Serviços em geral</option>
+            <option value="delivery" ${state.nearbyCategory==='delivery'?'selected':''}>Entregas</option>
+          </select>
+          <label class="delivery-muted block mt-3">Raio de busca</label>
+          <select id="nearbyRadius" class="delivery-field" onchange="changeNearbyRadius(this.value)">
+            ${[1,2,3,4,5,6,7,8,9,10,20,30,40,50,60,70,80].map(n=>`<option value="${n}" ${state.nearbyRadiusKm===n?'selected':''}>${n} km</option>`).join('')}
+          </select>
+          <button class="wallet-action primary mt-2" style="width:100%" onclick="loadNearbyMarketplace(true)"><i class="fas fa-location-crosshairs"></i> Atualizar minha localização</button>
+          <div id="nearbyMarketplaceMap" class="chamo-map mt-3"></div>
+          <div class="flex justify-between mt-4"><strong style="color:#fff">Serviços disponíveis</strong><span id="nearbyResultCount" class="delivery-muted">Buscando...</span></div>
+          <div id="nearbyMarketplaceList"><p class="delivery-muted mt-3">Carregando oportunidades reais...</p></div>
+        </section>
+      </div>`;
+}
+
 function renderFreelancerDeliveries() {
     setTimeout(() => loadDeliveryMarketplace(), 150);
     return `
       <div class="px-5 pt-3 pb-4">
         <section class="wallet-panel">
           <div class="flex items-center justify-between mb-2">
-            <div><h3 style="font-size:17px;color:#fff;font-weight:800">Mapa de entregas reais</h3><p class="delivery-muted">Pedidos publicados por clientes próximos</p></div>
+            <div><h3 style="font-size:17px;color:#fff;font-weight:800">Entregas disponíveis</h3><p class="delivery-muted">Solicitações de entrega publicadas por clientes próximos</p></div>
             <i class="fas fa-map-location-dot" style="color:var(--yellow);font-size:22px"></i>
           </div>
           <label class="delivery-muted">Raio de busca</label>
@@ -2040,7 +2078,7 @@ function renderFreelancerDeliveries() {
             ${[1,2,3,4,5,6,7,8,9,10,20,30,40,50,60,70,80].map(n=>`<option value="${n}" ${state.deliveryRadiusKm===n?'selected':''}>${n} km</option>`).join('')}
           </select>
           <button class="wallet-action primary mt-2" style="width:100%" onclick="loadDeliveryMarketplace(true)"><i class="fas fa-location-crosshairs"></i> Atualizar pelo meu GPS</button>
-          <div id="providerDeliveryMap" class="chamo-map mt-3"></div>
+          
           <div class="flex items-center justify-between mt-4"><strong style="color:#fff">Entregas disponíveis</strong><span id="deliveryResultCount" class="delivery-muted">Buscando...</span></div>
           <div id="providerDeliveryList"><p class="delivery-muted mt-3">Buscando pedidos reais na sua região...</p></div>
         </section>
@@ -2431,7 +2469,6 @@ function renderHomeContratante() {
         <div class="scroll-area pb-3" id="homeScroll">
             <div class="chamo-brand-hero chamo-brand-poster-fallback" role="img" aria-label="Chamô Fast Services — profissionais qualificados, atendimento rápido e serviços em um só lugar"><div class="chamo-poster-mark">C<span>⌂</span></div><strong>Chamô</strong><small>FAST SERVICES</small></div>
             ${renderSlides()}
-            <button class="wallet-panel mx-5 mt-4 mb-3" style="width:calc(100% - 40px);text-align:left;border:1px solid rgba(247,184,23,.35)" onclick="goToScreen('nearby')"><div class="flex items-center justify-between"><div><strong style="color:#fff;font-size:15px">Serviços perto de você</strong><p class="delivery-muted mt-1">Veja no mapa os pedidos da sua região e ajuste o raio de 1 a 80 km.</p></div><i class="fas fa-map-location-dot" style="font-size:26px;color:var(--yellow)"></i></div><span class="delivery-muted" style="display:inline-block;margin-top:9px;color:var(--yellow)">Abrir mapa de oportunidades <i class="fas fa-arrow-right"></i></span></button>
             ${renderContratanteTabs()}
             ${renderContratanteTabContent()}
         </div>
@@ -2987,55 +3024,42 @@ function renderFavoritosScreen() {
 
 function renderMensagensScreen() {
     if (state.openChat) {
-        const chat = chats.find(c => c.id === state.openChat);
-        const msgs = state.chatMessages[state.openChat] || [];
-        let msgsHtml = msgs.map(m => `
-            <div class="max-w-75 px-3-5 py-2-5 rounded-2xl text-13 ${m.from === 'me' ? 'self-end' : 'self-start'}" style="background:${m.from === 'me' ? '#2878F0' : '#19191C'};color:${m.from === 'me' ? '#141410' : '#fff'};">
-                ${m.text}
-            </div>
+        const conv=state.chatConversation;
+        const msgs=state.chatMessages[state.openChat]||[];
+        const msgsHtml=msgs.map(m=>`
+          <div class="max-w-75 px-3-5 py-2-5 rounded-2xl text-13 ${m.sender_id===state.user?.id?'self-end':'self-start'}" style="background:${m.sender_id===state.user?.id?'#2878F0':'#19191C'};color:${m.sender_id===state.user?.id?'#141410':'#fff'};overflow-wrap:anywhere;white-space:pre-wrap">${esc(m.body)}</div>
         `).join('');
-
         return `
-            <div class="flex flex-col h-full min-h-0">
-                ${renderScreenHeader(chat.name, "state.openChat=null;render()", avatarHtml(chat.seed, 30))}
-                <div class="scroll-area px-5 py-2 flex flex-col gap-2" id="chatScroll" style="display:flex;flex-direction:column;">
-                    ${msgsHtml}
-                </div>
-                <div class="px-4 py-3 flex items-center gap-2 shrink-0 border-t" style="border-color:rgba(247,184,23,.34);">
-                    <input class="flex-1 rounded-full px-4 py-2-5 text-13 text-white outline-none border" id="chatInput" style="background:#19191C;border-color:rgba(247,184,23,.34);" value="${state.draft}" placeholder="Escreva uma mensagem..." onkeydown="if(event.key==='Enter')sendMessage()" />
-                    <button onclick="sendMessage()" class="w-9 h-9 rounded-full flex items-center justify-center shrink-0 border-none cursor-pointer" style="background:#2878F0;">
-                        <i class="fas fa-paper-plane" style="font-size:15px;color:#141410;"></i>
-                    </button>
-                </div>
+          <div class="flex flex-col h-full min-h-0">
+            ${renderScreenHeader(conv?.other_party_name||'Conversa do serviço',"closeServiceChat()",avatarHtml(conv?.other_party_name||'chamo',30))}
+            <div class="px-5 py-2"><p class="delivery-muted">${esc(conv?.service_title||'Serviço')} · mensagens temporárias por até 24 horas após a conclusão.</p></div>
+            <div class="scroll-area px-5 py-2 flex flex-col gap-2" id="chatScroll" style="display:flex;flex-direction:column;overflow-x:hidden">
+              ${state.chatLoading?'<p class="delivery-muted">Carregando mensagens...</p>':msgsHtml||'<p class="delivery-muted text-center mt-4">Inicie a conversa sobre este serviço.</p>'}
             </div>
-        `;
+            <div class="px-4 py-3 flex items-center gap-2 shrink-0 border-t" style="border-color:rgba(247,184,23,.34);">
+              <input class="flex-1 min-w-0 rounded-full px-4 py-2-5 text-13 text-white outline-none border" id="chatInput" style="background:#19191C;border-color:rgba(247,184,23,.34);max-width:calc(100% - 48px)" placeholder="Escreva uma mensagem..." onkeydown="if(event.key==='Enter')sendMessage()" />
+              <button onclick="sendMessage()" class="w-9 h-9 rounded-full flex items-center justify-center shrink-0 border-none cursor-pointer" style="background:#2878F0"><i class="fas fa-paper-plane" style="font-size:15px;color:#141410"></i></button>
+            </div>
+          </div>`;
     }
-
-    let html = `
-        ${renderScreenHeader("Mensagens")}
-        <div class="scroll-area px-5 pb-4" id="mensagensScroll">
-            <div class="flex flex-col gap-1">
-    `;
-    chats.forEach(c => {
-        html += `
-            <button onclick="openChat(${c.id})" class="flex items-center gap-3 py-3 border-b" style="border-color:rgba(247,184,23,.34);background:none;border-left:none;border-right:none;border-top:none;cursor:pointer;width:100%;text-align:left;">
-                ${avatarHtml(c.seed, 46)}
-                <div class="flex-1 min-w-0 text-left">
-                    <div class="flex items-center justify-between">
-                        <p class="text-white text-13-5 font-semibold">${c.name}</p>
-                        <p class="text-white-35 text-10-5">${c.time}</p>
-                    </div>
-                    <p class="text-white-50 text-12 truncate">${c.last}</p>
-                </div>
-                ${c.unread > 0 ? `<span class="w-5 h-5 rounded-full flex items-center justify-center text-10 font-bold shrink-0" style="background:#2878F0;color:#141410;">${c.unread}</span>` : ''}
-            </button>
-        `;
-    });
-    html += `
-            </div>
+    setTimeout(()=>loadServiceChatConversations(),100);
+    const rows=state.chatConversations||[];
+    return `
+      ${renderScreenHeader("Mensagens")}
+      <div class="scroll-area px-5 pb-4" id="mensagensScroll">
+        <p class="delivery-muted py-3">Conversas vinculadas a serviços aceitos. O histórico é apagado 24 horas após a conclusão do serviço.</p>
+        <div class="flex flex-col gap-1">
+          ${state.chatLoading?'<p class="delivery-muted">Carregando conversas...</p>':rows.length?rows.map(c=>`
+            <button onclick="openChat('${c.service_request_id}')" class="flex items-center gap-3 py-3 border-b" style="border-color:rgba(247,184,23,.34);background:none;border-left:none;border-right:none;border-top:none;cursor:pointer;width:100%;max-width:100%;text-align:left;min-width:0">
+              ${avatarHtml(c.other_party_name||'chamo',46)}
+              <div class="flex-1 min-w-0 text-left">
+                <p class="text-white text-13-5 font-semibold truncate">${esc(c.other_party_name||'Usuário Chamô')}</p>
+                <p class="text-white-50 text-12 truncate">${esc(c.service_title||'Serviço')}</p>
+                <p class="delivery-muted">${esc(c.request_status||'Em andamento')}</p>
+              </div><i class="fas fa-chevron-right delivery-muted"></i>
+            </button>`).join(''):'<div class="empty-state mt-4"><i class="fas fa-comments"></i><h4>Nenhuma conversa disponível</h4><p>Quando um serviço for aceito, a conversa entre as duas partes aparecerá aqui.</p></div>'}
         </div>
-    `;
-    return html;
+      </div>`;
 }
 
 // ============================================================
@@ -3815,7 +3839,7 @@ function renderNearbyMarketplaceScreen(){
    <div class="scroll-area px-5 pb-5">
     <section class="wallet-panel">
      <h3 style="color:#fff;font-size:17px;font-weight:800">Mapa de oportunidades na sua região</h3>
-     <p class="delivery-muted mt-1">Mostramos apenas pedidos reais ainda disponíveis. Os pontos são aproximados; o endereço completo não é exibido antes do aceite.</p>
+     <p class="delivery-muted mt-1">Mostramos apenas solicitações reais ainda disponíveis. Os pontos são aproximados; o endereço completo não é exibido antes do aceite.</p>
      <label class="delivery-muted block mt-3">Tipo de serviço</label>
      <select id="nearbyCategory" class="delivery-field" onchange="changeNearbyCategory(this.value)">
       <option value="all" ${state.nearbyCategory==='all'?'selected':''}>Todos os serviços</option>
@@ -4031,11 +4055,48 @@ window.goToScreen = function(screen) {
     if (screen === 'feed') loadChamôFeed().then(render);
     if (screen === 'pedidos' && SERVIMAIS_CLOUD_ENABLED) loadChamôCloudRequests().then(render).catch(e => console.warn('Falha ao atualizar pedidos:',e));
 };
-window.openChat = function(id) {
-    state.openChat = Number(id);
-    state.draft = '';
-    window.history.pushState({ chamoChat: Number(id) }, '', window.location.href);
-    render();
+window.loadServiceChatConversations=async function(){
+ if(!SERVIMAIS_CLOUD_ENABLED||!state.user?.id)return;
+ state.chatLoading=true;
+ try{const {data,error}=await servimaisSupabase.rpc('list_my_service_chat_requests');if(error)throw error;state.chatConversations=Array.isArray(data)?data:[];}
+ catch(e){console.error('Chat Chamô:',e);state.chatConversations=[];}
+ finally{state.chatLoading=false;if(state.screen==='mensagens'&&!state.openChat)render();}
+};
+window.loadServiceChatMessages=async function(id){
+ const {data,error}=await servimaisSupabase.from('service_chat_messages').select('id,service_request_id,sender_id,body,created_at,expires_at').eq('service_request_id',id).order('created_at',{ascending:true}).limit(200);
+ if(error)throw error;state.chatMessages[id]=Array.isArray(data)?data:[];
+};
+window.openChat=async function(id){
+ const key=String(id),conv=(state.chatConversations||[]).find(c=>String(c.service_request_id)===key);
+ if(!conv)return;
+ state.openChat=key;state.chatConversation=conv;state.chatLoading=true;state.draft='';
+ window.history.pushState({chamoChat:key},'',window.location.href);render();
+ try{
+  await loadServiceChatMessages(key);
+  if(state.chatChannel)await servimaisSupabase.removeChannel(state.chatChannel);
+  state.chatChannel=servimaisSupabase.channel('service-chat-'+key)
+   .on('postgres_changes',{event:'INSERT',schema:'public',table:'service_chat_messages',filter:'service_request_id=eq.'+key},payload=>{
+    const list=state.chatMessages[key]||[];
+    if(!list.some(m=>m.id===payload.new.id)){list.push(payload.new);state.chatMessages[key]=list.slice(-200);if(state.openChat===key)render();}
+   }).subscribe();
+ }catch(e){alert('Não foi possível abrir a conversa: '+(e.message||e));}
+ finally{state.chatLoading=false;if(state.openChat===key)render();}
+};
+window.closeServiceChat=async function(){
+ if(state.chatChannel){await servimaisSupabase.removeChannel(state.chatChannel);state.chatChannel=null;}
+ state.openChat=null;state.chatConversation=null;state.draft='';render();
+};
+window.sendMessage=async function(){
+ const input=document.getElementById('chatInput'),body=(input?.value||'').trim(),id=state.openChat;
+ if(!id||!body)return;
+ if(body.length>4000){alert('A mensagem deve ter no máximo 4.000 caracteres.');return;}
+ if(!SERVIMAIS_CLOUD_ENABLED||!state.user?.id){alert('Entre na sua conta para enviar mensagens.');return;}
+ const button=input?.parentElement?.querySelector('button');if(button)button.disabled=true;
+ try{
+  const {error}=await servimaisSupabase.from('service_chat_messages').insert({service_request_id:id,sender_id:state.user.id,body});
+  if(error)throw error;input.value='';await loadServiceChatMessages(id);render();
+ }catch(e){alert(e.message||'Não foi possível enviar a mensagem.');}
+ finally{if(button)button.disabled=false;}
 };
 
 window.setMode = function(mode) {
@@ -4331,14 +4392,8 @@ window.submitRating = function() {
 };
 
 // Mensagens
-window.sendMessage = function() {
-    if (!state.openChat || !state.draft.trim()) return;
-    const chatId = state.openChat;
-    if (!state.chatMessages[chatId]) state.chatMessages[chatId] = [];
-    state.chatMessages[chatId].push({ from: 'me', text: state.draft.trim() });
-    state.draft = '';
-    render();
-};
+// Mensagens enviadas pelo RPC/tabela real em window.sendMessage.
+
 
 // Category Screen (fallback)
 function renderCategoryScreen() {
