@@ -2078,7 +2078,7 @@ function renderFreelancerMapTab() {
             <div><h3 style="font-size:19px;color:#fff;font-weight:900">Mapa de oportunidades</h3><p class="delivery-muted">Serviços e entregas disponíveis perto de você, em um só mapa.</p></div>
             <i class="fas fa-map-location-dot" style="color:var(--yellow);font-size:28px"></i>
           </div>
-          <div id="nearbyMarketplaceMap" class="chamo-map mt-2"></div>
+          <div id="nearbyMarketplaceMap" class="chamo-map mt-2" role="img" aria-label="Mapa real de ruas e oportunidades"></div><div id="nearbyMapStatus" class="delivery-muted mt-2">Carregando mapa de ruas…</div><button class="wallet-action secondary mt-2" style="width:100%" onclick="loadNearbyMarketplace(true)"><i class="fas fa-rotate"></i> Recarregar mapa e GPS</button>
           <div class="provider-map-legend">
             <span><i class="provider-map-dot" style="background:#F7B817"></i> Serviços</span>
             <span><i class="provider-map-dot" style="background:#2878F0"></i> Entregas</span>
@@ -3978,7 +3978,10 @@ window.loadNearbyMarketplace=async function(forceGps=false){
   if(el&&window.L){
    const map=L.map(el).setView([c.latitude,c.longitude],state.nearbyRadiusKm<=5?13:state.nearbyRadiusKm<=10?12:state.nearbyRadiusKm<=30?10:8);
    window.__chamoNearbyMap=map;
-   L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png',{maxZoom:19,attribution:'© OpenStreetMap © CARTO'}).addTo(map);
+   const tiles=L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap contributors'}).addTo(map);
+   tiles.on('tileerror',()=>{const note=document.getElementById('nearbyMapStatus');if(note)note.textContent='Falha ao carregar os mapas. Toque em Recarregar mapa ou verifique sua conexão.';});
+   tiles.on('load',()=>{const note=document.getElementById('nearbyMapStatus');if(note)note.textContent='Mapa de ruas carregado · OpenStreetMap';});
+   L.control.scale({metric:true,imperial:false,position:'bottomleft',maxWidth:140}).addTo(map);
    L.circle([c.latitude,c.longitude],{radius:state.nearbyRadiusKm*1000,color:'#F7B817',fillOpacity:.04}).addTo(map);
    L.marker([c.latitude,c.longitude]).addTo(map).bindPopup('Você está aqui');
    state.nearbyRequests.forEach(r=>{
@@ -3988,7 +3991,7 @@ window.loadNearbyMarketplace=async function(forceGps=false){
     L.marker([r.pickup_latitude_approx,r.pickup_longitude_approx],{icon}).addTo(map)
       .bindPopup('<strong>'+esc(r.service_title||'Oportunidade disponível')+'</strong><br><small>'+(delivery?'Entrega':'Serviço')+' · '+Number(r.distance_km||0).toFixed(1).replace('.',',')+' km · localização aproximada</small>');
    });
-   setTimeout(()=>map.invalidateSize(),120);
+   setTimeout(()=>map.invalidateSize(true),250);
   }
  }catch(e){if(list)list.innerHTML='<p class="delivery-muted">'+esc(e.message||'Não foi possível carregar o mapa.')+'</p>';if(count)count.textContent='—';}
 };
