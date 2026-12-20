@@ -1519,27 +1519,36 @@ input::placeholder,textarea::placeholder { font-size:14px; }
   </div>
 </div>
 
-<script id="chamo-early-splash-failsafe">
-/* Este temporizador fica antes dos scripts externos (CDN).
-   Assim, uma demora do Supabase JS/Leaflet não consegue prender a abertura. */
-window.setTimeout(function () {
-    var splash = document.getElementById('chamo-splash');
-    if (splash) {
-        splash.classList.add('is-gone');
-        splash.style.setProperty('display', 'none', 'important');
-    }
-    var screen = document.getElementById('screenContainer');
-    if (screen && !screen.innerHTML.trim() && typeof window.render === 'function') {
-        try { window.render(); } catch (error) { console.error('Fallback inicial do Chamô:', error); }
-    }
-}, 3000);
-</script>
-
 <div class="app-container" id="app">
     <div class="screen" id="screenContainer">
         <!-- O conteúdo será renderizado aqui -->
     </div>
 </div>
+
+<script id="chamo-early-splash-failsafe">
+/* O failsafe só encerra a abertura depois que a tela real do app foi montada.
+   Ele começa após screenContainer existir e aguarda o código principal, mesmo
+   quando um CDN demora para responder. */
+(function () {
+    var startedAt = Date.now();
+    var lastAttemptAt = 0;
+    var timer = window.setInterval(function () {
+        var screen = document.getElementById('screenContainer');
+        if (!screen || Date.now() - startedAt < 2600) return;
+        if (typeof window.render !== 'function') return;
+        if (!screen.querySelector('*') && Date.now() - lastAttemptAt >= 500) {
+            lastAttemptAt = Date.now();
+            try { window.render(); }
+            catch (error) { console.error('Fallback inicial do Chamô:', error); }
+        }
+        if (screen.querySelector('*')) {
+            window.clearInterval(timer);
+            var splash = document.getElementById('chamo-splash');
+            if (splash) splash.classList.add('is-gone');
+        }
+    }, 100);
+})();
+</script>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.57.0"></script>
 <script defer src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
