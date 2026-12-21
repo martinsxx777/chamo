@@ -104,20 +104,44 @@ async function loadPage() {
     if(state.page==="admins") await pageAdmins(box);
   } catch(e) { box.innerHTML=`<div class="error-card"><b>Não foi possível carregar esta área.</b><p>${esc(e.message)}</p><button class="secondary" id="refresh">Tentar novamente</button></div>`; }
 }
+function chartBars(items, labelKey, valueKey, formatter=money) {
+  if (!items.length) return '<div class="empty">Ainda não há dados suficientes para este gráfico.</div>';
+  const max=Math.max(1,...items.map(i=>Number(i[valueKey]||0)));
+  return `<div class="bar-chart">${items.map(i=>{
+    const value=Number(i[valueKey]||0), width=Math.max(value>0?3:0,(value/max)*100);
+    return `<div class="bar-row"><div class="bar-meta"><span>${esc(i[labelKey]||"—")}</span><b>${formatter(value)}</b></div><div class="bar-track"><i style="width:${width}%"></i></div></div>`;
+  }).join("")}</div>`;
+}
 async function pageHome(box) {
   const [f,b] = await Promise.all([supabase.rpc("admin_finance_overview"),supabase.rpc("admin_billing_overview")]);
   if(f.error) throw f.error; if(b.error) throw b.error;
   const x=f.data||{}, y=b.data||{};
+  const schedule=(x.due_schedule||[]).slice(0,6).map(d=>({...d,chart_label:d.due_date?new Date(d.due_date).toLocaleDateString("pt-BR",{day:"2-digit",month:"short"}):"Sem data"}));
+  const statuses=(y.status_counts||[]).slice(0,6).map(s=>({...s,chart_label:String(s.status||"Outros").replaceAll("_"," ")}));
   box.innerHTML=`
-    <div class="metrics">
-      ${metric("Saldo aguardando liberação",money(x.held_cents))}
-      ${metric("Saldo disponível",money(x.available_cents))}
-      ${metric("Repasses pendentes",String(x.pending_payout_count||0))}
-      ${metric("Pagamentos processados (30 dias)",money(y.gross_30d_cents))}
+    <section class="welcome-panel">
+      <div><span class="eyebrow">CENTRAL DE CONTROLE</span><h2>Visão geral do Chamô</h2><p>Acompanhe a operação, os recebimentos e os repasses em um só lugar.</p></div>
+      <div class="welcome-mark">C<span>CHAMÔ</span></div>
+    </section>
+    <div class="section-kicker">INDICADORES FINANCEIROS</div>
+    <div class="metrics dashboard-metrics">
+      ${metric("Saldo aguardando liberação",money(x.held_cents),"Valores retidos na operação")}
+      ${metric("Saldo disponível",money(x.available_cents),"Disponível para repasse")}
+      ${metric("Repasses pendentes",String(x.pending_payout_count||0),"Aguardando ação manual")}
+      ${metric("Pagamentos · últimos 30 dias",money(y.gross_30d_cents),"Volume processado no período")}
     </div>
-    ${panel("Resumo financeiro",`<div class="summary-grid"><div><small>Comissão Chamô (10%)</small><b>${money(y.commission_cents)}</b></div><div><small>Destinado aos profissionais (90%)</small><b>${money(y.professional_cents)}</b></div><div><small>Antecipações pendentes</small><b>${money(x.pending_advance_cents)}</b></div><div><small>Pagamentos manuais nos últimos 30 dias</small><b>${money(x.paid_30d_cents)}</b></div></div>`)}
-    ${panel("Agenda de liberações",table(["Data prevista","Profissionais","Valor"],(x.due_schedule||[]).map(d=>`<tr><td>${date(d.due_date)}</td><td>${d.professionals}</td><td>${money(d.amount_cents)}</td></tr>`)))}
-    <div class="hint">Os valores são consultados diretamente no Supabase. Repasses são registrados manualmente pelo administrador.</div>`;
+    <div class="dashboard-grid">
+      <div class="dashboard-main">
+        ${panel("Movimentação financeira",`<div class="summary-grid"><div><small>Comissão Chamô · 10%</small><b>${money(y.commission_cents)}</b></div><div><small>Profissionais · 90%</small><b>${money(y.professional_cents)}</b></div><div><small>Antecipações pendentes</small><b>${money(x.pending_advance_cents)}</b></div><div><small>Pagamentos manuais · 30 dias</small><b>${money(x.paid_30d_cents)}</b></div></div>`)}
+        ${panel("Volume por situação",`<p class="chart-caption">Distribuição das transações registradas no financeiro.</p>${chartBars(statuses,"chart_label","amount_cents")}`)}
+      </div>
+      <div class="dashboard-side">
+        ${panel("Próximas liberações",`<p class="chart-caption">Agenda retornada pelo financeiro.</p>${chartBars(schedule,"chart_label","amount_cents")}`)}
+        ${panel("Divisão da receita",`<div class="split-visual"><div class="split-ring"><strong>10%</strong><span>Chamô</span></div><div class="split-legend"><div><i class="legend-platform"></i><span>Plataforma</span><b>${money(y.commission_cents)}</b></div><div><i class="legend-pro"></i><span>Profissionais</span><b>${money(y.professional_cents)}</b></div></div></div>`)}
+      </div>
+    </div>
+    ${panel("Agenda detalhada de liberações",table(["Data prevista","Profissionais","Valor"],(x.due_schedule||[]).map(d=>`<tr><td>${date(d.due_date)}</td><td>${d.professionals}</td><td><b>${money(d.amount_cents)}</b></td></tr>`)))}
+    <div class="hint">Indicadores e gráficos usam exclusivamente dados retornados pelo Supabase. Repasses continuam sendo registrados manualmente pelo administrador.</div>`;
 }
 async function getIdentity() {
   const {data,error}=await supabase.functions.invoke("chamo-identity-admin",{method:"GET"});
