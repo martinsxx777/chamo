@@ -2566,11 +2566,9 @@ function renderFavoritosContent() {
 
 function renderFreelancerTabs() {
     const tabs = [
-        { key: "mapa", label: "Mapa de oportunidades", icon: "fa-map-location-dot" },
         { key: "entregas", label: "Entregas", icon: "fa-box" },
+        { key: "mapa", label: "Mapa de oportunidades", icon: "fa-map-location-dot" },
         { key: "pedidos", label: "Meus pedidos", icon: "fa-clipboard-list" },
-        { key: "ganhos", label: "Carteira", icon: "fa-wallet" },
-        { key: "perfil", label: "Perfil", icon: "fa-user-cog" },
     ];
     let html = `<div class="private-tabs">`;
     tabs.forEach(t => {
