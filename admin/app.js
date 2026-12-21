@@ -145,18 +145,45 @@ async function pageHome(box) {
 }
 async function getIdentity() {
   const {data,error}=await supabase.functions.invoke("chamo-identity-admin",{method:"GET"});
-  if(error) throw error; return data.items||[];
+  if(error) {
+    let message=error.message||"Falha ao carregar os documentos.";
+    try { const response=error.context; if(response?.clone){const body=await response.clone().json();message=body.error||message;} } catch {}
+    throw new Error(message);
+  }
+  if(data?.error) throw new Error(data.error);
+  return data.items||[];
 }
 async function pageIdentity(box) {
   const items=await getIdentity();
-  box.innerHTML=panel("Fila de verificação",`<p class="muted">Analise documentos, verso quando enviado e selfie. A decisão fica registrada no histórico de auditoria.</p>`+
-    table(["Conta","Documento","Selfie","Status","Enviado","Decisão"],items.map(r=>`<tr>
-      <td><b>${esc(r.display_name)}</b><small class="subline">${esc(r.email)}</small></td>
-      <td>${r.document_url?`<a target="_blank" rel="noopener" href="${esc(r.document_url)}">Abrir documento</a>`: "Não anexado"}${r.document_back_url?`<small class="subline"><a target="_blank" rel="noopener" href="${esc(r.document_back_url)}">Abrir verso</a></small>`:""}</td>
-      <td>${r.selfie_url?`<a target="_blank" rel="noopener" href="${esc(r.selfie_url)}">Abrir selfie</a>`:"Não anexada"}</td>
-      <td>${badge(r.status)}<small class="subline">${esc(r.document_type||"")}</small></td><td>${date(r.submitted_at)}</td>
-      <td>${["pending","manual_review"].includes(r.status)?`<div class="actions"><button class="tiny good-btn" data-review="${r.id}" data-decision="approved">Aprovar</button><button class="tiny danger-btn" data-review="${r.id}" data-decision="rejected">Rejeitar</button><button class="tiny secondary" data-review="${r.id}" data-decision="manual_review">Analisar</button></div>`:date(r.reviewed_at)}</td>
-    </tr>`),"Nenhum documento aguardando revisão.") );
+  const cards=items.map(u=>{
+    const identity=u.identity;
+    const vehicle=u.vehicle_verification;
+    const identityDocs=identity?[
+      ["Documento · frente",identity.document_url],
+      ["Documento · verso",identity.document_back_url],
+      ["Selfie",identity.selfie_url]
+    ].filter(x=>x[1]):[];
+    const vehicleDocs=vehicle?[
+      ["Identidade do entregador",vehicle.identity_document_url],
+      ["CNH",vehicle.cnh_document_url],
+      ["CRLV",vehicle.crlv_document_url],
+      ["Comprovante de regularidade",vehicle.regularity_document_url]
+    ].filter(x=>x[1]):[];
+    const docLinks=docs=>docs.length?'<div class="document-links">'+docs.map(([label,url])=>'<a target="_blank" rel="noopener" href="'+esc(url)+'">'+esc(label)+' ↗</a>').join("")+'</div>':'<span class="muted">Nenhum arquivo anexado.</span>';
+    const identityActions=identity&&["pending","manual_review"].includes(identity.status)
+      ?'<div class="actions"><button class="tiny good-btn" data-review="'+esc(identity.id)+'" data-decision="approved">Aprovar identidade</button><button class="tiny danger-btn" data-review="'+esc(identity.id)+'" data-decision="rejected">Rejeitar</button><button class="tiny secondary" data-review="'+esc(identity.id)+'" data-decision="manual_review">Manter em análise</button></div>':'<small class="muted">Revisado em '+esc(date(identity?.reviewed_at))+'</small>';
+    const vehicleActions=vehicle&&vehicle.status==="pending"
+      ?'<div class="actions"><button class="tiny good-btn" data-vehicle="'+esc(vehicle.id)+'" data-decision="approved">Aprovar documentos de entrega</button><button class="tiny danger-btn" data-vehicle="'+esc(vehicle.id)+'" data-decision="rejected">Rejeitar documentos de entrega</button></div>':'<small class="muted">Revisão do cadastro: '+esc(vehicle?.status||"—")+(vehicle?.reviewed_at?" · "+esc(date(vehicle.reviewed_at)):"")+'</small>';
+    return '<article class="document-user-card"><header class="document-user-head"><div><h3>'+esc(u.display_name||"Usuário Chamô")+'</h3><small>'+esc(u.email||"E-mail não disponível")+'</small></div><span class="badge neutral">'+esc(u.user_id)+'</span></header>'+
+      '<div class="document-groups">'+
+      '<section class="document-group"><div class="document-group-title"><b>Identidade e selfie</b>'+(identity?badge(identity.status):'<span class="badge neutral">Não enviado</span>')+'</div>'+
+      (identity?'<p class="muted">Tipo: '+esc(identity.document_type||"Não informado")+' · Enviado: '+esc(date(identity.submitted_at))+'</p>'+docLinks(identityDocs)+'<p class="muted">Observação: '+esc(identity.review_note||"—")+'</p>'+identityActions:'<p class="muted">Este usuário ainda não enviou identidade.</p>')+'</section>'+
+      '<section class="document-group"><div class="document-group-title"><b>Documentos profissionais · entrega</b>'+(vehicle?badge(vehicle.status):'<span class="badge neutral">Não enviado</span>')+'</div>'+
+      (vehicle?'<p class="muted">'+esc(vehicle.vehicle_type||"Veículo")+' · '+esc(vehicle.vehicle_model||"")+' · '+esc(vehicle.vehicle_plate||"")+' · Enviado: '+esc(date(vehicle.submitted_at))+'</p>'+docLinks(vehicleDocs)+'<p class="muted">Observação: '+esc(vehicle.review_notes||"—")+'</p>'+vehicleActions:'<p class="muted">Nenhum documento profissional de entrega enviado.</p>')+'</section>'+
+      '</div></article>';
+  }).join("");
+  box.innerHTML=panel("Central documental por usuário",'<p class="muted">Todos os anexos ficam reunidos no cadastro. A identidade e a documentação profissional são analisadas separadamente; aprovar uma categoria não aprova a outra.</p>'+
+    (cards||'<div class="empty">Nenhum usuário enviou documentos para análise.</div>'));
 }
 async function pageVehicles(box) {
   const {data,error}=await supabase.rpc("admin_list_delivery_vehicle_verifications",{p_status:"all"}); if(error)throw error;
