@@ -238,6 +238,6 @@ root.addEventListener("click",async e=>{
     if(b.dataset.support){const {data,error}=await supabase.rpc("admin_get_support_messages",{p_conversation_id:b.dataset.support});if(error)throw error;const history=(data||[]).map(m=>date(m.created_at)+" — "+m.body).join("\n\n");const answer=prompt("Histórico:\n\n"+history+"\n\nDigite a resposta ao cliente:");if(answer){const {error:replyError}=await supabase.rpc("admin_reply_support",{p_conversation_id:b.dataset.support,p_body:answer});if(replyError)throw replyError;await loadPage();}}
   }catch(err){alert(err.message||"Não foi possível concluir a operação.");}
 });
-supabase.auth.onAuthStateChange((_event,session)=>{ if(session && !state.session) boot(session); });
+supabase.auth.onAuthStateChange((event,session)=>{ if(event==="PASSWORD_RECOVERY" && session){state.session=session;state.user=session.user;showPasswordSetup();} else if(session && !state.session) boot(session); });
 const {data:{session}}=await supabase.auth.getSession();
 await boot(session);
