@@ -2440,7 +2440,7 @@ async function initChamoDeliveryTracking(requestId) {
         if(stepRoot){
             const normalized=status==='andamento'?'em_andamento':status;
             const completed=normalized==='concluido';
-            const stages={created:true,accepted:['aceito','em_andamento','concluido'].includes(normalized),pickup:['em_andamento','concluido'].includes(normalized),route:['em_andamento','concluido'].includes(normalized),done:completed};
+            const stages={created:true,accepted:['aceito','em_andamento','concluido'].includes(normalized),pickup:['em_andamento','concluido'].includes(normalized),route:completed,done:completed};
             const current=normalized==='pendente'?'created':normalized==='aceito'?'accepted':normalized==='em_andamento'?'route':completed?'done':normalized==='cancelado'?'cancelled':'created';
             stepRoot.querySelectorAll('[data-tracking-step]').forEach(el=>{
                 const key=el.getAttribute('data-tracking-step');
@@ -2546,7 +2546,7 @@ function renderPedidosContent(mode) {
                     </div>
                     ${isActiveDelivery ? `
                         <section class="chamo-delivery-tracking">
-                          <div class="chamo-tracking-heading"><span><i class="fas fa-motorcycle"></i> Acompanhe sua entrega</span><span class="chamo-tracking-live"><i class="fas fa-circle"></i> GPS REAL</span></div>
+                          <div class="chamo-tracking-heading"><span><i class="fas fa-motorcycle"></i> Acompanhe sua entrega</span><span class="chamo-tracking-live"><i class="fas fa-circle"></i> RASTREAMENTO</span></div>
                           <div id="chamoTrackingStatus-${p.id}" class="chamo-tracking-status">Consultando o status e a localização do profissional…</div>
                           <div class="chamo-tracking-person"><div class="chamo-tracking-avatar"><i class="fas fa-motorcycle"></i></div><div><strong id="chamoTrackingPerson-${p.id}">Profissional responsável pela entrega</strong><small id="chamoTrackingVehicle-${p.id}">Os dados aparecerão após a confirmação do profissional.</small></div></div>
                           <div class="chamo-tracking-route"><div class="chamo-tracking-rail"><i class="chamo-tracking-pin"></i><i class="chamo-tracking-rail-line"></i><i class="chamo-tracking-pin end"></i></div><div><div><strong>Local de coleta</strong><small>${esc(p.pickupAddress||p.pickup_address||'Endereço de coleta do pedido')}</small></div><div style="margin-top:10px"><strong>Destino</strong><small>${esc(p.destinationAddress||p.destination_address||'Endereço de destino do pedido')}</small></div></div></div>
