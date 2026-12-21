@@ -69,6 +69,26 @@
 .chamo-tracking-details{display:flex;flex-wrap:wrap;gap:7px;margin-top:9px}
 .chamo-tracking-chip{padding:7px 9px;border-radius:9px;background:#24354a;color:#eaf1fa;font-size:10px}
 .chamo-tracking-chip strong{color:#f7c84e}
+.chamo-tracking-person{display:flex;align-items:center;gap:10px;margin:10px 0;padding:10px;border:1px solid rgba(255,255,255,.09);border-radius:12px;background:#111923}
+.chamo-tracking-avatar{width:40px;height:40px;flex:0 0 40px;display:grid;place-items:center;border-radius:50%;background:#26364a;color:#f7c84e;font-size:17px}
+.chamo-tracking-person strong{display:block;color:#fff;font-size:12px}
+.chamo-tracking-person small{display:block;color:#aab7c8;font-size:10px;margin-top:3px}
+.chamo-tracking-route{display:grid;grid-template-columns:14px 1fr;gap:9px;margin:10px 0}
+.chamo-tracking-rail{display:flex;flex-direction:column;align-items:center}
+.chamo-tracking-pin{width:9px;height:9px;border:2px solid #f7b817;border-radius:50%;margin-top:3px}
+.chamo-tracking-pin.end{border-color:#4ade80}
+.chamo-tracking-rail-line{width:2px;flex:1;min-height:22px;background:#465264}
+.chamo-tracking-route strong{display:block;color:#fff;font-size:11px}
+.chamo-tracking-route small{display:block;color:#aab7c8;font-size:10px;line-height:1.4;margin-top:3px}
+.chamo-tracking-steps{display:grid;gap:8px;margin:11px 0 2px}
+.chamo-tracking-step{display:flex;align-items:center;gap:8px;color:#7f8998;font-size:10px}
+.chamo-tracking-step b{width:19px;height:19px;flex:0 0 19px;display:grid;place-items:center;border:1px solid #4a5668;border-radius:50%;font-size:9px}
+.chamo-tracking-step.done{color:#e1e9f3}
+.chamo-tracking-step.done b{background:#245b39;border-color:#3c9b5e;color:#fff}
+.chamo-tracking-step.current{color:#f7d783}
+.chamo-tracking-step.current b{border-color:#f7b817;color:#f7b817}
+.chamo-tracking-map{height:clamp(270px,42vh,430px);touch-action:pan-x pan-y}
+@media(max-width:600px){.chamo-tracking-map{height:290px}}
 
 /* Melhorias de navegação do contratante e formulário de entrega em tela ampla */
 #homeScroll .customer-service-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
@@ -2402,7 +2422,7 @@ async function initChamoDeliveryTracking(requestId) {
     if(!window.L){statusEl.textContent='Não foi possível carregar o mapa agora.';return;}
     let entry=chamoTrackingMaps[requestId];
     if(!entry){
-        const map=createLockedLeafletMap(mapEl,{zoomControl:true,scrollWheelZoom:false}).setView([-21.76,-43.35],13);
+        const map=L.map(mapEl,{zoomControl:true,scrollWheelZoom:false,dragging:true,touchZoom:true,doubleClickZoom:true,boxZoom:true,keyboard:true}).setView([-21.76,-43.35],13);
         L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png',{subdomains:'abcd',maxZoom:19,attribution:'© OpenStreetMap © CARTO'}).addTo(map);
         entry=chamoTrackingMaps[requestId]={map,markers:{},route:null,lastRouteKey:''};
         setTimeout(()=>map.invalidateSize(),180);
@@ -2416,6 +2436,19 @@ async function initChamoDeliveryTracking(requestId) {
         const status=String(t.request_status||'pendente').toLowerCase();
         const labels={pendente:'Procurando um profissional disponível',aceito:'Entrega aceita · aguardando início',em_andamento:'Entrega em andamento',concluido:'Entrega concluída',cancelado:'Entrega cancelada'};
         statusEl.textContent=labels[status]||('Status: '+status);
+        const stepRoot=document.getElementById('chamoTrackingSteps-'+requestId);
+        if(stepRoot){
+            const normalized=status==='andamento'?'em_andamento':status;
+            const completed=normalized==='concluido';
+            const stages={created:true,accepted:['aceito','em_andamento','concluido'].includes(normalized),pickup:['em_andamento','concluido'].includes(normalized),route:['em_andamento','concluido'].includes(normalized),done:completed};
+            const current=normalized==='pendente'?'created':normalized==='aceito'?'accepted':normalized==='em_andamento'?'route':completed?'done':normalized==='cancelado'?'cancelled':'created';
+            stepRoot.querySelectorAll('[data-tracking-step]').forEach(el=>{
+                const key=el.getAttribute('data-tracking-step');
+                el.classList.toggle('done',!!stages[key]);
+                el.classList.toggle('current',key===current&&!stages[key]);
+            });
+            if(normalized==='cancelado')stepRoot.innerHTML='<div class="chamo-tracking-step current"><b>!</b> Entrega cancelada</div>';
+        }
         const points=[];
         const putMarker=(key,lat,lng,html)=>{
             if(lat==null||lng==null||!Number.isFinite(Number(lat))||!Number.isFinite(Number(lng)))return null;
@@ -2429,6 +2462,10 @@ async function initChamoDeliveryTracking(requestId) {
         const driver=putMarker('driver',t.provider_latitude,t.provider_longitude,'<div style="width:38px;height:38px;border-radius:50%;background:#2878f0;border:3px solid #fff;display:grid;place-items:center;color:#fff;box-shadow:0 2px 10px #0008"><i class="fas fa-motorcycle"></i></div>');
         const request=state.pedidosC.find(x=>x.id===requestId);
         const destination=putMarker('destination',request?.destinationLat,request?.destinationLng,'<div style="width:32px;height:32px;border-radius:50%;background:#27ae78;border:3px solid #fff;display:grid;place-items:center;color:#fff;box-shadow:0 2px 9px #0006"><i class="fas fa-flag-checkered"></i></div>');
+        const personEl=document.getElementById('chamoTrackingPerson-'+requestId);
+        const vehicleEl=document.getElementById('chamoTrackingVehicle-'+requestId);
+        if(personEl)personEl.textContent=t.provider_name||'Aguardando confirmação do profissional';
+        if(vehicleEl)vehicleEl.textContent=[t.vehicle_model,t.vehicle_plate?'Placa '+t.vehicle_plate:null].filter(Boolean).join(' · ')||'Veículo e placa serão exibidos quando confirmados.';
         let chips='';
         if(t.provider_name)chips+='<span class="chamo-tracking-chip">Profissional: <strong>'+esc(t.provider_name)+'</strong></span>';
         if(t.vehicle_model)chips+='<span class="chamo-tracking-chip">Veículo: <strong>'+esc(t.vehicle_model)+'</strong></span>';
@@ -2509,10 +2546,19 @@ function renderPedidosContent(mode) {
                     </div>
                     ${isActiveDelivery ? `
                         <section class="chamo-delivery-tracking">
-                          <div class="chamo-tracking-heading"><span><i class="fas fa-motorcycle"></i> Acompanhar entrega</span><span class="chamo-tracking-live"><i class="fas fa-circle"></i> AO VIVO</span></div>
-                          <div id="chamoTrackingStatus-${p.id}" class="chamo-tracking-status">Consultando atualização da entrega…</div>
-                          <div id="chamoTrackingMap-${p.id}" class="chamo-tracking-map" aria-label="Mapa de acompanhamento da entrega"></div>
+                          <div class="chamo-tracking-heading"><span><i class="fas fa-motorcycle"></i> Acompanhe sua entrega</span><span class="chamo-tracking-live"><i class="fas fa-circle"></i> GPS REAL</span></div>
+                          <div id="chamoTrackingStatus-${p.id}" class="chamo-tracking-status">Consultando o status e a localização do profissional…</div>
+                          <div class="chamo-tracking-person"><div class="chamo-tracking-avatar"><i class="fas fa-motorcycle"></i></div><div><strong id="chamoTrackingPerson-${p.id}">Profissional responsável pela entrega</strong><small id="chamoTrackingVehicle-${p.id}">Os dados aparecerão após a confirmação do profissional.</small></div></div>
+                          <div class="chamo-tracking-route"><div class="chamo-tracking-rail"><i class="chamo-tracking-pin"></i><i class="chamo-tracking-rail-line"></i><i class="chamo-tracking-pin end"></i></div><div><div><strong>Local de coleta</strong><small>${esc(p.pickupAddress||p.pickup_address||'Endereço de coleta do pedido')}</small></div><div style="margin-top:10px"><strong>Destino</strong><small>${esc(p.destinationAddress||p.destination_address||'Endereço de destino do pedido')}</small></div></div></div>
+                          <div id="chamoTrackingMap-${p.id}" class="chamo-tracking-map" aria-label="Mapa com a localização real do profissional, coleta e destino"></div>
                           <div id="chamoTrackingDetails-${p.id}" class="chamo-tracking-details"></div>
+                          <div class="chamo-tracking-steps" id="chamoTrackingSteps-${p.id}" aria-label="Etapas da entrega">
+                            <div class="chamo-tracking-step" data-tracking-step="created"><b>1</b> Pedido criado</div>
+                            <div class="chamo-tracking-step" data-tracking-step="accepted"><b>2</b> Profissional confirmou</div>
+                            <div class="chamo-tracking-step" data-tracking-step="pickup"><b>3</b> A caminho da coleta</div>
+                            <div class="chamo-tracking-step" data-tracking-step="route"><b>4</b> Em rota para o destino</div>
+                            <div class="chamo-tracking-step" data-tracking-step="done"><b>5</b> Entrega concluída</div>
+                          </div>
                         </section>
                     ` : ''}
                     ${p.status === 'concluido' ? `
