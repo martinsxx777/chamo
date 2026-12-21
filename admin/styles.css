@@ -52,3 +52,16 @@ body{background:radial-gradient(ellipse at 82% -12%,rgba(62,91,128,.28),transpar
 .hint{background:#13243a;border-color:#334b68;color:#c1d0e2}
 @media(max-width:1100px){.dashboard-grid{grid-template-columns:1fr}.dashboard-side{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:720px){.main{padding:0 12px 25px}.welcome-panel{min-height:145px;padding:20px}.welcome-panel h2{font-size:22px}.welcome-mark{width:62px;height:62px;border-radius:18px;font-size:32px;flex:0 0 62px}.welcome-mark span{font-size:6px;bottom:8px}.dashboard-side{grid-template-columns:1fr}.dashboard-metrics .metric strong{font-size:19px}.panel{padding:15px}.split-visual{gap:14px}}
+
+/* Central documental agrupada por usuário */
+.document-user-card{background:linear-gradient(145deg,#142237,#101a29);border:1px solid #30445d;border-radius:14px;padding:18px;margin-top:14px;min-width:0}
+.document-user-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-bottom:14px;border-bottom:1px solid #2b4059}
+.document-user-head h3{margin:0 0 3px;font-size:16px}.document-user-head small{color:var(--muted)}
+.document-groups{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;padding-top:14px}
+.document-group{background:#0c1725;border:1px solid #293f58;border-radius:10px;padding:14px;min-width:0}
+.document-group-title{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.document-group p{font-size:11px;margin:10px 0;color:var(--muted)}
+.document-links{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+.document-links a{display:inline-flex;padding:7px 10px;border-radius:8px;background:#1a3048;border:1px solid #35516e;color:#a9caff;text-decoration:none;font-size:11px}
+.document-links a:hover{border-color:var(--gold);color:#fff}
+@media(max-width:850px){.document-groups{grid-template-columns:1fr}.document-user-head{align-items:flex-start;flex-direction:column}}
