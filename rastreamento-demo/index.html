@@ -19,7 +19,7 @@ h1{font-size:22px;line-height:1.15;margin:7px 0 5px}.sub{color:var(--muted);font
 .steps{display:grid;gap:9px}.step{display:flex;align-items:center;gap:9px;color:#727b89;font-size:11px}.step b{width:20px;height:20px;border:1px solid #4a5260;border-radius:50%;display:grid;place-items:center;font-size:10px}.step.done{color:#dce4ef}.step.done b{background:#245b39;border-color:#3c9b5e;color:#fff}
 .notice{font-size:10px;line-height:1.5;color:#e9c978;background:#302817;border:1px solid #5e4b21;padding:10px;border-radius:10px;margin-top:12px}
 #map{height:100%;min-height:300px;background:#252b34}.leaflet-container{background:#202833}.leaflet-control-attribution{font-size:9px!important}
-.courier-icon{width:68px;height:68px;display:grid;place-items:center;filter:drop-shadow(0 5px 5px #0009);transform-origin:50% 70%;animation:vehicleBob 1.7s ease-in-out infinite}.courier-icon svg{width:68px;height:68px;overflow:visible}@keyframes vehicleBob{0%,100%{transform:translateY(0) rotate(-2deg)}50%{transform:translateY(-3px) rotate(2deg)}}.vehicle-select{display:flex;align-items:center;gap:8px;margin-top:12px}.vehicle-select label{font-size:11px;color:#cbd2dd;font-weight:700}.vehicle-select select{flex:1;min-width:0;background:#303642;color:white;border:1px solid #ffffff25;border-radius:9px;padding:9px;font-size:11px}
+.courier-icon{width:68px;height:68px;display:grid;place-items:center;filter:drop-shadow(0 7px 3px #0009) drop-shadow(0 1px 0 #fff5);transform-origin:50% 70%;animation:vehicleBob 1.7s ease-in-out infinite}.courier-icon svg{width:68px;height:68px;overflow:visible;paint-order:stroke fill}@keyframes vehicleBob{0%,100%{transform:translateY(0) rotate(-2deg)}50%{transform:translateY(-3px) rotate(2deg)}}.vehicle-select{display:flex;align-items:center;gap:8px;margin-top:12px}.vehicle-select label{font-size:11px;color:#cbd2dd;font-weight:700}.vehicle-select select{flex:1;min-width:0;background:#303642;color:white;border:1px solid #ffffff25;border-radius:9px;padding:9px;font-size:11px}
 .map-tag{background:#111923;color:white;border:1px solid #ffffff33;border-radius:7px;padding:5px 8px;font-size:10px;font-weight:800;white-space:nowrap}
 .footer{font-size:9px;color:#78818f;text-align:center;padding:10px}
 @media(max-width:760px){.content{display:flex;flex-direction:column-reverse}.side{height:48%;max-height:48%;border-right:0;border-top:1px solid #ffffff12;padding:12px}.mapbox{height:52%;min-height:0}#map{height:100%;min-height:0}.top{height:52px}.card{padding:10px;margin:8px 0}h1{font-size:19px}.notice{margin-top:8px}}
@@ -50,7 +50,27 @@ h1{font-size:22px;line-height:1.15;margin:7px 0 5px}.sub{color:var(--muted);font
 const start=[-21.7596,-43.3500],end=[-21.7590,-43.3480];let route=[start,end],progress=.35,playing=true,timer=null;
 const map=L.map('map',{zoomControl:true,scrollWheelZoom:false,dragging:true,touchZoom:true}).setView(start,16);
 L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{attribution:'© OpenStreetMap contributors',subdomains:'abc',maxZoom:19,tileSize:256}).addTo(map);
-const path=L.polyline(route,{color:'#3b82f6',weight:6,opacity:.9}).addTo(map);
+const pathShadow=L.polyline(route,{color:'#10243f',weight:12,opacity:.18,lineCap:'round'}).addTo(map);
+const path=L.polyline(route,{color:'#3b82f6',weight:6,opacity:.96,lineCap:'round'}).addTo(map);
+// Volumes ilustrados sobre o mapa: efeito 2.5D sem depender de tiles ou chave externa.
+function addBuilding(lat,lng,w,h,color){
+ const dx=w/111320,dy=h/110540, lift=0.000055;
+ const base=[[lat,lng],[lat,lng+dx],[lat+dy,lng+dx],[lat+dy,lng]];
+ const roof=base.map(([y,x])=>[y+lift,x-lift]);
+ const sideA=[base[1],base[2],roof[2],roof[1]];
+ const sideB=[base[2],base[3],roof[3],roof[2]];
+ L.polygon(sideA,{color:'#263344',weight:1,fillColor:'#263344',fillOpacity:.9,interactive:false}).addTo(map);
+ L.polygon(sideB,{color:'#34465b',weight:1,fillColor:'#34465b',fillOpacity:.92,interactive:false}).addTo(map);
+ L.polygon(roof,{color:'#64748b',weight:1,fillColor:color,fillOpacity:.96,interactive:false}).addTo(map);
+}
+[
+ [-21.75925,-43.35025,24,18,'#d9e2ec'],
+ [-21.75905,-43.34955,19,25,'#f2c66d'],
+ [-21.75975,-43.34965,27,17,'#b9c8d8'],
+ [-21.75875,-43.35015,17,21,'#d7b7a1'],
+ [-21.75955,-43.34875,23,18,'#a9c5c1'],
+ [-21.75885,-43.34865,18,24,'#e7d3a8']
+].forEach(v=>addBuilding(...v));
 const pickup=L.marker(start).addTo(map).bindTooltip('Coleta',{permanent:true,direction:'top',className:'map-tag'});
 const destination=L.marker(end).addTo(map).bindTooltip('Destino',{permanent:true,direction:'top',className:'map-tag'});
 const vehicleArt={
@@ -67,7 +87,7 @@ document.getElementById('vehicleType').addEventListener('change',e=>setVehicle(e
 function pointAt(p){const n=route.length-1,scaled=Math.max(0,Math.min(.999999,p))*n,i=Math.floor(scaled),f=scaled-i;return [route[i][0]+(route[i+1][0]-route[i][0])*f,route[i][1]+(route[i+1][1]-route[i][1])*f]}
 function update(){const pos=pointAt(progress);bike.setLatLng(pos);document.getElementById('percent').textContent=Math.round(progress*100)+'%';document.getElementById('bar').style.width=(progress*100)+'%';let status=progress<.18?'Motoboy confirmado':progress<.48?'Motoboy a caminho da coleta':progress<.58?'Chegou ao local de coleta':progress<.96?'Em rota para o destino':'Entrega concluída';document.getElementById('statusText').textContent=status;
 const stages=[progress>=0,progress>=.12,progress>=.2,progress>=.58,progress>=1];document.querySelectorAll('.step').forEach((el,i)=>{el.classList.toggle('done',stages[i]);el.querySelector('b').textContent=stages[i]?'✓':String(i+1)})}
-async function loadRoute(){try{const url='https://router.project-osrm.org/route/v1/driving/'+start[1]+','+start[0]+';'+end[1]+','+end[0]+'?overview=full&geometries=geojson';const r=await fetch(url);if(!r.ok)throw Error('route');const data=await r.json();if(data.routes?.[0]?.geometry?.coordinates?.length>2){route=data.routes[0].geometry.coordinates.map(c=>[c[1],c[0]]);path.setLatLngs(route);map.fitBounds(path.getBounds(),{padding:[45,45]})}}catch(e){path.setLatLngs(route)}update()}
+async function loadRoute(){try{const url='https://router.project-osrm.org/route/v1/driving/'+start[1]+','+start[0]+';'+end[1]+','+end[0]+'?overview=full&geometries=geojson';const r=await fetch(url);if(!r.ok)throw Error('route');const data=await r.json();if(data.routes?.[0]?.geometry?.coordinates?.length>2){route=data.routes[0].geometry.coordinates.map(c=>[c[1],c[0]]);path.setLatLngs(route);pathShadow.setLatLngs(route);map.fitBounds(path.getBounds(),{padding:[45,45]})}}catch(e){path.setLatLngs(route)}update()}
 function tick(){if(!playing)return;progress=Math.min(1,progress+.0018);update();if(progress>=1){playing=false;document.getElementById('toggle').textContent='▶ Reproduzir novamente';clearInterval(timer)}}
 function startTimer(){clearInterval(timer);timer=setInterval(tick,650)}
 document.getElementById('toggle').onclick=()=>{if(progress>=1)progress=0;playing=!playing;document.getElementById('toggle').textContent=playing?'Ⅱ Pausar simulação':'▶ Continuar simulação';if(playing)startTimer();else clearInterval(timer);update()};
