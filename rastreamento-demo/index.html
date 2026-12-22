@@ -57,6 +57,19 @@ const destEl=document.createElement('div');destEl.className='map-tag';destEl.tex
 const pickupMarker=new maplibregl.Marker({element:pickupEl,anchor:'bottom'}).setLngLat([start[1],start[0]]);
 const destMarker=new maplibregl.Marker({element:destEl,anchor:'bottom'}).setLngLat([end[1],end[0]]);
 let vehicleMarker=null,threeLayer=null;
+function add3DBuildings(){
+ const style=map.getStyle(),source=map.getSource('openmaptiles');
+ if(!source||map.getLayer('chamo-3d-buildings'))return;
+ const label=style.layers.find(l=>l.type==='symbol');
+ map.addLayer({id:'chamo-3d-buildings',type:'fill-extrusion',source:'openmaptiles','source-layer':'building',minzoom:14,
+  filter:['!=',['get','hide_3d'],true],
+  paint:{
+   'fill-extrusion-color':['interpolate',['linear'],['coalesce',['get','render_height'],['get','height'],8],0,'#d9e1e8',35,'#c5d0dc',90,'#aab9c9'],
+   'fill-extrusion-height':['interpolate',['linear'],['zoom'],14,0,16,['coalesce',['get','render_height'],['get','height'],8]],
+   'fill-extrusion-base':['coalesce',['get','render_min_height'],['get','min_height'],0],
+   'fill-extrusion-opacity':.92
+  }},label?.id);
+}
 function addRoute(){
  if(map.getSource('delivery-route')){map.getSource('delivery-route').setData({type:'Feature',geometry:{type:'LineString',coordinates:route.map(p=>[p[1],p[0]])}});return}
  map.addSource('delivery-route',{type:'geojson',data:{type:'Feature',geometry:{type:'LineString',coordinates:route.map(p=>[p[1],p[0]])}}});
@@ -139,8 +152,8 @@ function tick(){if(!playing)return;progress=Math.min(1,progress+.0018);update();
 function startTimer(){clearInterval(timer);timer=setInterval(tick,650)}
 document.getElementById('toggle').onclick=()=>{if(progress>=1)progress=0;playing=!playing;document.getElementById('toggle').textContent=playing?'Ⅱ Pausar simulação':'▶ Continuar simulação';if(playing)startTimer();else clearInterval(timer);update()};
 document.getElementById('restart').onclick=()=>{progress=0;playing=true;document.getElementById('toggle').textContent='Ⅱ Pausar simulação';update();startTimer()};
-map.on('load',()=>{addRoute();pickupMarker.addTo(map);destMarker.addTo(map);ensureThree();map.easeTo({pitch:65,bearing:-22,duration:1200});loadRoute();});
-map.on('style.load',()=>{if(map.isStyleLoaded())addRoute()});
+map.on('load',()=>{add3DBuildings();addRoute();pickupMarker.addTo(map);destMarker.addTo(map);ensureThree();map.easeTo({pitch:65,bearing:-22,duration:1200});loadRoute();});
+map.on('style.load',()=>{if(map.isStyleLoaded()){add3DBuildings();addRoute()}});
 setTimeout(()=>map.resize(),500);
 })();
 </script></body></html>
