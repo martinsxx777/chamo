@@ -939,6 +939,9 @@ button:active, .btn-yellow:active { transform:scale(.965); }
 .btn-yellow { border-radius:17px!important; box-shadow:0 8px 24px rgba(247,184,23,.17); }
 input, textarea, select { border-radius:14px!important; }
 #chamo-splash { position:fixed; inset:0; z-index:99999; display:flex; align-items:center; justify-content:center; overflow:hidden; background:radial-gradient(ellipse at 50% 45%,#242017 0%,#0c0c0e 48%,#050506 100%); transition:opacity .55s ease,visibility .55s ease; }
+.chamo-splash-login-hitarea{display:flex;flex-direction:column;align-items:center;gap:18px;padding:12px 22px;border:0;background:transparent;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.chamo-splash-login-hitarea:focus-visible{outline:2px solid #F7B817;outline-offset:8px;border-radius:18px}
+.chamo-splash-login-hitarea .chamo-splash-name{margin:0}
 #chamo-splash.is-gone { opacity:0; visibility:hidden; pointer-events:none; }
 .chamo-hammer { animation:chamo-hammer-tap 1.05s .95s ease-in-out infinite; transform-box:fill-box; transform-origin:52% 70%; }
 @keyframes chamo-hammer-tap { 0%,100%{transform:rotate(0deg)} 38%{transform:rotate(-16deg)} 58%{transform:rotate(5deg)} 76%{transform:rotate(-3deg)} }
@@ -1525,6 +1528,7 @@ input::placeholder,textarea::placeholder { font-size:14px; }
 
 <div id="chamo-splash" aria-label="Chamô — iniciando aplicativo">
   <div class="chamo-splash-inner">
+    <button type="button" class="chamo-splash-login-hitarea" aria-label="Abrir tela de login do Chamô" onclick="openLoginFromSplash()">
     <div class="chamo-mark-stage">
       <div class="chamo-letter-c">C</div>
       <svg class="chamo-house-mark" viewBox="0 0 120 120" fill="none" aria-hidden="true">
@@ -1541,6 +1545,7 @@ input::placeholder,textarea::placeholder { font-size:14px; }
       </svg>
     </div>
     <div class="chamo-splash-name">Cham<span>ô</span></div>
+    </button>
     <div class="chamo-splash-line"></div>
     <div class="chamo-splash-tag">Fast Services</div>
   </div>
@@ -1877,6 +1882,31 @@ async function loadChamôCloudRequests() {
     if(window.startChamoRealtimeAlerts) window.startChamoRealtimeAlerts();
 }
 
+window.__chamoSplashLoginRequested = false;
+window.openLoginFromSplash = async function() {
+    const splash = document.getElementById('chamo-splash');
+    if (!splash || splash.classList.contains('is-gone') || window.__chamoSplashLoginRequested) return;
+    window.__chamoSplashLoginRequested = true;
+    splash.classList.add('is-gone');
+    if (SERVIMAIS_CLOUD_ENABLED) {
+        try {
+            const { data: { session } } = await servimaisSupabase.auth.getSession();
+            if (session) {
+                const { error } = await servimaisSupabase.auth.signOut();
+                if (error) console.warn('Não foi possível encerrar a sessão ao abrir o login:', error);
+            }
+        } catch (error) {
+            console.warn('Não foi possível verificar a sessão antes do login:', error);
+        }
+    }
+    state.user = null;
+    state.authMode = 'login';
+    state.screen = 'home';
+    state.profileId = null;
+    state.showServiceForm = false;
+    render();
+};
+
 async function bootstrapChamo() {
     restoreAppData();
     render();
@@ -1884,7 +1914,7 @@ async function bootstrapChamo() {
         try {
             const { data: { session }, error } = await servimaisSupabase.auth.getSession();
             if (error) throw error;
-            if (session?.user) {
+            if (session?.user && !window.__chamoSplashLoginRequested) {
                 const authUser = session.user;
                 const metadata = authUser.user_metadata || {};
                 // Abre a área do usuário sem esperar perfil, pedidos ou verificações.
