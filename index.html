@@ -1883,28 +1883,23 @@ async function loadChamôCloudRequests() {
 }
 
 window.__chamoSplashLoginRequested = false;
-window.openLoginFromSplash = async function() {
+window.openLoginFromSplash = function() {
     const splash = document.getElementById('chamo-splash');
     if (!splash || splash.classList.contains('is-gone') || window.__chamoSplashLoginRequested) return;
     window.__chamoSplashLoginRequested = true;
-    splash.classList.add('is-gone');
-    if (SERVIMAIS_CLOUD_ENABLED) {
-        try {
-            const { data: { session } } = await servimaisSupabase.auth.getSession();
-            if (session) {
-                const { error } = await servimaisSupabase.auth.signOut();
-                if (error) console.warn('Não foi possível encerrar a sessão ao abrir o login:', error);
-            }
-        } catch (error) {
-            console.warn('Não foi possível verificar a sessão antes do login:', error);
-        }
-    }
+    // Mostra o login imediatamente; a autenticação remota não pode bloquear a navegação.
     state.user = null;
     state.authMode = 'login';
     state.screen = 'home';
     state.profileId = null;
     state.showServiceForm = false;
+    splash.classList.add('is-gone');
     render();
+    if (SERVIMAIS_CLOUD_ENABLED) {
+        servimaisSupabase.auth.signOut().then(({ error }) => {
+            if (error) console.warn('Não foi possível encerrar a sessão ao abrir o login:', error);
+        }).catch(error => console.warn('Falha ao encerrar sessão ao abrir o login:', error));
+    }
 };
 
 async function bootstrapChamo() {
