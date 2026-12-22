@@ -1522,35 +1522,10 @@ input::placeholder,textarea::placeholder { font-size:14px; }
 @media(max-width:360px){.bottom-nav{padding-left:2px!important;padding-right:2px!important}.bottom-nav .nav-item span{font-size:8px!important;letter-spacing:-.35px!important}}
 </style>
 
-<style id="chamo-test-no-splash">#chamo-splash{display:none!important}</style>
 </head>
 <body>
 
 
-<div id="chamo-splash" aria-label="Chamô — iniciando aplicativo">
-  <div class="chamo-splash-inner">
-    <button type="button" class="chamo-splash-login-hitarea" aria-label="Abrir tela de login do Chamô" onclick="openLoginFromSplash()">
-    <div class="chamo-mark-stage">
-      <div class="chamo-letter-c">C</div>
-      <svg class="chamo-house-mark" viewBox="0 0 120 120" fill="none" aria-hidden="true">
-        <path d="M12 54L60 14L108 54" stroke="#F7B817" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
-        <path d="M25 49V103H95V49" stroke="#F7B817" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
-        <g class="chamo-hammer">
-          <g transform="translate(39 31) scale(1.8)" fill="none" stroke="#FFFFFF" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
-            <path d="m15 12-9.373 9.373a1 1 0 0 1-3.001-3L12 9"/>
-            <path d="m18 15 4-4"/>
-            <path d="m21.5 11.5-1.914-1.914A2 2 0 0 1 19 8.172v-.344a2 2 0 0 0-.586-1.414l-1.657-1.657A6 6 0 0 0 12.516 3H9l1.243 1.243A6 6 0 0 1 12 8.485V10l2 2h1.172a2 2 0 0 1 1.414.586L18.5 14.5"/>
-          </g>
-        </g>
-        <path d="M38 100H82" stroke="#F7B817" stroke-width="7" stroke-linecap="round"/>
-      </svg>
-    </div>
-    <div class="chamo-splash-name">Cham<span>ô</span></div>
-    </button>
-    <div class="chamo-splash-line"></div>
-    <div class="chamo-splash-tag">Fast Services</div>
-  </div>
-</div>
 
 <div class="app-container" id="app">
     <div class="screen" id="screenContainer">
@@ -1907,14 +1882,11 @@ window.openLoginFromSplash = function() {
 async function bootstrapChamo() {
     // Ambiente isolado de teste: sempre apresenta login e não restaura sessão existente.
     if (window.__CHAMO_TEST_LOGIN_ONLY === true) {
-        restoreAppData();
         state.user = null;
         state.authMode = 'login';
         state.screen = 'home';
         state.profileId = null;
         state.showServiceForm = false;
-        const splash = document.getElementById('chamo-splash');
-        if (splash) splash.classList.add('is-gone');
         render();
         return;
     }
@@ -5573,11 +5545,7 @@ function stopSlideTimer() {
 document.addEventListener('visibilitychange', () => document.hidden ? stopSlideTimer() : startSlideTimer());
 startSlideTimer();
 
-// A abertura mantém sua animação; a entrada no app não espera a rede.
-window.setTimeout(() => {
-    const splash = document.getElementById('chamo-splash');
-    if (splash) splash.classList.add('is-gone');
-}, 6000);
+// Build de teste: sem splash; inicializa diretamente no login.
 bootstrapChamo().catch(error => {
     console.error('Falha não bloqueante ao iniciar o Chamô:', error);
     render();
