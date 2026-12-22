@@ -93,40 +93,41 @@ function addRoute(){
 }
 function material(color,roughness=.48,metalness=0){return new THREE.MeshStandardMaterial({color,roughness,metalness})}
 function createVehicle(type){
- const g=new THREE.Group(),yellow=material(0xf7b817),dark=material(0x202733),white=material(0xf4f7fb),glass=material(0x83cce4,.25),rubber=material(0x171b22),skin=material(0xe7b58c);
- function add(geo,mat,x,y,z,rx=0,ry=0,rz=0){const m=new THREE.Mesh(geo,mat);m.position.set(x,y,z);m.rotation.set(rx,ry,rz);m.castShadow=true;g.add(m);return m}
- function box(w,h,d,mat,x,y,z){return add(new THREE.BoxGeometry(w,h,d),mat,x,y,z)}
- function wheel(x,y,r=.27){add(new THREE.CylinderGeometry(r,r,.12,24),rubber,x,y,.12,Math.PI/2,0,0);add(new THREE.CylinderGeometry(r*.34,r*.34,.14,20),yellow,x,y,.12,Math.PI/2,0,0)}
- // Modelos orientados com a frente para o topo da miniatura (eixo Y).
- if(type==='moto'||type==='bicicleta'){
-  const r=type==='moto'?.29:.34;wheel(0,.62,r);wheel(0,-.62,r);
-  if(type==='moto'){
-   box(.43,.75,.3,yellow,0,0,.28);box(.31,.4,.34,dark,0,.12,.43);
-   box(.68,.08,.08,dark,0,.48,.43);
-   add(new THREE.CapsuleGeometry(.17,.37,5,12),white,0,-.02,.65,0,0,-.12);
-   add(new THREE.SphereGeometry(.18,20,16),skin,0,.27,.9);
-   add(new THREE.SphereGeometry(.22,24,18),yellow,0,.3,1.08);
-   add(new THREE.SphereGeometry(.225,24,18,0,Math.PI*2,0,Math.PI*.55),white,0,.32,1.1);
-  }else{
-   const frame=material(0xf7b817);
-   const cyl=(a,b,r)=>{const v=new THREE.Vector3().subVectors(b,a),m=new THREE.Mesh(new THREE.CylinderGeometry(r,r,v.length(),12),frame);m.position.copy(a).add(b).multiplyScalar(.5);m.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),v.normalize());g.add(m)};
-   const A=new THREE.Vector3(0,.62,.16),B=new THREE.Vector3(0,-.62,.16),C=new THREE.Vector3(.32,-.02,.16),D=new THREE.Vector3(-.22,.2,.16);
-   cyl(A,C,.035);cyl(C,B,.035);cyl(A,D,.035);cyl(D,B,.035);cyl(C,D,.035);
-   add(new THREE.CapsuleGeometry(.13,.3,5,10),white,0,-.03,.52,0,0,-.25);
-   add(new THREE.SphereGeometry(.16,18,14),yellow,0,.12,.78);
-   add(new THREE.SphereGeometry(.14,18,14),skin,0,.12,.91);
-  }
- }else{
-  const van=type==='van',w=van?1.02:.9,len=van?1.75:1.48;
-  box(w,len,.48,yellow,0,0,.32);
-  box(w*.78,len*.48,.16,glass,0,.18,.62);
-  box(w*.82,.12,.12,dark,0,-len*.42,.56);
-  [-1,1].forEach(s=>{wheel(s*w*.53,len*.29,.22);wheel(s*w*.53,-len*.29,.22)});
-  box(.13,.12,.08,white,-w*.32,len*.49,.4);box(.13,.12,.08,white,w*.32,len*.49,.4);
-  if(van)box(w*.86,.55,.08,white,0,-.05,.57);
+ const g=new THREE.Group(),M=(color,rough=.42,metal=0)=>new THREE.MeshStandardMaterial({color,roughness:rough,metalness:metal});
+ const paint=M(type==='carro'?0x1769aa:type==='van'?0xf2b51c:0xf2b51c,.3,.16),light=M(type==='carro'?0x56a9e8:0xffd45a,.28,.1);
+ const dark=M(0x17202b,.55),rubber=M(0x111820,.82),glass=M(0x8bd5ed,.18,.15),chrome=M(0xb9c5d0,.25,.75),white=M(0xf6f8fb,.3),red=M(0xe94b48,.3),skin=M(0xc98c65,.62);
+ function mesh(geo,mat,x,y,z,rx=0,ry=0,rz=0){const o=new THREE.Mesh(geo,mat);o.position.set(x,y,z);o.rotation.set(rx,ry,rz);o.castShadow=true;o.receiveShadow=true;g.add(o);return o}
+ function box(w,h,d,mat,x,y,z){return mesh(new THREE.BoxGeometry(w,h,d),mat,x,y,z)}
+ function sphere(r,mat,x,y,z,sx=1,sy=1,sz=1){const o=mesh(new THREE.SphereGeometry(r,24,16),mat,x,y,z);o.scale.set(sx,sy,sz);return o}
+ function rod(a,b,r,mat){const v=new THREE.Vector3().subVectors(b,a),o=mesh(new THREE.CylinderGeometry(r,r,v.length(),12),mat,0,0,0);o.position.copy(a).add(b).multiplyScalar(.5);o.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),v.normalize());return o}
+ function wheel(x,y,r=.22){mesh(new THREE.CylinderGeometry(r,r,.14,28),rubber,x,y,.16,Math.PI/2);mesh(new THREE.CylinderGeometry(r*.58,r*.58,.145,24),chrome,x,y,.16,Math.PI/2);mesh(new THREE.CylinderGeometry(r*.22,r*.22,.15,16),dark,x,y,.16,Math.PI/2)}
+ const shadow=mesh(new THREE.CircleGeometry(1,40),new THREE.MeshBasicMaterial({color:0x111827,transparent:true,opacity:.22,depthWrite:false}),0,0,.015);shadow.scale.set(1.05,1.45,1);
+ if(type==='moto'){
+  wheel(0,.72,.25);wheel(0,-.72,.25);
+  box(.34,.82,.3,paint,0,0,.37);sphere(.22,light,0,.28,.56,1.15,1.45,.7);box(.42,.25,.2,dark,0,-.22,.39);box(.72,.07,.07,chrome,0,.54,.38);
+  mesh(new THREE.CapsuleGeometry(.18,.36,6,14),M(0x26364b),0,-.02,.72,0,0,-.16);
+  rod(new THREE.Vector3(-.12,.13,.76),new THREE.Vector3(-.29,.48,.48),.055,white);rod(new THREE.Vector3(.12,.13,.76),new THREE.Vector3(.29,.48,.48),.055,white);
+  rod(new THREE.Vector3(-.1,-.18,.68),new THREE.Vector3(-.2,-.43,.42),.065,dark);rod(new THREE.Vector3(.1,-.18,.68),new THREE.Vector3(.2,-.43,.42),.065,dark);
+  sphere(.17,skin,0,.28,.96,.9,.95,1);sphere(.23,light,0,.31,1.12,1.08,1,.92);sphere(.19,glass,0,.35,1.19,1,.48,.45);
+ }else if(type==='bicicleta'){
+  wheel(0,.72,.29);wheel(0,-.72,.29);
+  const frame=M(0x16a36a,.32,.12),rear=new THREE.Vector3(0,-.72,.27),front=new THREE.Vector3(0,.72,.27),crank=new THREE.Vector3(.3,-.05,.31),seat=new THREE.Vector3(-.18,-.28,.42),stem=new THREE.Vector3(.12,.34,.48);
+  rod(rear,crank,.045,frame);rod(crank,front,.045,frame);rod(rear,seat,.045,frame);rod(seat,stem,.045,frame);rod(stem,front,.045,frame);rod(seat,crank,.045,frame);
+  rod(new THREE.Vector3(-.23,-.3,.46),new THREE.Vector3(-.03,-.3,.46),.055,dark);rod(front,new THREE.Vector3(.24,.48,.48),.04,chrome);rod(new THREE.Vector3(.1,.48,.48),new THREE.Vector3(.38,.48,.48),.04,dark);
+  mesh(new THREE.CapsuleGeometry(.13,.32,5,12),white,-.04,-.02,.72,0,0,-.25);rod(new THREE.Vector3(-.08,.1,.78),new THREE.Vector3(.22,.39,.52),.045,skin);rod(new THREE.Vector3(.04,.1,.78),new THREE.Vector3(.32,.4,.52),.045,skin);
+  sphere(.145,skin,0,.19,.95);sphere(.17,frame,0,.22,1.08,1.1,1,.7);
+ }else if(type==='carro'){
+  box(.92,1.62,.42,paint,0,0,.34);box(.79,.78,.18,glass,0,.12,.61);box(.76,.45,.13,light,0,-.52,.58);box(.76,.35,.13,light,0,.62,.55);
+  box(.72,.44,.09,dark,0,-.18,.72);box(.72,.42,.09,dark,0,.35,.72);
+  [-1,1].forEach(s=>{wheel(s*.49,.52,.2);wheel(s*.49,-.52,.2)});
+  box(.12,.22,.08,white,-.25,.79,.43);box(.12,.22,.08,white,.25,.79,.43);box(.12,.18,.08,red,-.25,-.79,.43);box(.12,.18,.08,red,.25,-.79,.43);
+  box(.96,.08,.12,dark,0,.82,.3);box(.96,.08,.12,dark,0,-.82,.3);sphere(.07,dark,-.51,.25,.53,.7,1,.65);sphere(.07,dark,.51,.25,.53,.7,1,.65);
+ }else if(type==='van'){
+  box(1.04,1.9,.64,white,0,-.02,.42);box(.94,1.12,.12,paint,0,-.18,.77);box(.88,.48,.12,glass,0,.62,.79);box(.9,.22,.13,light,0,.88,.66);box(.88,.08,.12,dark,0,-.92,.64);
+  [-1,1].forEach(s=>{wheel(s*.56,.58,.23);wheel(s*.56,-.62,.23)});
+  box(.045,.86,.035,chrome,-.02,-.25,.84);box(.045,.86,.035,chrome,.02,-.25,.84);box(.12,.2,.08,white,-.28,.94,.64);box(.12,.2,.08,white,.28,.94,.64);
+  box(.12,.2,.08,red,-.32,-.96,.63);box(.12,.2,.08,red,.32,-.96,.63);box(1.08,.08,.15,dark,0,.98,.38);
  }
- const shadow=new THREE.Mesh(new THREE.CircleGeometry(.85,32),new THREE.MeshBasicMaterial({color:0x111827,transparent:true,opacity:.22,depthWrite:false}));
- shadow.position.z=-.03;shadow.scale.set(1.1,1.35,1);g.add(shadow);
  return g;
 }
 function initVehicleRenderer(){
@@ -218,4 +219,4 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden)drawVehicl
 setTimeout(()=>map.resize(),400);
 startTimer();
 })();
-</script></body></html></body></html>
+</script></body></html>
