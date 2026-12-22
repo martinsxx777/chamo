@@ -163,8 +163,9 @@ function drawVehicle(){
  const w=$('map').clientWidth,h=$('map').clientHeight;
  vehicle.position.set(s.x-w/2,h/2-s.y,0);
  vehicle.rotation.z=Math.atan2(t.x-s.x,-(t.y-s.y));
+ vehicle.rotation.x=-0.48;
  vehicle.position.z=0;
- vehicle.scale.setScalar(vehicleType==='bicicleta'?23:25);
+ vehicle.scale.setScalar(vehicleType==='bicicleta'?32:35);
  vehicle.position.z=0;
  vehicle.rotation.x=0;vehicle.rotation.y=0;
  const bob=Math.sin(performance.now()*.006)*.025;
