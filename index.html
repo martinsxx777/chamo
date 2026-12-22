@@ -1526,7 +1526,8 @@ input::placeholder,textarea::placeholder { font-size:14px; }
 <style id="chamo-light-blue-template">
 /* Tema azul-claro Chamô — preserva a Wallet e a animação de abertura. */
 body { background:#dceeff!important; }
-.app-container,.screen { background:#eaf4ff!important; }
+.app-container { background:#eaf4ff!important; }
+.screen:not(:has(#walletScroll)) { background:#eaf4ff!important; }
 #homeScroll,#pedidosScroll,#favoritosScroll,#mensagensScroll,#chatScroll,#contaScroll,.app-menu-scroll {
   background:linear-gradient(180deg,#f2f8ff 0%,#e6f2ff 55%,#dcecff 100%)!important;
   color:#183b5b!important;
