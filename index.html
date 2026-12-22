@@ -1618,7 +1618,13 @@ html,body{max-width:100%;overflow-x:hidden;background:#eaf4ff!important}
 .top-bar .logo,.top-bar button,.screen-header button{color:#183b5b!important}
 .screen-header h1,.screen-header h2,.screen-header h3,.screen-header span{color:#183b5b!important}
 .header-menu-btn{background:#fff!important;border-color:#c5dced!important;color:#3976a8!important}
-.location-bar-wrapper{background:#eaf4ff!important}
+.location-bar-wrapper{background:#eaf4ff!important;display:flex;gap:10px;min-width:0;padding:6px 16px!important}
+.location-bar-wrapper .input-with-icon{min-width:0;flex:1 1 auto;background:#fff!important;border:1px solid #c5dced!important;border-radius:12px!important;color:#183b5b!important;box-shadow:0 3px 12px rgba(40,91,139,.07)!important}
+.location-bar-wrapper .input-with-icon input{min-width:0;width:100%;background:transparent!important;color:#183b5b!important}
+.location-bar-wrapper .input-with-icon input::placeholder{color:#7895ad!important}
+.location-bar-wrapper .location-btn{flex:0 0 auto;background:linear-gradient(145deg,#ffe99e,#f7b817)!important;color:#382700!important;border:1px solid #e4bd5d!important;border-radius:10px!important;max-width:84px}
+.location-bar-wrapper .location-btn i{color:#382700!important}
+
 .location-bar,.gps-location,.location-display{background:#fff!important;color:#183b5b!important;border-color:#c5dced!important}
 .private-tabs{max-width:100%!important}
 .private-tab{min-width:0!important;max-width:100%!important;white-space:normal!important;overflow-wrap:anywhere!important;border-radius:12px!important}
