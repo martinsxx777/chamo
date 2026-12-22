@@ -5521,18 +5521,35 @@ function renderCategoryScreen() {
  window.chamoUnlockAlertAudio=function(){try{const Ctx=window.AudioContext||window.webkitAudioContext;if(!Ctx)return;const ctx=window.__chamoAudioCtx||(window.__chamoAudioCtx=new Ctx());if(ctx.state==='suspended')ctx.resume();window.__chamoAudioReady=true;}catch(e){}};
  document.addEventListener('pointerdown',window.chamoUnlockAlertAudio,{once:true,passive:true});
  window.playChamoAlertSound=function(kind){if(!window.__chamoAudioReady)return;try{const ctx=window.__chamoAudioCtx;if(!ctx)return;const patterns={new:[660,880,660],accepted:[523,659],started:[740,880,988],completed:[660,880,1047],cancelled:[440,330],important:[880,660,880,1047]};(patterns[kind]||patterns.important).forEach((hz,i)=>{const osc=ctx.createOscillator(),gain=ctx.createGain(),at=ctx.currentTime+i*.16;osc.type=kind==='important'?'sawtooth':'sine';osc.frequency.setValueAtTime(hz,at);gain.gain.setValueAtTime(.0001,at);gain.gain.exponentialRampToValueAtTime(.12,at+.025);gain.gain.exponentialRampToValueAtTime(.0001,at+.13);osc.connect(gain);gain.connect(ctx.destination);osc.start(at);osc.stop(at+.14);});}catch(e){}};
- window.renderChamoBlockingAlert=function(a){const locked=Date.now()<(a.unlockAt||0);const icon=a.kind==='new'?'fa-house':a.kind==='accepted'?'fa-check-circle':a.kind==='started'?'fa-hammer':a.kind==='completed'?'fa-flag-checkered':'fa-bell';return '<div class="chamo-alert-overlay" role="alertdialog" aria-modal="true"><section class="chamo-alert-card"><div class="chamo-alert-mark" aria-label="Marca Chamô animada">
-<svg viewBox="0 0 120 120" role="img" aria-hidden="true">
-<text x="4" y="105" font-size="112" font-weight="950" font-style="italic" fill="#F7B817" letter-spacing="-10">C</text>
-<path d="M48 57L77 32L106 57" stroke="#F7B817" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
-<path d="M57 53V91H99V53" stroke="#F7B817" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
-<g class="chamo-alert-hammer" transform="translate(65 43) scale(1.35)" fill="none" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-<path d="m15 12-9.373 9.373a1 1 0 0 1-3.001-3L12 9"/>
-<path d="m18 15 4-4"/>
-<path d="m21.5 11.5-1.914-1.914A2 2 0 0 1 19 8.172v-.344a2 2 0 0 0-.586-1.414l-1.657-1.657A6 6 0 0 0 12.516 3H9l1.243 1.243A6 6 0 0 1 12 8.485V10l2 2h1.172a2 2 0 0 1 1.414.586L18.5 14.5"/>
-</g>
-</svg></div><div style="font-size:10px;letter-spacing:2px;color:#f7b817;font-weight:900;margin-bottom:8px">CHAMÔ • AVISO IMPORTANTE</div><h2 style="font-size:22px;font-weight:900;margin:0 0 9px">'+walletEscape(a.title)+'</h2><p style="font-size:13px;line-height:1.55;color:#d5deea;margin:0">'+walletEscape(a.message)+'</p><div class="chamo-alert-count"><span></span></div><small style="color:#9eacbf;font-size:10px">'+(locked?'Este aviso ficará em destaque por 10 segundos.':'Aviso liberado. Consulte também a Central de Notificações.')+'</small><div class="chamo-alert-actions"><button class="chamo-alert-primary" onclick="openChamoAlertTarget()">'+(a.actionLabel||'Ver pedido')+'</button>'+(locked?'':'<button class="chamo-alert-secondary" onclick="dismissChamoAlert()">Fechar</button>')+'</div></section></div>';};
- window.dismissChamoAlert=function(){if(Date.now()<(window.__chamoActiveAlert?.unlockAt||0))return;window.__chamoActiveAlert=null;if(window.__chamoAlertTimer)clearTimeout(window.__chamoAlertTimer);render();};
+  window.renderChamoBlockingAlert=function(a){
+    const locked=Date.now()<(a.unlockAt||0);
+    return `<div class="chamo-alert-overlay" role="alertdialog" aria-modal="true">
+      <section class="chamo-alert-card">
+        <div class="chamo-alert-mark" aria-label="Marca Chamô animada">
+          <svg viewBox="0 0 120 120" role="img" aria-hidden="true">
+            <text x="4" y="105" font-size="112" font-weight="950" font-style="italic" fill="#F7B817" letter-spacing="-10">C</text>
+            <path d="M48 57L77 32L106 57" stroke="#F7B817" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+            <path d="M57 53V91H99V53" stroke="#F7B817" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+            <g class="chamo-alert-hammer" transform="translate(65 43) scale(1.35)" fill="none" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="m15 12-9.373 9.373a1 1 0 0 1-3.001-3L12 9"/>
+              <path d="m18 15 4-4"/>
+              <path d="m21.5 11.5-1.914-1.914A2 2 0 0 1 19 8.172v-.344a2 2 0 0 0-.586-1.414l-1.657-1.657A6 6 0 0 0 12.516 3H9l1.243 1.243A6 6 0 0 1 12 8.485V10l2 2h1.172a2 2 0 0 1 1.414.586L18.5 14.5"/>
+            </g>
+          </svg>
+        </div>
+        <div style="font-size:10px;letter-spacing:2px;color:#f7b817;font-weight:900;margin-bottom:8px">CHAMÔ • AVISO IMPORTANTE</div>
+        <h2 style="font-size:22px;font-weight:900;margin:0 0 9px">${walletEscape(a.title)}</h2>
+        <p style="font-size:13px;line-height:1.55;color:#d5deea;margin:0">${walletEscape(a.message)}</p>
+        <div class="chamo-alert-count"><span></span></div>
+        <small style="color:#9eacbf;font-size:10px">${locked?'Este aviso ficará em destaque por 10 segundos.':'Aviso liberado. Consulte também a Central de Notificações.'}</small>
+        <div class="chamo-alert-actions">
+          <button class="chamo-alert-primary" onclick="openChamoAlertTarget()">${a.actionLabel||'Ver pedido'}</button>
+          ${locked?'':'<button class="chamo-alert-secondary" onclick="dismissChamoAlert()">Fechar</button>'}
+        </div>
+      </section>
+    </div>`;
+  };
+window.dismissChamoAlert=function(){if(Date.now()<(window.__chamoActiveAlert?.unlockAt||0))return;window.__chamoActiveAlert=null;if(window.__chamoAlertTimer)clearTimeout(window.__chamoAlertTimer);render();};
  window.openChamoAlertTarget=function(){const a=window.__chamoActiveAlert;if(Date.now()<(a?.unlockAt||0))return;if(a?.target==='mapa'){state.mode='trabalhar';state.screen='home';state.freelancerTab='mapa';}else{state.screen='home';if(state.mode==='trabalhar')state.freelancerTab='pedidos';else state.contratanteTab='pedidos';}window.__chamoActiveAlert=null;render();};
  window.showChamoAlert=function(a){window.playChamoAlertSound(a.kind||'important');try{if('Notification'in window&&Notification.permission==='granted'){new Notification(a.title,{body:a.message,tag:'chamo-'+(a.tag||Date.now()),icon:'/favicon.ico',renotify:false});}}catch(e){console.warn('Notificação Chamô:',e);}};
  window.enableChamoNotifications=async function(){if(window.chamoUnlockAlertAudio)window.chamoUnlockAlertAudio();if(!('Notification'in window)){alert('Este navegador não oferece notificações.');return false;}if(!window.isSecureContext){alert('As notificações exigem conexão HTTPS.');return false;}try{const permission=await Notification.requestPermission();if(permission!=='granted'){alert('Permissão não concedida. Libere as notificações nas configurações do navegador.');return false;}if('serviceWorker'in navigator){try{await navigator.serviceWorker.register('/service-worker.js',{scope:'/'});}catch(e){console.warn('Registro do Service Worker:',e);}}alert('Permissão ativada neste aparelho. Os alertas em tempo real funcionam enquanto o Chamô estiver conectado. Para receber avisos com o site totalmente fechado, ainda falta configurar o envio push no servidor.');return true;}catch(e){console.warn(e);alert('Não foi possível ativar as notificações.');return false;}};
