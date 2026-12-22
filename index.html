@@ -1585,6 +1585,59 @@ body { background:#dceeff!important; }
 }
 </style>
 
+
+<style id="chamo-blue-theme-contrast-fix">
+/* Correção de contraste e proporções do tema azul-claro em todas as telas. */
+.app-container { border-radius:18px!important; background:#eaf4ff!important; }
+.screen { background:#eaf4ff!important; border-radius:0!important; }
+#homeScroll,#pedidosScroll,#walletScroll,#favoritosScroll,#mensagensScroll,#chatScroll,#contaScroll,.app-menu-scroll {
+  background:linear-gradient(180deg,#f4f9ff 0%,#e8f3ff 58%,#deedff 100%)!important;
+  color:#183b5b!important;
+}
+#walletScroll {
+  background:linear-gradient(180deg,#f4f9ff 0%,#e7f2ff 60%,#dcecff 100%)!important;
+}
+#walletScroll .wallet-panel,
+#walletScroll .wallet-hero,
+#walletScroll .wallet-balance,
+#walletScroll .wallet-tx,
+#walletScroll .wallet-pix-box,
+#walletScroll .wallet-qr,
+#walletScroll [class*="wallet-"],
+#walletScroll .rounded-xl,
+#walletScroll .rounded-2xl,
+#walletScroll .card {
+  background:rgba(255,255,255,.94)!important;
+  color:#183b5b!important;
+  border-color:rgba(83,139,190,.28)!important;
+  box-shadow:0 4px 16px rgba(40,91,139,.08)!important;
+}
+#walletScroll :is(h1,h2,h3,h4,p,label,small,strong,span,div,b,li,dt,dd) {
+  color:#183b5b!important;
+}
+#walletScroll :is(i,svg) { color:#3976a8!important; }
+#walletScroll .wallet-action.primary,
+#walletScroll button.wallet-action.primary {
+  background:#2878c8!important;color:#fff!important;border-color:#2878c8!important;
+}
+#walletScroll .wallet-action:not(.primary),
+#walletScroll button.wallet-action:not(.primary) {
+  background:#e5f1ff!important;color:#24577f!important;border-color:#9fc4e5!important;
+}
+/* Cartões e controles deixam de parecer cápsulas/ovais. */
+.category-card,.pro-card,.category-item,.wallet-panel,.delivery-card,
+#homeScroll .rounded-xl,#homeScroll .rounded-2xl,
+#pedidosScroll .rounded-xl,#pedidosScroll .rounded-2xl,
+#favoritosScroll .rounded-xl,#favoritosScroll .rounded-2xl,
+#contaScroll .rounded-xl,#contaScroll .rounded-2xl {
+  border-radius:12px!important;
+}
+button:not(.nav-item),.btn-yellow,.wallet-action,.private-tab {
+  border-radius:10px!important;
+}
+.bottom-nav .nav-item i { border-radius:50%!important; }
+</style>
+
 </head>
 <body>
 
