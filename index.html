@@ -1658,6 +1658,109 @@ img,svg,video,canvas{max-width:100%}
 .grid-cols-2>*,.grid-cols-3>*,.grid-cols-4>*{min-width:0;max-width:100%}
 </style>
 
+
+<style id="chamo-wallet-gold-and-round-nav-fix">
+/* Carteira dourada aprovada: preservar o desenho próprio da área financeira. */
+#walletScroll{
+  background:linear-gradient(180deg,#171b22 0%,#111720 55%,#0d141d 100%)!important;
+  color:#f5ead0!important;
+}
+#walletScroll .wallet-hero{
+  background:radial-gradient(120% 150% at 100% 0%,rgba(247,184,23,.25),transparent 55%),linear-gradient(135deg,#302817,#1c1b1a 62%,#121416)!important;
+  border:1px solid rgba(247,184,23,.58)!important;
+  border-radius:22px!important;
+  box-shadow:0 14px 32px rgba(0,0,0,.24),inset 0 1px 0 rgba(255,226,153,.08)!important;
+}
+#walletScroll .wallet-panel,
+#walletScroll .wallet-reward{
+  background:linear-gradient(145deg,#242321,#191a1d)!important;
+  border:1px solid rgba(247,184,23,.38)!important;
+  border-radius:18px!important;
+  color:#f4ead2!important;
+  box-shadow:0 8px 22px rgba(0,0,0,.2)!important;
+}
+#walletScroll .wallet-balance,
+#walletScroll h1,#walletScroll h2,#walletScroll h3,
+#walletScroll strong,#walletScroll b,
+#walletScroll .wallet-panel span,
+#walletScroll .wallet-hero span{
+  color:#ffe3a0!important;
+}
+#walletScroll p,#walletScroll label,#walletScroll .wallet-muted,
+#walletScroll small,#walletScroll .wallet-tx{
+  color:#d3c8ad!important;
+}
+#walletScroll .wallet-coin{
+  background:linear-gradient(145deg,#ffe9a8,#d99b16)!important;
+  color:#382600!important;
+  border:1px solid rgba(255,226,153,.85)!important;
+  box-shadow:0 5px 16px rgba(247,184,23,.2)!important;
+}
+#walletScroll .wallet-coin i,
+#walletScroll .wallet-hero i,
+#walletScroll .wallet-tx-icon i,
+#walletScroll .wallet-panel i{
+  color:#ffd66b!important;
+}
+#walletScroll .wallet-action,
+#walletScroll .wallet-reward button{
+  background:rgba(247,184,23,.12)!important;
+  border:1px solid rgba(247,184,23,.55)!important;
+  color:#ffe3a0!important;
+  border-radius:12px!important;
+}
+#walletScroll .wallet-action.primary{
+  background:linear-gradient(145deg,#ffe69a,#f7b817)!important;
+  border-color:#f7b817!important;
+  color:#2b210c!important;
+}
+#walletScroll .wallet-input,
+#walletScroll input,#walletScroll select,#walletScroll textarea{
+  background:#111316!important;
+  border:1px solid rgba(247,184,23,.5)!important;
+  color:#fff1ca!important;
+  border-radius:12px!important;
+}
+#walletScroll .wallet-pix-box{
+  background:#171819!important;
+  border:1px dashed rgba(247,184,23,.58)!important;
+  color:#f4ead2!important;
+}
+#walletScroll .wallet-qr{background:#fff!important;border:3px solid #d8a52b!important}
+#walletScroll .wallet-refresh{
+  background:#29251b!important;border:1px solid rgba(247,184,23,.55)!important;color:#ffe3a0!important;
+}
+/* Barra inferior: círculo amarelo de 40px, sem esticar na largura do botão. */
+.bottom-nav .nav-item i{
+  display:grid!important;
+  flex:0 0 40px!important;
+  width:40px!important;
+  min-width:40px!important;
+  max-width:40px!important;
+  height:40px!important;
+  min-height:40px!important;
+  max-height:40px!important;
+  line-height:1!important;
+  place-items:center!important;
+  border-radius:50%!important;
+  box-sizing:border-box!important;
+  transition:background .22s ease,border-color .22s ease,transform .22s ease,box-shadow .22s ease,color .22s ease!important;
+}
+.bottom-nav .nav-item.active i{
+  border-radius:50%!important;
+  transform:translateY(-2px) scale(1.04)!important;
+  background:radial-gradient(circle at 32% 25%,#fff0b5 0%,#ffdf79 42%,#f7b817 78%,#e7a900 100%)!important;
+  box-shadow:0 0 0 4px rgba(247,184,23,.17),0 5px 15px rgba(247,184,23,.28)!important;
+}
+.bottom-nav .nav-item:active i{
+  transform:scale(.92)!important;
+}
+.bottom-nav .nav-item i::after{
+  inset:-5px!important;
+  border-radius:50%!important;
+}
+</style>
+
 </head>
 <body>
 
