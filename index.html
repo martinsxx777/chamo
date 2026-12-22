@@ -95,7 +95,7 @@
 @keyframes chamoRiderShadow{0%,100%{transform:scale(1);opacity:.65}50%{transform:scale(.82);opacity:.35}}
 @media(prefers-reduced-motion:reduce){.chamo-rider-marker,.chamo-rider-marker:after{animation:none}}
 @media(max-width:600px){.chamo-tracking-map{height:290px}}
-.chamo-rider-marker{width:60px;height:60px;display:grid;place-items:center;filter:drop-shadow(0 5px 7px rgba(0,0,0,.42));}.chamo-vehicle-art-wrap,.chamo-vehicle-art-wrap svg{width:60px;height:60px;display:block}.chamo-vehicle-art{transform-origin:32px 32px;transition:transform .35s ease}.chamo-map-follow{display:grid;gap:5px;padding:5px;background:#172536;border:1px solid rgba(247,184,23,.5);border-radius:12px}.chamo-map-follow button{width:38px;height:38px;border:0;border-radius:8px;background:#26384e;color:#fff;font-size:16px}.chamo-map-follow button.active{background:#f7b817;color:#172536}
+.chamo-rider-marker{width:60px;height:60px;display:grid;place-items:center;filter:drop-shadow(0 5px 7px rgba(0,0,0,.42));}.chamo-vehicle-art-wrap,.chamo-vehicle-art-wrap svg{width:60px;height:60px;display:block}.chamo-vehicle-art-wrap{transition:transform .35s ease}.chamo-vehicle-art{transform-origin:32px 32px;transition:transform .35s ease}.chamo-map-follow{display:grid;gap:5px;padding:5px;background:#172536;border:1px solid rgba(247,184,23,.5);border-radius:12px}.chamo-map-follow button{width:38px;height:38px;border:0;border-radius:8px;background:#26384e;color:#fff;font-size:16px}.chamo-map-follow button.active{background:#f7b817;color:#172536}
 
 /* Melhorias de navegação do contratante e formulário de entrega em tela ampla */
 #homeScroll .customer-service-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
@@ -2443,7 +2443,7 @@ function chamoMoveMarker(entry,marker,next){
     entry.driverHeading=bearing;
     const icon=marker.options.icon;
     if(icon&&icon.options&&icon.options.html){
-      const html=icon.options.html.replace(/rotate\([^)]*\)/,'rotate('+bearing+'deg)');
+      const html=icon.options.html.replace(/transform:rotate\([^)]*\)/,'transform:rotate('+bearing+'deg)');
       marker.setIcon(L.divIcon({...icon.options,html}));
     }
     if(entry.moveFrame)cancelAnimationFrame(entry.moveFrame);
@@ -2511,7 +2511,7 @@ async function initChamoDeliveryTracking(requestId) {
         };
         const pickup=putMarker('pickup',t.pickup_latitude,t.pickup_longitude,'<div style="width:32px;height:32px;border-radius:50%;background:#f7b817;border:3px solid #fff;display:grid;place-items:center;color:#171719;box-shadow:0 2px 9px #0006"><i class="fas fa-store"></i></div>');
         const vehicleType=t.vehicle_type||t.provider_vehicle_type||t.vehicle_category||t.transport_type||t.vehicle_model||'moto';
-        const riderIcon='<div class="chamo-rider-marker" role="img" aria-label="Veículo do profissional"><div class="chamo-vehicle-art-wrap">'+chamoVehicleSvg(vehicleType)+'</div></div>';
+        const riderIcon='<div class="chamo-rider-marker" role="img" aria-label="Veículo do profissional"><div class="chamo-vehicle-art-wrap" style="transform:rotate('+(entry.driverHeading||0)+'deg)">'+chamoVehicleSvg(vehicleType)+'</div></div>';
         const driver=putMarker('driver',t.provider_latitude,t.provider_longitude,riderIcon);
         const request=state.pedidosC.find(x=>String(x.id)===String(requestId));
         const destination=putMarker('destination',request?.destinationLat,request?.destinationLng,'<div style="width:32px;height:32px;border-radius:50%;background:#27ae78;border:3px solid #fff;display:grid;place-items:center;color:#fff;box-shadow:0 2px 9px #0006"><i class="fas fa-flag-checkered"></i></div>');
@@ -2531,8 +2531,7 @@ async function initChamoDeliveryTracking(requestId) {
             if((key!==entry.lastRouteKey||moved)&&now-entry.lastRouteAt>10000){
                 entry.lastRouteKey=key;entry.lastRouteAt=now;entry.lastDriver=driver;
                 try{
-                    const profile=/bike|bicic|ciclo/.test(String(vehicleType).toLowerCase())?'cycling':'driving';
-                    const url='https://router.project-osrm.org/route/v1/'+profile+'/'+driver[1]+','+driver[0]+';'+routeTarget[1]+','+routeTarget[0]+'?overview=full&geometries=geojson';
+                    const url='https://router.project-osrm.org/route/v1/driving/'+driver[1]+','+driver[0]+';'+routeTarget[1]+','+routeTarget[0]+'?overview=full&geometries=geojson';
                     const response=await fetch(url);const routeData=await response.json();
                     if(routeData.code==='Ok'&&routeData.routes?.[0]){
                         const coords=routeData.routes[0].geometry.coordinates.map(c=>[c[1],c[0]]);
