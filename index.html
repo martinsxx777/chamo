@@ -95,7 +95,6 @@
 @keyframes chamoRiderShadow{0%,100%{transform:scale(1);opacity:.65}50%{transform:scale(.82);opacity:.35}}
 @media(prefers-reduced-motion:reduce){.chamo-rider-marker,.chamo-rider-marker:after{animation:none}}
 @media(max-width:600px){.chamo-tracking-map{height:290px}}
-.chamo-rider-marker{width:60px;height:60px;display:grid;place-items:center;filter:drop-shadow(0 5px 7px rgba(0,0,0,.42));}.chamo-vehicle-art-wrap,.chamo-vehicle-art-wrap svg{width:60px;height:60px;display:block}.chamo-vehicle-art-wrap{transition:transform .35s ease}.chamo-vehicle-art{transform-origin:32px 32px;transition:transform .35s ease}.chamo-map-follow{display:grid;gap:5px;padding:5px;background:#172536;border:1px solid rgba(247,184,23,.5);border-radius:12px}.chamo-map-follow button{width:38px;height:38px;border:0;border-radius:8px;background:#26384e;color:#fff;font-size:16px}.chamo-map-follow button.active{background:#f7b817;color:#172536}
 
 /* Melhorias de navegação do contratante e formulário de entrega em tela ampla */
 #homeScroll .customer-service-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
@@ -2413,75 +2412,25 @@ function renderServicosContent() {
 }
 
 
-// Acompanhamento do cliente: GPS real, movimento suave e câmera inteligente.
+// Acompanhamento do cliente: consulta somente a localização GPS real do profissional.
 const chamoTrackingMaps = window.__chamoTrackingMaps || (window.__chamoTrackingMaps = {});
 const chamoTrackingTimers = window.__chamoTrackingTimers || (window.__chamoTrackingTimers = {});
-function chamoVehicleSvg(kind){
-    const commonStart='<svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><circle cx="32" cy="32" r="30" fill="#172536" stroke="#f7b817" stroke-width="2.5"/>';
-    const commonEnd='</svg>';
-    const drawings={
-      moto:'<g fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M17 43h8l7-10h9l7 10h3" stroke="#f7b817" stroke-width="3.5"/><circle cx="20" cy="45" r="5.5" fill="#172536" stroke="#fff" stroke-width="2.5"/><circle cx="49" cy="45" r="5.5" fill="#172536" stroke="#fff" stroke-width="2.5"/><path d="M29 33l-5 12m17-12 8 12M31 33h10l-3-8" stroke="#fff" stroke-width="3"/><path d="M27 19c1-7 7-10 13-8 5 2 8 6 7 12H32z" fill="#f7b817" stroke="#fff" stroke-width="1.5"/></g>',
-      bicicleta:'<g fill="none" stroke-linecap="round" stroke-linejoin="round"><circle cx="19" cy="43" r="9" stroke="#fff" stroke-width="2.5"/><circle cx="47" cy="43" r="9" stroke="#fff" stroke-width="2.5"/><path d="M19 43l10-14 9 14H19l8-11h13l7 11M28 29h-5m17 0h5" stroke="#f7b817" stroke-width="2.7"/><circle cx="31" cy="17" r="4" fill="#f7b817"/><path d="M31 22l-4 9 9 3 4-7" stroke="#fff" stroke-width="3"/></g>',
-      carro:'<g stroke-linejoin="round"><path d="M17 18Q19 14 25 14h14q6 0 8 5l5 10v14q0 4-4 4H16q-4 0-4-4V29z" fill="#f7b817" stroke="#fff" stroke-width="1.8"/><path d="M21 20h22l4 10H17z" fill="#203b55" stroke="#fff" stroke-width="1.5"/><path d="M16 34h32v9H16z" fill="#d9e5f1"/><rect x="10" y="27" width="5" height="12" rx="2" fill="#fff"/><rect x="49" y="27" width="5" height="12" rx="2" fill="#fff"/><rect x="17" y="43" width="8" height="5" rx="2" fill="#172536"/><rect x="39" y="43" width="8" height="5" rx="2" fill="#172536"/></g>',
-      van:'<g stroke-linejoin="round"><path d="M14 13h31q5 0 5 5v25q0 4-4 4H14q-4 0-4-4V18q0-5 4-5z" fill="#f7b817" stroke="#fff" stroke-width="1.8"/><path d="M17 18h25v23H17z" fill="#203b55" stroke="#fff" stroke-width="1.5"/><path d="M44 24h6v17h-6z" fill="#d9e5f1"/><rect x="10" y="25" width="5" height="12" rx="2" fill="#fff"/><rect x="49" y="25" width="5" height="12" rx="2" fill="#fff"/><rect x="16" y="44" width="9" height="5" rx="2" fill="#172536"/><rect x="39" y="44" width="9" height="5" rx="2" fill="#172536"/></g>'
-    };
-    const normalized=String(kind||'').toLowerCase();
-    const type=/bike|bicic|ciclo/.test(normalized)?'bicicleta':/van|furg|utilit/.test(normalized)?'van':/car|auto/.test(normalized)?'carro':'moto';
-    return commonStart+'<g class="chamo-vehicle-art">'+drawings[type]+'</g>'+commonEnd;
-}
-function chamoBearing(from,to){
-    if(!from||!to)return 0;
-    const rad=Math.PI/180,lat1=from[0]*rad,lat2=to[0]*rad,dLon=(to[1]-from[1])*rad;
-    return (Math.atan2(Math.sin(dLon)*Math.cos(lat2),Math.cos(lat1)*Math.sin(lat2)-Math.sin(lat1)*Math.cos(lat2)*Math.cos(dLon))*180/Math.PI+360)%360;
-}
-function chamoMoveMarker(entry,marker,next){
-    if(!marker||!next)return;
-    const previous=marker.getLatLng(),from=[previous.lat,previous.lng],to=next;
-    const distance=entry.map.distance(from,to);
-    if(distance<2){marker.setLatLng(to);return;}
-    const bearing=chamoBearing(from,to);
-    entry.driverHeading=bearing;
-    const icon=marker.options.icon;
-    if(icon&&icon.options&&icon.options.html){
-      const html=icon.options.html.replace(/transform:rotate\([^)]*\)/,'transform:rotate('+bearing+'deg)');
-      marker.setIcon(L.divIcon({...icon.options,html}));
-    }
-    if(entry.moveFrame)cancelAnimationFrame(entry.moveFrame);
-    const duration=Math.min(2200,Math.max(650,distance*18)),started=performance.now();
-    const ease=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;
-    const tick=now=>{
-      const p=Math.min(1,(now-started)/duration),v=ease(p);
-      marker.setLatLng([from[0]+(to[0]-from[0])*v,from[1]+(to[1]-from[1])*v]);
-      if(p<1)entry.moveFrame=requestAnimationFrame(tick);else entry.moveFrame=null;
-    };
-    entry.moveFrame=requestAnimationFrame(tick);
-}
 async function initChamoDeliveryTracking(requestId) {
     const mapEl=document.getElementById('chamoTrackingMap-'+requestId);
     const statusEl=document.getElementById('chamoTrackingStatus-'+requestId);
     const detailsEl=document.getElementById('chamoTrackingDetails-'+requestId);
     if(!mapEl||!statusEl||!detailsEl){
         if(chamoTrackingTimers[requestId]){clearInterval(chamoTrackingTimers[requestId]);delete chamoTrackingTimers[requestId];}
-        if(chamoTrackingMaps[requestId]){if(chamoTrackingMaps[requestId].moveFrame)cancelAnimationFrame(chamoTrackingMaps[requestId].moveFrame);chamoTrackingMaps[requestId].map.remove();delete chamoTrackingMaps[requestId];}
+        if(chamoTrackingMaps[requestId]){chamoTrackingMaps[requestId].map.remove();delete chamoTrackingMaps[requestId];}
         return;
     }
     if(!servimaisSupabase)return;
     if(!window.L){statusEl.textContent='Não foi possível carregar o mapa agora.';return;}
     let entry=chamoTrackingMaps[requestId];
     if(!entry){
-        const map=L.map(mapEl,{zoomControl:false,scrollWheelZoom:false,dragging:true,touchZoom:true,doubleClickZoom:true,boxZoom:true,keyboard:true}).setView([-21.76,-43.35],13);
+        const map=L.map(mapEl,{zoomControl:true,scrollWheelZoom:false,dragging:true,touchZoom:true,doubleClickZoom:true,boxZoom:true,keyboard:true}).setView([-21.76,-43.35],13);
         L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png',{subdomains:'abcd',maxZoom:19,attribution:'© OpenStreetMap © CARTO'}).addTo(map);
-        entry=chamoTrackingMaps[requestId]={map,markers:{},route:null,lastRouteKey:'',follow:true,hasInitialView:false,lastDriver:null,lastRouteAt:0};
-        const FollowControl=L.Control.extend({onAdd:function(){
-          const wrap=L.DomUtil.create('div','leaflet-bar chamo-map-follow');
-          const follow=L.DomUtil.create('button','',wrap);follow.type='button';follow.title='Acompanhar veículo';follow.setAttribute('aria-label','Acompanhar veículo');follow.innerHTML='<i class="fas fa-crosshairs"></i>';
-          const north=L.DomUtil.create('button','',wrap);north.type='button';north.title='Orientar para o norte';north.setAttribute('aria-label','Orientar para o norte');north.innerHTML='<i class="fas fa-compass"></i>';
-          L.DomEvent.disableClickPropagation(wrap);L.DomEvent.on(follow,'click',()=>{entry.follow=true;if(entry.lastDriver)map.flyTo(entry.lastDriver,Math.max(map.getZoom(),16),{duration:.7});follow.classList.add('active');});
-          L.DomEvent.on(north,'click',()=>{map.setBearing?map.setBearing(0):null;map.setView(map.getCenter(),map.getZoom(),{animate:true});});
-          map.on('dragstart zoomstart',()=>{if(entry.follow&&map._animatingZoom!==true){entry.follow=false;follow.classList.remove('active');}});
-          return wrap;
-        }});
-        map.addControl(new FollowControl({position:'topright'}));
+        entry=chamoTrackingMaps[requestId]={map,markers:{},route:null,lastRouteKey:''};
         setTimeout(()=>map.invalidateSize(),180);
     } else { entry.map.invalidateSize(); }
     const update=async()=>{
@@ -2495,69 +2444,70 @@ async function initChamoDeliveryTracking(requestId) {
         statusEl.textContent=labels[status]||('Status: '+status);
         const stepRoot=document.getElementById('chamoTrackingSteps-'+requestId);
         if(stepRoot){
-            const normalized=status==='andamento'?'em_andamento':status,completed=normalized==='concluido';
+            const normalized=status==='andamento'?'em_andamento':status;
+            const completed=normalized==='concluido';
             const stages={created:true,accepted:['aceito','em_andamento','concluido'].includes(normalized),pickup:['em_andamento','concluido'].includes(normalized),route:completed,done:completed};
             const current=normalized==='pendente'?'created':normalized==='aceito'?'accepted':normalized==='em_andamento'?'route':completed?'done':normalized==='cancelado'?'cancelled':'created';
-            stepRoot.querySelectorAll('[data-tracking-step]').forEach(el=>{const key=el.getAttribute('data-tracking-step');el.classList.toggle('done',!!stages[key]);el.classList.toggle('current',key===current&&!stages[key]);});
+            stepRoot.querySelectorAll('[data-tracking-step]').forEach(el=>{
+                const key=el.getAttribute('data-tracking-step');
+                el.classList.toggle('done',!!stages[key]);
+                el.classList.toggle('current',key===current&&!stages[key]);
+            });
             if(normalized==='cancelado')stepRoot.innerHTML='<div class="chamo-tracking-step current"><b>!</b> Entrega cancelada</div>';
         }
         const points=[];
         const putMarker=(key,lat,lng,html)=>{
             if(lat==null||lng==null||!Number.isFinite(Number(lat))||!Number.isFinite(Number(lng)))return null;
             const ll=[Number(lat),Number(lng)];points.push(ll);
-            if(!entry.markers[key])entry.markers[key]=L.marker(ll,{icon:L.divIcon({className:'',html,iconSize:key==='driver'?[60,60]:[36,36],iconAnchor:key==='driver'?[30,30]:[18,18]})}).addTo(entry.map);
-            else if(key==='driver')chamoMoveMarker(entry,entry.markers[key],ll);else entry.markers[key].setLatLng(ll);
+            if(!entry.markers[key]){
+                const rider=key==='driver';
+                entry.markers[key]=L.marker(ll,{icon:L.divIcon({className:'',html,iconSize:rider?[56,56]:[36,36],iconAnchor:rider?[28,42]:[18,18]})}).addTo(entry.map);
+            }else entry.markers[key].setLatLng(ll);
             return ll;
         };
         const pickup=putMarker('pickup',t.pickup_latitude,t.pickup_longitude,'<div style="width:32px;height:32px;border-radius:50%;background:#f7b817;border:3px solid #fff;display:grid;place-items:center;color:#171719;box-shadow:0 2px 9px #0006"><i class="fas fa-store"></i></div>');
-        const vehicleType=t.vehicle_type||t.provider_vehicle_type||t.vehicle_category||t.transport_type||t.vehicle_model||'moto';
-        const riderIcon='<div class="chamo-rider-marker" role="img" aria-label="Veículo do profissional"><div class="chamo-vehicle-art-wrap" style="transform:rotate('+(entry.driverHeading||0)+'deg)">'+chamoVehicleSvg(vehicleType)+'</div></div>';
-        const driver=putMarker('driver',t.provider_latitude,t.provider_longitude,riderIcon);
-        const request=state.pedidosC.find(x=>String(x.id)===String(requestId));
+        const riderIcon='<div class="chamo-rider-marker" role="img" aria-label="Motociclista em deslocamento"><svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg"><circle cx="32" cy="31" r="29" fill="#172536" stroke="#f7b817" stroke-width="2.5"/><path d="M12 43h8l6-9h13l8 9h5" fill="none" stroke="#f7b817" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><circle cx="21" cy="45" r="6" fill="#172536" stroke="#fff" stroke-width="2.5"/><circle cx="48" cy="45" r="6" fill="#172536" stroke="#fff" stroke-width="2.5"/><path d="M26 34l-5 11m18-11 9 11M28 34h12l-4-8" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M25 18c1-7 7-11 14-9 6 2 9 7 8 13H31l-6-4z" fill="#f7b817" stroke="#fff" stroke-width="1.5"/><path d="M33 19h13" stroke="#172536" stroke-width="3" stroke-linecap="round"/><path d="M25 29l-5 5 7 1" fill="none" stroke="#f7b817" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></div>'; const driver=putMarker('driver',t.provider_latitude,t.provider_longitude,riderIcon);
+        const request=state.pedidosC.find(x=>x.id===requestId);
         const destination=putMarker('destination',request?.destinationLat,request?.destinationLng,'<div style="width:32px;height:32px;border-radius:50%;background:#27ae78;border:3px solid #fff;display:grid;place-items:center;color:#fff;box-shadow:0 2px 9px #0006"><i class="fas fa-flag-checkered"></i></div>');
-        const personEl=document.getElementById('chamoTrackingPerson-'+requestId),vehicleEl=document.getElementById('chamoTrackingVehicle-'+requestId);
+        const personEl=document.getElementById('chamoTrackingPerson-'+requestId);
+        const vehicleEl=document.getElementById('chamoTrackingVehicle-'+requestId);
         if(personEl)personEl.textContent=t.provider_name||'Aguardando confirmação do profissional';
         if(vehicleEl)vehicleEl.textContent=[t.vehicle_model,t.vehicle_plate?'Placa '+t.vehicle_plate:null].filter(Boolean).join(' · ')||'Veículo e placa serão exibidos quando confirmados.';
         let chips='';
         if(t.provider_name)chips+='<span class="chamo-tracking-chip">Profissional: <strong>'+esc(t.provider_name)+'</strong></span>';
-        if(t.vehicle_model||vehicleType)chips+='<span class="chamo-tracking-chip">Veículo: <strong>'+esc(t.vehicle_model||vehicleType)+'</strong></span>';
+        if(t.vehicle_model)chips+='<span class="chamo-tracking-chip">Veículo: <strong>'+esc(t.vehicle_model)+'</strong></span>';
         if(t.vehicle_plate)chips+='<span class="chamo-tracking-chip">Placa: <strong>'+esc(t.vehicle_plate)+'</strong></span>';
-        if(driver&&t.location_updated_at){const age=Math.max(0,Math.round((Date.now()-new Date(t.location_updated_at).getTime())/1000));chips+='<span class="chamo-tracking-chip">GPS atualizado há <strong>'+age+' s</strong></span>';}
+        if(driver&&t.location_updated_at){
+            const age=Math.max(0,Math.round((Date.now()-new Date(t.location_updated_at).getTime())/1000));
+            chips+='<span class="chamo-tracking-chip">GPS atualizado há <strong>'+age+' s</strong></span>';
+        }
         detailsEl.innerHTML=chips;
         const routeTarget=status==='aceito'?pickup:destination;
         if(driver&&routeTarget){
-            const key=driver.join(',')+'>'+routeTarget.join(',')+'|'+status,now=Date.now();
-            const moved=!entry.lastDriver||entry.map.distance(entry.lastDriver,driver)>35;
-            if((key!==entry.lastRouteKey||moved)&&now-entry.lastRouteAt>10000){
-                entry.lastRouteKey=key;entry.lastRouteAt=now;entry.lastDriver=driver;
+            const key=driver.join(',')+'>'+routeTarget.join(',')+'|'+status;
+            if(key!==entry.lastRouteKey){
+                entry.lastRouteKey=key;
                 try{
                     const url='https://router.project-osrm.org/route/v1/driving/'+driver[1]+','+driver[0]+';'+routeTarget[1]+','+routeTarget[0]+'?overview=full&geometries=geojson';
                     const response=await fetch(url);const routeData=await response.json();
                     if(routeData.code==='Ok'&&routeData.routes?.[0]){
                         const coords=routeData.routes[0].geometry.coordinates.map(c=>[c[1],c[0]]);
                         if(entry.route)entry.map.removeLayer(entry.route);
-                        entry.route=L.polyline(coords,{color:'#2878f0',weight:6,opacity:.9,lineCap:'round',lineJoin:'round'}).addTo(entry.map);
+                        entry.route=L.polyline(coords,{color:'#2878f0',weight:6,opacity:.9}).addTo(entry.map);
                         const mins=Math.round(routeData.routes[0].duration/60);
                         chips+='<span class="chamo-tracking-chip">'+(status==='aceito'?'Até a coleta: ':'Até o destino: ')+'<strong>'+mins+' min</strong></span>';
                         detailsEl.innerHTML=chips;
                     }
-                }catch(e){/* ETA indisponível se o serviço de rotas falhar. */}
+                }catch(e){/* ETA fica indisponível se o serviço de rotas falhar. */}
             }
         }else if(entry.route){entry.map.removeLayer(entry.route);entry.route=null;entry.lastRouteKey='';}
-        if(points.length&&!entry.hasInitialView){
-            const bounds=L.latLngBounds(points);if(bounds.isValid())entry.map.fitBounds(bounds.pad(.22),{maxZoom:16});
-            entry.hasInitialView=true;
-        }
-        if(driver){
-            entry.lastDriver=driver;
-            if(entry.follow){const center=entry.map.getCenter();if(entry.map.distance(center,driver)>18)entry.map.panTo(driver,{animate:true,duration:.6});}
-        }
+        if(points.length)entry.map.fitBounds(L.latLngBounds(points).pad(.22),{maxZoom:15});
         if(status==='pendente')statusEl.textContent+=' · O mapa mostrará o deslocamento assim que alguém aceitar.';
         else if(!driver&&['aceito','em_andamento'].includes(status))statusEl.textContent+=' · Aguardando sinal GPS do profissional; localização e previsão aparecerão quando houver sinal real.';
         else if(driver&&t.location_updated_at&&Date.now()-new Date(t.location_updated_at).getTime()>180000)statusEl.textContent+=' · Última posição GPS está desatualizada.';
     };
     await update();
-    if(!chamoTrackingTimers[requestId])chamoTrackingTimers[requestId]=setInterval(update,12000);
+    if(!chamoTrackingTimers[requestId])chamoTrackingTimers[requestId]=setInterval(update,15000);
 }
 function scheduleChamoDeliveryTracking(){
     document.querySelectorAll('[id^="chamoTrackingMap-"]').forEach(el=>{
