@@ -1761,6 +1761,75 @@ img,svg,video,canvas{max-width:100%}
 }
 </style>
 
+
+<style id="chamo-wallet-white-strip-contrast-fix">
+/* Corrige a origem das faixas brancas: o seletor genérico [class*=wallet-]
+   estava aplicando fundo branco também em textos e no saldo. */
+#walletScroll .wallet-balance,
+#walletScroll .wallet-muted,
+#walletScroll .wallet-panel p,
+#walletScroll .wallet-panel label,
+#walletScroll .wallet-panel small,
+#walletScroll .wallet-panel strong,
+#walletScroll .wallet-panel span:not(.wallet-coin),
+#walletScroll .wallet-hero p,
+#walletScroll .wallet-hero span,
+#walletScroll .wallet-hero div{
+  background:transparent!important;
+  box-shadow:none!important;
+}
+#walletScroll .wallet-balance{
+  display:block!important;
+  width:100%!important;
+  color:#ffe3a0!important;
+  font-size:34px!important;
+  font-weight:850!important;
+  line-height:1.25!important;
+  padding:2px 0!important;
+  margin:8px 0 16px!important;
+  overflow-wrap:anywhere!important;
+}
+#walletScroll .wallet-muted,
+#walletScroll .wallet-panel p,
+#walletScroll .wallet-panel label,
+#walletScroll .wallet-panel small{
+  color:#d8cfb9!important;
+  background:transparent!important;
+  line-height:1.55!important;
+}
+#walletScroll .wallet-panel :is(h1,h2,h3,h4,strong,b){
+  color:#ffe3a0!important;
+  background:transparent!important;
+}
+#walletScroll .wallet-panel :is(div,span){
+  background-color:transparent!important;
+}
+#walletScroll .wallet-panel .wallet-coin{
+  background:linear-gradient(145deg,#ffe9a8,#d99b16)!important;
+  color:#382600!important;
+  box-shadow:0 5px 16px rgba(247,184,23,.2)!important;
+}
+#walletScroll .wallet-panel .wallet-coin i{color:#6b4800!important}
+#walletScroll .wallet-input,
+#walletScroll input.wallet-input{
+  display:block!important;
+  width:100%!important;
+  min-width:0!important;
+  box-sizing:border-box!important;
+  background:#111316!important;
+  color:#fff1ca!important;
+  -webkit-text-fill-color:#fff1ca!important;
+  border:1px solid rgba(247,184,23,.58)!important;
+}
+#walletScroll .wallet-input::placeholder{color:#b9ad91!important;opacity:1!important}
+#walletScroll .wallet-refresh{
+  background:#29251b!important;
+  color:#ffe3a0!important;
+  border:1px solid rgba(247,184,23,.58)!important;
+}
+#walletScroll .wallet-refresh i{color:#ffd66b!important}
+</style>
+
 </head>
 <body>
 
