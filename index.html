@@ -957,7 +957,7 @@ input, textarea, select { border-radius:14px!important; }
 .chamo-brand-hero { margin:0 18px 18px; overflow:hidden; border-radius:22px; border:1px solid rgba(247,184,23,.25); box-shadow:0 12px 32px rgba(0,0,0,.26); }
 .chamo-brand-hero img { display:block; width:100%; height:auto; aspect-ratio:3/2; object-fit:cover; }
 .chamo-brand-poster-fallback{aspect-ratio:3/2;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;background:radial-gradient(ellipse at 50% 35%,rgba(247,184,23,.23),transparent 58%),linear-gradient(135deg,#262117,#111114 70%);color:#fff}.chamo-poster-mark{font-size:64px;font-weight:950;line-height:1;color:#F7B817;text-shadow:0 0 25px rgba(247,184,23,.2)}.chamo-poster-mark span{font-size:35px;margin-left:-8px}.chamo-brand-poster-fallback strong{font-size:28px;letter-spacing:-1px}.chamo-brand-poster-fallback small{font-size:9px;letter-spacing:3px;color:#bcb6a5}
-@media (prefers-reduced-motion: reduce) { *,*::before,*::after { animation-duration:.01ms!important; animation-iteration-count:1!important; scroll-behavior:auto!important; transition-duration:.01ms!important; } #chamo-splash { display:flex!important; } .chamo-hammer,.chamo-logo-hammer { animation:none!important; } }
+@media (prefers-reduced-motion: reduce) { *,*::before,*::after { animation-duration:.01ms!important; animation-iteration-count:1!important; scroll-behavior:auto!important; transition-duration:.01ms!important; } .chamo-hammer,.chamo-logo-hammer { animation:none!important; } }
 .logo.chamo-logo-visible,.logo.chamo-logo-visible span { color:#F7B817!important; }
 .chamo-logo-hammer { animation:chamo-logo-hammer-tap 1.05s ease-in-out infinite; }
 @keyframes chamo-logo-hammer-tap { 0%,100%{transform:rotate(0)} 38%{transform:rotate(-18deg)} 58%{transform:rotate(6deg)} 76%{transform:rotate(-4deg)} }
@@ -1801,13 +1801,20 @@ async function loadChamôCloudUser(authUser) {
         faceVerified: false,
         docVerified: false
     };
-    const {data:vehicleVerification,error:vehicleVerificationError}=await servimaisSupabase.rpc('get_my_delivery_vehicle_verification');
-    if(!vehicleVerificationError && vehicleVerification) state.user.deliveryVerification=vehicleVerification;
-    const {data:adminFlag,error:adminFlagError}=await servimaisSupabase.rpc('chamo_is_admin');
-    state.user.isAdmin=!adminFlagError && adminFlag===true;
     state.mode = (roles.contratante || roles.empresa) ? 'contratar' : 'trabalhar';
     state.screen = 'home';
-    await loadChamôCloudRequests();
+    render();
+    const [vehicleResult, adminResult, requestsResult] = await Promise.allSettled([
+        servimaisSupabase.rpc('get_my_delivery_vehicle_verification'),
+        servimaisSupabase.rpc('chamo_is_admin'),
+        loadChamôCloudRequests()
+    ]);
+    if (vehicleResult.status === 'fulfilled' && !vehicleResult.value.error && vehicleResult.value.data) {
+        state.user.deliveryVerification = vehicleResult.value.data;
+    }
+    state.user.isAdmin = adminResult.status === 'fulfilled' &&
+        !adminResult.value.error && adminResult.value.data === true;
+    if (requestsResult.status === 'rejected') throw requestsResult.reason;
 }
 
 // Compartilha GPS real do profissional somente enquanto estiver online e com entrega aceita/em andamento.
@@ -1847,9 +1854,15 @@ window.syncChamoProfessionalDeliveryGps = function(){
 
 async function loadChamôCloudRequests() {
     if (!servimaisSupabase || !state.user?.id) return;
-    const { data, error } = await servimaisSupabase.rpc('list_my_service_requests');
-    if (error) throw error;
-    state.pedidosC = (Array.isArray(data) ? data : []).map(r => ({
+    const isFreelancer = state.user.roles?.freelancer === true;
+    const requestsPromise = servimaisSupabase.rpc('list_my_service_requests');
+    const providerPromise = isFreelancer
+        ? servimaisSupabase.rpc('list_provider_service_requests')
+        : Promise.resolve({ data: [], error: null });
+    const [requestsResult, providerResult] = await Promise.all([requestsPromise, providerPromise]);
+    if (requestsResult.error) throw requestsResult.error;
+    if (providerResult.error) throw providerResult.error;
+    state.pedidosC = (Array.isArray(requestsResult.data) ? requestsResult.data : []).map(r => ({
         id: r.id, pro: r.provider_name || 'Aguardando profissional', proId: r.provider_id || '',
         providerId: r.provider_id || '', service: r.service_title + (r.description ? ' — ' + r.description : ''),
         status: r.status, paymentStatus: r.payment_status || 'unpaid', priceCents: r.price_cents,
@@ -1859,27 +1872,43 @@ async function loadChamôCloudRequests() {
         pickupLat: r.pickup_latitude, pickupLng: r.pickup_longitude,
         destinationLat: r.destination_latitude, destinationLng: r.destination_longitude
     }));
-    if (state.user.roles?.freelancer) {
-        const providerJobs = await servimaisSupabase.rpc('list_provider_service_requests');
-        if (providerJobs.error) throw providerJobs.error;
-        state.providerRequests = Array.isArray(providerJobs.data) ? providerJobs.data : [];
-    } else state.providerRequests = [];
+    state.providerRequests = Array.isArray(providerResult.data) ? providerResult.data : [];
     if(window.syncChamoProfessionalDeliveryGps) window.syncChamoProfessionalDeliveryGps();
     if(window.startChamoRealtimeAlerts) window.startChamoRealtimeAlerts();
 }
 
 async function bootstrapChamo() {
     restoreAppData();
-    // Mostra login/home imediatamente; restauração da sessão segue em segundo plano.
     render();
     if (SERVIMAIS_CLOUD_ENABLED) {
         try {
             const { data: { session }, error } = await servimaisSupabase.auth.getSession();
             if (error) throw error;
-            if (session?.user) await loadChamôCloudUser(session.user);
+            if (session?.user) {
+                const authUser = session.user;
+                const metadata = authUser.user_metadata || {};
+                // Abre a área do usuário sem esperar perfil, pedidos ou verificações.
+                state.user = {
+                    id: authUser.id,
+                    name: metadata.full_name || authUser.email?.split('@')[0] || 'Usuário',
+                    email: authUser.email || '',
+                    roles: { contratante: true, freelancer: false, empresa: false },
+                    companyName: metadata.company_name || '',
+                    cnpj: metadata.cnpj || '',
+                    cpfCnpj: metadata.cpf_cnpj || metadata.cnpj || '',
+                    companyVerified: false,
+                    vehicleType: '', vehicleModel: '', vehiclePlate: '',
+                    deliveryVerification: { status: 'not_submitted' },
+                    faceVerified: false, docVerified: false, isAdmin: false
+                };
+                state.mode = 'contratar';
+                state.screen = 'home';
+                render();
+                await loadChamôCloudUser(authUser);
+            }
         } catch (error) {
             console.error('Falha ao restaurar sessão Chamô:', error);
-            // Falha de rede não pode bloquear a entrada nem abrir um alerta modal.
+            // O app continua acessível; os dados da conta podem ser recarregados ao entrar novamente.
         }
         render();
     }
