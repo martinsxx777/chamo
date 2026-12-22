@@ -1522,6 +1522,7 @@ input::placeholder,textarea::placeholder { font-size:14px; }
 @media(max-width:360px){.bottom-nav{padding-left:2px!important;padding-right:2px!important}.bottom-nav .nav-item span{font-size:8px!important;letter-spacing:-.35px!important}}
 </style>
 
+<style id="chamo-test-no-splash">#chamo-splash{display:none!important}</style>
 </head>
 <body>
 
@@ -1904,6 +1905,19 @@ window.openLoginFromSplash = function() {
 };
 
 async function bootstrapChamo() {
+    // Ambiente isolado de teste: sempre apresenta login e não restaura sessão existente.
+    if (window.__CHAMO_TEST_LOGIN_ONLY === true) {
+        restoreAppData();
+        state.user = null;
+        state.authMode = 'login';
+        state.screen = 'home';
+        state.profileId = null;
+        state.showServiceForm = false;
+        const splash = document.getElementById('chamo-splash');
+        if (splash) splash.classList.add('is-gone');
+        render();
+        return;
+    }
     restoreAppData();
     render();
     if (SERVIMAIS_CLOUD_ENABLED) {
@@ -5541,6 +5555,8 @@ function renderCategoryScreen() {
 // ============================================================
 // INICIALIZAÇÃO
 // ============================================================
+
+window.__CHAMO_TEST_LOGIN_ONLY = true;
 
 // Auto-slide
 let slideInterval = null;
