@@ -1770,9 +1770,9 @@ function restoreAppData() {
 
 async function loadChamôCloudUser(authUser) {
     if (!servimaisSupabase || !authUser) return;
-    let { data: profile, error } = await servimaisSupabase
-        .from('profiles').select('*').eq('id', authUser.id).maybeSingle();
-    if (error) throw error;
+    const profileResult = await chamoRetryRead('perfil do usuário', () =>
+        servimaisSupabase.from('profiles').select('*').eq('id', authUser.id).maybeSingle());
+    let profile = profileResult.data;
     const metadata = authUser.user_metadata || {};
     if (!profile) {
         const rolesToSave = metadata.roles || { contratante: true, freelancer: false, empresa: false };
@@ -1860,9 +1860,10 @@ window.syncChamoProfessionalDeliveryGps = function(){
 async function loadChamôCloudRequests() {
     if (!servimaisSupabase || !state.user?.id) return;
     const isFreelancer = state.user.roles?.freelancer === true;
-    const requestsPromise = servimaisSupabase.rpc('list_my_service_requests');
+    const requestsPromise = chamoRetryRead('pedidos do cliente', () =>
+        servimaisSupabase.rpc('list_my_service_requests'));
     const providerPromise = isFreelancer
-        ? servimaisSupabase.rpc('list_provider_service_requests')
+        ? chamoRetryRead('pedidos do profissional', () => servimaisSupabase.rpc('list_provider_service_requests'))
         : Promise.resolve({ data: [], error: null });
     const [requestsResult, providerResult] = await Promise.all([requestsPromise, providerPromise]);
     if (requestsResult.error) throw requestsResult.error;
@@ -1907,8 +1908,8 @@ async function bootstrapChamo() {
     render();
     if (SERVIMAIS_CLOUD_ENABLED) {
         try {
-            const { data: { session }, error } = await servimaisSupabase.auth.getSession();
-            if (error) throw error;
+            const sessionResult = await chamoRetryRead('restauração da sessão', () => servimaisSupabase.auth.getSession());
+            const session = sessionResult.data.session;
             if (session?.user && !window.__chamoSplashLoginRequested) {
                 const authUser = session.user;
                 const metadata = authUser.user_metadata || {};
@@ -4334,7 +4335,7 @@ window.addEventListener('offline', function() {
 // MAIN RENDER
 // ============================================================
 
-function render() {
+function renderChamoScreenOnce() {
     saveAppData();
     const container = document.getElementById('screenContainer');
     const user = state.user;
@@ -4470,6 +4471,61 @@ function render() {
 
     const scrollArea = container.querySelector('.scroll-area');
     if (scrollArea) scrollArea.scrollTop = 0;
+}
+
+window.__chamoRenderRetryCount = 0;
+window.__chamoRenderRetryTimer = null;
+window.retryChamoScreen = function() {
+    window.__chamoRenderRetryCount = 0;
+    if (window.__chamoRenderRetryTimer) clearTimeout(window.__chamoRenderRetryTimer);
+    window.__chamoRenderRetryTimer = null;
+    render();
+};
+function render() {
+    try {
+        renderChamoScreenOnce();
+        window.__chamoRenderRetryCount = 0;
+        if (window.__chamoRenderRetryTimer) clearTimeout(window.__chamoRenderRetryTimer);
+        window.__chamoRenderRetryTimer = null;
+    } catch (error) {
+        console.error('Falha ao montar a tela Chamô:', error);
+        const container = document.getElementById('screenContainer');
+        if (container) {
+            container.innerHTML = '<div style="min-height:65vh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:28px;text-align:center;color:#eaf2ff"><strong style="font-size:18px">Estamos recuperando esta tela</strong><p style="color:#a9bad2;line-height:1.5">O Chamô encontrou uma falha temporária e está tentando abrir novamente.</p><span style="font-size:12px;color:#8fa5c2">Verificação automática em andamento…</span></div>';
+        }
+        const delays = [700, 1600, 3200];
+        if (window.__chamoRenderRetryCount < delays.length) {
+            const delay = delays[window.__chamoRenderRetryCount++];
+            window.__chamoRenderRetryTimer = setTimeout(() => {
+                window.__chamoRenderRetryTimer = null;
+                render();
+            }, delay);
+        } else if (container) {
+            const panel = document.createElement('div');
+            panel.style.cssText = 'padding:0 24px 28px;text-align:center;color:#a9bad2';
+            panel.innerHTML = '<p style="font-size:12px">A tela ainda não pôde ser aberta. Você pode tentar novamente sem recarregar o site.</p><button type="button" onclick="retryChamoScreen()" style="padding:12px 18px;border-radius:12px;background:#F7B817;color:#17140b;font-weight:800">Tentar novamente</button>';
+            container.appendChild(panel);
+        }
+    }
+}
+
+// Repetição segura apenas para consultas de leitura; nunca repetir pagamentos,
+// pedidos, cadastros, uploads ou outras operações que possam gerar duplicidade.
+async function chamoRetryRead(label, operation, maxAttempts = 3) {
+    const waits = [500, 1300, 2800];
+    let lastError;
+    for (let attempt = 0; attempt < maxAttempts; attempt++) {
+        try {
+            const result = await operation();
+            if (result?.error) throw result.error;
+            return result;
+        } catch (error) {
+            lastError = error;
+            console.warn('Consulta Chamô falhou (' + label + '), tentativa ' + (attempt + 1) + '/' + maxAttempts + ':', error);
+            if (attempt < maxAttempts - 1) await new Promise(resolve => setTimeout(resolve, waits[Math.min(attempt, waits.length - 1)]));
+        }
+    }
+    throw lastError;
 }
 
 // ============================================================
