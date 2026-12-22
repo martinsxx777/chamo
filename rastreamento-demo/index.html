@@ -18,7 +18,14 @@ h1{font-size:22px;line-height:1.15;margin:7px 0 5px}.sub{color:var(--muted);font
 .controls{display:flex;gap:8px;margin-top:12px}.btn{border:0;border-radius:10px;padding:11px 12px;font-weight:800;font-size:11px;cursor:pointer}.primary{background:var(--yellow);color:#171717;flex:1}.secondary{background:#303642;color:white}
 .steps{display:grid;gap:9px}.step{display:flex;align-items:center;gap:9px;color:#727b89;font-size:11px}.step b{width:20px;height:20px;border:1px solid #4a5260;border-radius:50%;display:grid;place-items:center;font-size:10px}.step.done{color:#dce4ef}.step.done b{background:#245b39;border-color:#3c9b5e;color:#fff}
 .notice{font-size:10px;line-height:1.5;color:#e9c978;background:#302817;border:1px solid #5e4b21;padding:10px;border-radius:10px;margin-top:12px}
-#map{height:100%;min-height:300px;background:#252b34}.leaflet-container{background:#202833}.leaflet-control-attribution{font-size:9px!important}
+#map{height:100%;min-height:300px;background:#252b34;perspective:950px;perspective-origin:50% 62%;overflow:hidden}
+.leaflet-container{background:#202833}
+#map .leaflet-tile-pane{rotate:x 48deg;transform-origin:50% 64%;filter:saturate(1.12) contrast(1.04)}
+#map .leaflet-overlay-pane{rotate:x 48deg;transform-origin:50% 64%}
+#map .leaflet-marker-pane,#map .leaflet-shadow-pane,#map .leaflet-tooltip-pane,#map .leaflet-popup-pane{transform-style:preserve-3d}
+.leaflet-control-attribution{font-size:9px!important}
+#map .leaflet-marker-icon{transform-style:preserve-3d}
+#map .leaflet-marker-pane .courier-icon{transform:translateZ(24px);filter:drop-shadow(0 13px 5px #0008)}
 .courier-icon{width:68px;height:68px;display:grid;place-items:center;filter:drop-shadow(0 7px 3px #0009) drop-shadow(0 1px 0 #fff5);transform-origin:50% 70%;animation:vehicleBob 1.7s ease-in-out infinite}.courier-icon svg{width:68px;height:68px;overflow:visible;paint-order:stroke fill}@keyframes vehicleBob{0%,100%{transform:translateY(0) rotate(-2deg)}50%{transform:translateY(-3px) rotate(2deg)}}.vehicle-select{display:flex;align-items:center;gap:8px;margin-top:12px}.vehicle-select label{font-size:11px;color:#cbd2dd;font-weight:700}.vehicle-select select{flex:1;min-width:0;background:#303642;color:white;border:1px solid #ffffff25;border-radius:9px;padding:9px;font-size:11px}
 .map-tag{background:#111923;color:white;border:1px solid #ffffff33;border-radius:7px;padding:5px 8px;font-size:10px;font-weight:800;white-space:nowrap}
 .footer{font-size:9px;color:#78818f;text-align:center;padding:10px}
@@ -59,8 +66,8 @@ function addBuilding(lat,lng,w,h,color){
  const roof=base.map(([y,x])=>[y+lift,x-lift]);
  const sideA=[base[1],base[2],roof[2],roof[1]];
  const sideB=[base[2],base[3],roof[3],roof[2]];
- L.polygon(sideA,{color:'#263344',weight:1,fillColor:'#263344',fillOpacity:.9,interactive:false}).addTo(map);
- L.polygon(sideB,{color:'#34465b',weight:1,fillColor:'#34465b',fillOpacity:.92,interactive:false}).addTo(map);
+ L.polygon(sideA,{color:'#263344',weight:1,fillColor:'#263344',fillOpacity:.98,interactive:false}).addTo(map);
+ L.polygon(sideB,{color:'#34465b',weight:1,fillColor:'#34465b',fillOpacity:.98,interactive:false}).addTo(map);
  L.polygon(roof,{color:'#64748b',weight:1,fillColor:color,fillOpacity:.96,interactive:false}).addTo(map);
 }
 [
