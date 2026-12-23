@@ -1830,6 +1830,185 @@ img,svg,video,canvas{max-width:100%}
 #walletScroll .wallet-refresh i{color:#ffd66b!important}
 </style>
 
+
+<style id="chamo-unified-blue-gold-design-system">
+/* Chamô — sistema visual unificado azul, dourado e superfícies translúcidas.
+   A carteira mantém seu acabamento premium escuro; as demais telas usam o tema claro. */
+:root{
+  --chamo-sky:#eaf4ff;--chamo-surface:#ffffff;--chamo-surface-soft:#f4f9ff;
+  --chamo-navy:#173b5b;--chamo-text:#244967;--chamo-muted:#5e7d98;
+  --chamo-blue:#2878c8;--chamo-blue-soft:#e3f1ff;--chamo-gold:#f7b817;
+  --chamo-gold-light:#ffe49a;--chamo-line:#c7dced;
+}
+html,body,.app-container{background:var(--chamo-sky)!important;color:var(--chamo-navy)!important}
+.screen:not(:has(#walletScroll)),.screen:not(:has(#walletScroll)) .scroll-area,
+.screen:not(:has(#walletScroll)) .tab-content,
+.screen:not(:has(#walletScroll)) #homeScroll,
+.screen:not(:has(#walletScroll)) #pedidosScroll,
+.screen:not(:has(#walletScroll)) #favoritosScroll,
+.screen:not(:has(#walletScroll)) #mensagensScroll,
+.screen:not(:has(#walletScroll)) #chatScroll,
+.screen:not(:has(#walletScroll)) #contaScroll,
+.screen:not(:has(#walletScroll)) .app-menu-scroll{
+ background:linear-gradient(180deg,#f5faff 0%,#eaf4ff 58%,#e2f0ff 100%)!important;
+ color:var(--chamo-navy)!important;
+}
+.screen:not(:has(#walletScroll)) :is(h1,h2,h3,h4,h5,p,label,small,strong,b,span,li,dt,dd){
+ color:var(--chamo-navy);
+}
+.screen:not(:has(#walletScroll)) :is(.wallet-panel,.delivery-card,.service-order-card,.feed-post,.feed-compose,.provider-opportunity-map-panel,.nearby-map-frame,.chamo-delivery-tracking){
+ background:linear-gradient(155deg,rgba(255,255,255,.98),rgba(239,247,255,.96))!important;
+ color:var(--chamo-navy)!important;border:1px solid var(--chamo-line)!important;
+ box-shadow:0 8px 24px rgba(42,91,133,.09)!important;
+ border-radius:16px!important;
+}
+.screen:not(:has(#walletScroll)) :is(.wallet-panel,.delivery-card,.service-order-card,.feed-post,.feed-compose,.provider-opportunity-map-panel,.chamo-delivery-tracking) :is(h1,h2,h3,h4,h5,p,label,small,strong,b,span,li){
+ color:var(--chamo-navy)!important;
+}
+.screen:not(:has(#walletScroll)) :is(.delivery-muted,.menu-copy small,.provider-map-legend,.chamo-tracking-status,.chamo-tracking-route small,.chamo-tracking-person small){
+ color:var(--chamo-muted)!important;
+}
+.screen:not(:has(#walletScroll)) .delivery-card{
+ background:rgba(255,255,255,.82)!important;border-color:#c8dff2!important;
+}
+.screen:not(:has(#walletScroll)) .delivery-field,
+.screen:not(:has(#walletScroll)) input:not([type=checkbox]):not([type=radio]),
+.screen:not(:has(#walletScroll)) select,
+.screen:not(:has(#walletScroll)) textarea{
+ background:#fff!important;color:#173b5b!important;-webkit-text-fill-color:#173b5b!important;
+ border:1px solid #b9d4eb!important;border-radius:12px!important;
+ box-shadow:inset 0 1px 2px rgba(33,82,126,.04)!important;
+}
+.screen:not(:has(#walletScroll)) :is(input,textarea,select)::placeholder{color:#7894ad!important;opacity:1!important}
+.screen:not(:has(#walletScroll)) .private-tabs{
+ background:rgba(224,239,253,.96)!important;border:1px solid #c6dced!important;
+ border-radius:15px!important;padding:7px!important;gap:8px!important;
+}
+.screen:not(:has(#walletScroll)) .private-tab{
+ display:flex!important;align-items:center!important;justify-content:center!important;
+ text-align:center!important;gap:7px!important;min-height:48px!important;
+ background:#fff!important;color:#426987!important;border:1px solid #c6dced!important;
+ box-shadow:0 3px 10px rgba(43,91,132,.07)!important;
+}
+.screen:not(:has(#walletScroll)) .private-tab.active{
+ background:linear-gradient(145deg,#ffe9a6,#f7b817)!important;
+ color:#3a2a08!important;border-color:#e8c45d!important;
+}
+.screen:not(:has(#walletScroll)) .private-tab.active :is(i,span){color:#3a2a08!important}
+.screen:not(:has(#walletScroll)) .chamo-tracking-person{
+ background:#f1f7fd!important;border:1px solid #d0e1f0!important;
+}
+.screen:not(:has(#walletScroll)) .chamo-tracking-person :is(strong,small){color:var(--chamo-navy)!important}
+.screen:not(:has(#walletScroll)) .chamo-tracking-chip{
+ background:#e6f2fd!important;color:#315d80!important;border:1px solid #c9deef!important;
+}
+.screen:not(:has(#walletScroll)) .chamo-tracking-chip strong{color:#9b6a00!important}
+.screen:not(:has(#walletScroll)) .chamo-tracking-step{color:#607f99!important}
+.screen:not(:has(#walletScroll)) .chamo-tracking-step.done{color:#245b43!important}
+.screen:not(:has(#walletScroll)) .chamo-tracking-step.current{color:#9a6b00!important}
+.screen:not(:has(#walletScroll)) .chamo-tracking-rail-line{background:#bfd2e3!important}
+.screen:not(:has(#walletScroll)) .chamo-tracking-step b{border-color:#b9cfe1!important}
+.screen:not(:has(#walletScroll)) .provider-opportunity-map-panel{padding:16px!important}
+.screen:not(:has(#walletScroll)) .nearby-map-frame{
+ background:#fff!important;border:1px solid #c7dced!important;border-radius:15px!important;
+}
+.screen:not(:has(#walletScroll)) .nearby-map-frame-head{color:#315d80!important}
+.screen:not(:has(#walletScroll)) .provider-map-legend{color:#527493!important}
+.screen:not(:has(#walletScroll)) .chamo-map{
+ background:#e8f1f8!important;border:1px solid #c2d8e9!important;
+ box-shadow:0 5px 16px rgba(36,83,124,.10)!important;
+}
+.screen:not(:has(#walletScroll)) .wallet-action:not(.primary),
+.screen:not(:has(#walletScroll)) .service-flow-btn.subtle{
+ background:#e7f2ff!important;color:#24577f!important;border:1px solid #b8d4eb!important;
+}
+.screen:not(:has(#walletScroll)) .wallet-action.primary,
+.screen:not(:has(#walletScroll)) .service-flow-btn.primary,
+.screen:not(:has(#walletScroll)) .btn-yellow,
+.screen:not(:has(#walletScroll)) .nearby-map-expand{
+ background:linear-gradient(145deg,#ffe99e,#f7b817)!important;
+ color:#352606!important;border:1px solid #e5bd54!important;
+ box-shadow:0 5px 14px rgba(202,145,16,.18)!important;
+}
+.screen:not(:has(#walletScroll)) button:not(.nav-item),
+.screen:not(:has(#walletScroll)) .wallet-action,
+.screen:not(:has(#walletScroll)) .service-flow-btn,
+.screen:not(:has(#walletScroll)) .nearby-map-expand{
+ display:flex!important;align-items:center!important;justify-content:center!important;
+ text-align:center!important;line-height:1.25!important;gap:8px!important;
+ white-space:normal!important;
+}
+.screen:not(:has(#walletScroll)) button:not(.nav-item)>i,
+.screen:not(:has(#walletScroll)) .wallet-action>i,
+.screen:not(:has(#walletScroll)) .service-flow-btn>i{flex:0 0 auto}
+.screen:not(:has(#walletScroll)) .chamo-delivery-tracking{
+ background:linear-gradient(155deg,#fff,#eff7ff)!important;
+ border-color:#c5dced!important;
+}
+.screen:not(:has(#walletScroll)) .chamo-tracking-heading,
+.screen:not(:has(#walletScroll)) .chamo-tracking-heading :is(span,strong){color:#173b5b!important}
+.screen:not(:has(#walletScroll)) .chamo-tracking-live{color:#21865c!important}
+.screen:not(:has(#walletScroll)) .chamo-tracking-map{
+ height:clamp(270px,42vh,430px)!important;min-height:270px!important;
+ background:#e6eef5!important;border:1px solid #c5dced!important;
+}
+.screen:not(:has(#walletScroll)) .chamo-tracking-route strong{color:#244967!important}
+.screen:not(:has(#walletScroll)) .chamo-tracking-route small{color:#5e7d98!important}
+.screen:not(:has(#walletScroll)) .text-white,
+.screen:not(:has(#walletScroll)) [class*="text-white"]{color:#173b5b!important}
+.screen:not(:has(#walletScroll)) [style*="color:#fff"],
+.screen:not(:has(#walletScroll)) [style*="color: #fff"]{color:#173b5b!important}
+.screen:not(:has(#walletScroll)) .bg-gray-900,
+.screen:not(:has(#walletScroll)) .bg-black,
+.screen:not(:has(#walletScroll)) [class*="bg-[#1"],
+.screen:not(:has(#walletScroll)) [class*="bg-[#0"]{
+ background:#fff!important;color:#173b5b!important;
+}
+.screen:not(:has(#walletScroll)) :is(.grid-cols-2,.grid-cols-3,.grid-cols-4)>*{
+ min-width:0!important;max-width:100%!important;
+}
+.screen:not(:has(#walletScroll)) :is(.wallet-panel,.delivery-card,.service-order-card,.provider-opportunity-map-panel){
+ min-width:0!important;max-width:100%!important;overflow-wrap:anywhere;
+}
+.screen:not(:has(#walletScroll)) img,
+.screen:not(:has(#walletScroll)) video,
+.screen:not(:has(#walletScroll)) canvas{max-width:100%;height:auto}
+#walletScroll{
+ background:linear-gradient(180deg,#151a22 0%,#101720 58%,#0d141c 100%)!important;
+ color:#f5ead0!important;
+}
+#walletScroll .wallet-hero{
+ background:radial-gradient(120% 150% at 100% 0%,rgba(247,184,23,.26),transparent 55%),linear-gradient(135deg,#302817,#1c1b1a 62%,#121416)!important;
+ border:1px solid rgba(247,184,23,.62)!important;
+}
+#walletScroll .wallet-panel,#walletScroll .wallet-reward{
+ background:linear-gradient(145deg,#252321,#191a1d)!important;
+ border:1px solid rgba(247,184,23,.42)!important;color:#f4ead2!important;
+}
+#walletScroll .wallet-panel *:not(.wallet-coin):not(.wallet-action):not(.wallet-refresh):not(input):not(button):not(img):not(.wallet-qr){
+ background-color:transparent!important;box-shadow:none!important;
+}
+#walletScroll :is(h1,h2,h3,h4,strong,b,.wallet-balance){color:#ffe3a0!important;-webkit-text-fill-color:#ffe3a0}
+#walletScroll :is(p,label,small,.wallet-muted){color:#d8cfb9!important;-webkit-text-fill-color:#d8cfb9}
+#walletScroll .wallet-balance{display:block!important;width:100%!important;padding:3px 0!important;line-height:1.25!important;font-size:clamp(30px,8vw,36px)!important}
+#walletScroll .wallet-panel span,#walletScroll .wallet-hero span{color:#ffe3a0!important}
+#walletScroll .wallet-input,#walletScroll input,#walletScroll select,#walletScroll textarea{
+ background:#111316!important;color:#fff1ca!important;-webkit-text-fill-color:#fff1ca!important;
+ border:1px solid rgba(247,184,23,.58)!important;
+}
+#walletScroll .wallet-action.primary{background:linear-gradient(145deg,#ffe69a,#f7b817)!important;color:#2b210c!important}
+#walletScroll .wallet-coin{background:linear-gradient(145deg,#ffe9a8,#d99b16)!important;color:#382600!important}
+#walletScroll .wallet-qr{background:#fff!important}
+.bottom-nav .nav-item i{flex:0 0 40px!important;width:40px!important;min-width:40px!important;max-width:40px!important;height:40px!important;min-height:40px!important;max-height:40px!important;border-radius:50%!important;display:grid!important;place-items:center!important}
+.bottom-nav .nav-item.active i{border-radius:50%!important}
+@media(max-width:520px){
+ .screen:not(:has(#walletScroll)) .tab-content>.px-5,
+ .screen:not(:has(#walletScroll)) .tab-content>.px-3{padding-left:12px!important;padding-right:12px!important}
+ .screen:not(:has(#walletScroll)) .provider-opportunity-map-panel{padding:13px!important}
+ .screen:not(:has(#walletScroll)) .chamo-tracking-map{height:290px!important;min-height:250px!important}
+}
+</style>
+
 </head>
 <body>
 
@@ -2792,7 +2971,7 @@ async function initChamoDeliveryTracking(requestId) {
     let entry=chamoTrackingMaps[requestId];
     if(!entry){
         const map=L.map(mapEl,{zoomControl:true,scrollWheelZoom:false,dragging:true,touchZoom:true,doubleClickZoom:true,boxZoom:true,keyboard:true}).setView([-21.76,-43.35],13);
-        L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png',{subdomains:'abcd',maxZoom:19,attribution:'© OpenStreetMap © CARTO'}).addTo(map);
+        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap contributors'}).addTo(map);
         entry=chamoTrackingMaps[requestId]={map,markers:{},route:null,lastRouteKey:''};
         setTimeout(()=>map.invalidateSize(),180);
     } else { entry.map.invalidateSize(); }
