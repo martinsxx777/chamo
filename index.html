@@ -2009,6 +2009,196 @@ html,body,.app-container{background:var(--chamo-sky)!important;color:var(--chamo
 }
 </style>
 
+
+<style id="chamo-sky-glass-palette-final">
+/* Paleta final: azul-céu vivo + turquesa suave + branco translúcido + dourado.
+   Remove o azul-marinho das telas comuns; carteira preserva o dourado premium. */
+:root{
+ --primary:#3298df!important;--primary-dark:#237fbd!important;--primary-light:#bfe5ff!important;
+ --card:rgba(255,255,255,.84)!important;--bg:#d8efff!important;
+ --text:#315b63!important;--muted:#587c84!important;--border:rgba(87,166,204,.38)!important;
+ --chamo-sky:#cceaff;--chamo-sky-deep:#a9dcff;--chamo-aqua:#d8f4f1;
+ --chamo-ink:#315b63;--chamo-muted:#587c84;--chamo-blue:#238bd0;
+}
+html,body,.app-container{
+ background:linear-gradient(135deg,#c7e8ff 0%,#e8f7ff 48%,#c9f0ec 100%)!important;
+ color:#315b63!important;
+}
+.screen:not(:has(#walletScroll)),
+.screen:not(:has(#walletScroll)) .scroll-area,
+.screen:not(:has(#walletScroll)) .tab-content,
+.screen:not(:has(#walletScroll)) #homeScroll,
+.screen:not(:has(#walletScroll)) #pedidosScroll,
+.screen:not(:has(#walletScroll)) #favoritosScroll,
+.screen:not(:has(#walletScroll)) #mensagensScroll,
+.screen:not(:has(#walletScroll)) #chatScroll,
+.screen:not(:has(#walletScroll)) #contaScroll,
+.screen:not(:has(#walletScroll)) #formScroll,
+.screen:not(:has(#walletScroll)) .feed-scroll,
+.screen:not(:has(#walletScroll)) .app-menu-scroll{
+ background:linear-gradient(125deg,rgba(179,222,255,.97) 0%,rgba(235,249,255,.94) 48%,rgba(196,239,235,.94) 100%)!important;
+ color:#315b63!important;
+}
+.screen:not(:has(#walletScroll)) :is(h1,h2,h3,h4,h5,p,label,small,strong,b,span,li,dt,dd,legend){
+ color:#315b63!important;
+}
+.screen:not(:has(#walletScroll)) :is(.feed-compose-v2,.feed-post,.feed-reward-note,.feed-upload-tile,.delivery-card,.service-order-card,.provider-opportunity-map-panel,.nearby-map-frame,.chamo-delivery-tracking,.rounded-xl,.rounded-2xl,.card){
+ background:linear-gradient(135deg,rgba(255,255,255,.91),rgba(226,246,255,.78) 58%,rgba(218,246,241,.82))!important;
+ color:#315b63!important;border:1px solid rgba(89,165,198,.38)!important;
+ box-shadow:0 9px 24px rgba(49,117,151,.10)!important;
+}
+.screen:not(:has(#walletScroll)) :is(.feed-compose-v2,.feed-post,.feed-reward-note,.feed-upload-tile,.delivery-card,.service-order-card,.provider-opportunity-map-panel,.nearby-map-frame,.chamo-delivery-tracking,.rounded-xl,.rounded-2xl,.card) *{
+ color:#315b63!important;
+}
+.screen:not(:has(#walletScroll)) :is(.feed-compose-v2,.feed-post,.delivery-card,.service-order-card,.provider-opportunity-map-panel,.chamo-delivery-tracking) :is(p,small,.muted,.feed-muted){
+ color:#587c84!important;
+}
+.screen:not(:has(#walletScroll)) :is(input:not([type=checkbox]):not([type=radio]),select,textarea,.input-dark,.delivery-field){
+ background:rgba(255,255,255,.92)!important;color:#315b63!important;
+ -webkit-text-fill-color:#315b63!important;border:1px solid rgba(75,157,194,.48)!important;
+ box-shadow:inset 0 1px 3px rgba(54,124,157,.07)!important;border-radius:13px!important;
+}
+.screen:not(:has(#walletScroll)) :is(input,textarea,select)::placeholder{
+ color:#70949a!important;-webkit-text-fill-color:#70949a!important;opacity:1!important;
+}
+.screen:not(:has(#walletScroll)) :is(.feed-compose-v2 textarea,.input-dark){
+ background:rgba(255,255,255,.94)!important;
+}
+.screen:not(:has(#walletScroll)) .feed-reward-note{
+ background:linear-gradient(135deg,rgba(255,249,224,.92),rgba(255,239,190,.72))!important;
+ border:1px solid rgba(221,176,66,.55)!important;
+}
+.screen:not(:has(#walletScroll)) .feed-upload-tile{
+ background:linear-gradient(135deg,rgba(255,255,255,.9),rgba(219,242,255,.82))!important;
+ border:1px dashed rgba(190,145,45,.78)!important;
+}
+.screen:not(:has(#walletScroll)) .feed-upload-tile input[type=file]{
+ max-width:100%!important;width:100%!important;font-size:12px!important;
+}
+.screen:not(:has(#walletScroll)) .feed-profile-row{
+ display:flex!important;align-items:center!important;justify-content:space-between!important;
+ flex-wrap:wrap!important;gap:10px!important;color:#315b63!important;
+}
+.screen:not(:has(#walletScroll)) .feed-profile-row input{max-width:100%!important}
+.screen:not(:has(#walletScroll)) :is(.private-tabs,.service-tabs,.delivery-tabs){
+ background:rgba(194,230,250,.76)!important;border:1px solid rgba(82,158,194,.32)!important;
+ backdrop-filter:blur(12px)!important;
+}
+.screen:not(:has(#walletScroll)) .private-tab{
+ background:rgba(255,255,255,.86)!important;color:#426e75!important;
+ border:1px solid rgba(96,169,198,.34)!important;
+}
+.screen:not(:has(#walletScroll)) .private-tab.active{
+ background:linear-gradient(135deg,#ffe9a5,#f6bf36)!important;color:#49370c!important;
+ border-color:#e4b94f!important;
+}
+.screen:not(:has(#walletScroll)) .private-tab.active *{color:#49370c!important}
+.screen:not(:has(#walletScroll)) :is(.service-flow-btn.primary,.wallet-action.primary,.btn-yellow,.feed-publish-btn,.nearby-map-expand){
+ background:linear-gradient(120deg,#ffe9a5 0%,#ffd45e 52%,#f4b91e 100%)!important;
+ color:#49370c!important;border:1px solid #e4b94f!important;
+ box-shadow:0 7px 18px rgba(203,151,33,.2)!important;
+}
+.screen:not(:has(#walletScroll)) :is(.service-flow-btn.subtle,.wallet-action:not(.primary)){
+ background:linear-gradient(135deg,rgba(255,255,255,.9),rgba(210,239,255,.82))!important;
+ color:#315b63!important;border:1px solid rgba(86,159,193,.42)!important;
+}
+.screen:not(:has(#walletScroll)) button:not(.nav-item),
+.screen:not(:has(#walletScroll)) .service-flow-btn,
+.screen:not(:has(#walletScroll)) .wallet-action,
+.screen:not(:has(#walletScroll)) .nearby-map-expand{
+ display:flex!important;align-items:center!important;justify-content:center!important;
+ text-align:center!important;line-height:1.25!important;gap:8px!important;
+}
+.screen:not(:has(#walletScroll)) .rounded-xl[style*="background:var(--card)"],
+.screen:not(:has(#walletScroll)) [style*="background:#111"],
+.screen:not(:has(#walletScroll)) [style*="background: #111"],
+.screen:not(:has(#walletScroll)) [style*="background:#101"],
+.screen:not(:has(#walletScroll)) [style*="background: #101"],
+.screen:not(:has(#walletScroll)) [style*="background:#0f"],
+.screen:not(:has(#walletScroll)) [style*="background: #0f"],
+.screen:not(:has(#walletScroll)) [style*="background:#1c"],
+.screen:not(:has(#walletScroll)) [style*="background: #1c"],
+.screen:not(:has(#walletScroll)) [style*="background:#1b"],
+.screen:not(:has(#walletScroll)) [style*="background: #1b"]{
+ background:linear-gradient(135deg,rgba(255,255,255,.91),rgba(212,240,255,.86))!important;
+ color:#315b63!important;border-color:rgba(86,159,193,.42)!important;
+}
+.screen:not(:has(#walletScroll)) .text-white,
+.screen:not(:has(#walletScroll)) [class*="text-white"],
+.screen:not(:has(#walletScroll)) [style*="color:#fff"],
+.screen:not(:has(#walletScroll)) [style*="color: #fff"],
+.screen:not(:has(#walletScroll)) [style*="color:#e"],
+.screen:not(:has(#walletScroll)) [style*="color: #e"]{
+ color:#315b63!important;-webkit-text-fill-color:#315b63!important;
+}
+.screen:not(:has(#walletScroll)) .chamo-tracking-person,
+.screen:not(:has(#walletScroll)) .chamo-tracking-chip{
+ background:rgba(232,247,255,.92)!important;border:1px solid rgba(92,163,195,.38)!important;
+ color:#315b63!important;
+}
+.screen:not(:has(#walletScroll)) .chamo-tracking-map,
+.screen:not(:has(#walletScroll)) .chamo-map{
+ background:#d8edf5!important;border:1px solid rgba(89,157,187,.42)!important;
+}
+.screen:not(:has(#walletScroll)) .provider-map-legend,
+.screen:not(:has(#walletScroll)) .chamo-tracking-status,
+.screen:not(:has(#walletScroll)) .chamo-tracking-route small{color:#587c84!important}
+.screen:not(:has(#walletScroll)) :is(.grid-cols-2,.grid-cols-3,.grid-cols-4)>*{
+ min-width:0!important;max-width:100%!important;
+}
+.screen:not(:has(#walletScroll)) :is(.feed-upload-grid,.feed-profile-row){
+ min-width:0!important;max-width:100%!important;
+}
+.screen:not(:has(#walletScroll)) img,
+.screen:not(:has(#walletScroll)) video,
+.screen:not(:has(#walletScroll)) canvas{max-width:100%}
+.screen:not(:has(#walletScroll)) .scroll-area{overflow-x:hidden!important}
+#walletScroll{
+ background:linear-gradient(135deg,#192029 0%,#25251f 48%,#151b21 100%)!important;
+ color:#f5ead0!important;
+}
+#walletScroll .wallet-hero{
+ background:radial-gradient(120% 150% at 100% 0%,rgba(247,184,23,.3),transparent 55%),linear-gradient(135deg,#42351b 0%,#2c281e 54%,#1d2020 100%)!important;
+ border:1px solid rgba(247,184,23,.66)!important;
+}
+#walletScroll .wallet-panel,#walletScroll .wallet-reward{
+ background:linear-gradient(135deg,#302b22 0%,#242426 55%,#1c2227 100%)!important;
+ border:1px solid rgba(247,184,23,.48)!important;color:#f4ead2!important;
+}
+#walletScroll .wallet-hero *,
+#walletScroll .wallet-panel *:not(.wallet-coin):not(.wallet-action):not(.wallet-refresh):not(input):not(button):not(img):not(.wallet-qr){
+ background:transparent!important;background-color:transparent!important;box-shadow:none!important;
+}
+#walletScroll .wallet-balance{
+ display:block!important;width:100%!important;padding:4px 0!important;
+ background:transparent!important;color:#ffe3a0!important;-webkit-text-fill-color:#ffe3a0!important;
+ line-height:1.25!important;font-size:clamp(30px,8vw,36px)!important;
+}
+#walletScroll :is(h1,h2,h3,h4,strong,b,.wallet-coin){color:#ffe3a0!important}
+#walletScroll :is(p,label,small,.wallet-muted){color:#e2d7bd!important;-webkit-text-fill-color:#e2d7bd!important}
+#walletScroll .wallet-input,#walletScroll input,#walletScroll select,#walletScroll textarea{
+ background:#17191b!important;color:#fff1ca!important;-webkit-text-fill-color:#fff1ca!important;
+ border:1px solid rgba(247,184,23,.58)!important;
+}
+#walletScroll .wallet-action.primary{background:linear-gradient(120deg,#ffe9a5,#f4b91e)!important;color:#49370c!important}
+#walletScroll .wallet-coin{background:linear-gradient(145deg,#fff0b8,#e2a51b)!important;color:#49370c!important}
+#walletScroll .wallet-qr{background:#fff!important}
+#walletScroll .wallet-refresh{background:#302b22!important;color:#ffe3a0!important;border:1px solid rgba(247,184,23,.6)!important}
+.bottom-nav .nav-item i{
+ flex:0 0 40px!important;width:40px!important;min-width:40px!important;max-width:40px!important;
+ height:40px!important;min-height:40px!important;max-height:40px!important;border-radius:50%!important;
+ display:grid!important;place-items:center!important;
+}
+.bottom-nav .nav-item.active i{border-radius:50%!important}
+@media(max-width:520px){
+ .screen:not(:has(#walletScroll)) .tab-content>.px-5,
+ .screen:not(:has(#walletScroll)) .tab-content>.px-3{padding-left:12px!important;padding-right:12px!important}
+ .screen:not(:has(#walletScroll)) .feed-upload-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px!important}
+ .screen:not(:has(#walletScroll)) .feed-upload-tile{min-width:0!important;padding:12px!important}
+ .screen:not(:has(#walletScroll)) .feed-upload-tile input[type=file]{font-size:10px!important}
+}
+</style>
+
 </head>
 <body>
 
