@@ -4919,8 +4919,8 @@ function renderAuthScreen() {
     let html = `
         <div class="scroll-area px-6 pb-6" id="authScroll" style="padding-top:12px;">
             <div class="flex flex-col items-center pt-4 pb-6">
-                ${renderLogo(40)}
-                <p class="chamo-login-slogan" style="color:#F7B817!important;font-size:clamp(20px,5.4vw,23px)!important;font-weight:850!important;line-height:1.25!important;text-align:center!important;text-shadow:0 2px 12px rgba(247,184,23,.16)!important;">Chamô, precisou chamou!</p>
+                <div id="chamo-login-brand">${renderLogo(40)}</div>
+                <p id="chamo-login-slogan" class="chamo-login-slogan"><span>Chamô, precisou chamou!</span></p>
                 <p class="text-white-50 text-12-5 mt-2 text-center">O serviço que você precisa, a pessoa que você confia.</p>
             </div>
 
@@ -7070,6 +7070,16 @@ bootstrapChamo().catch(error => {
 }
 </style>
 
+
+<style id="chamo-login-brand-final-20261224">
+/* Cores aplicadas aos elementos exclusivos do cabeçalho do login. */
+#chamo-login-brand .logo.chamo-logo-visible{color:#FFFFFF!important;font-size:40px!important;line-height:1.08!important;letter-spacing:-1.9px!important}
+#chamo-login-brand .logo.chamo-logo-visible>span{color:#FFFFFF!important}
+#chamo-login-brand .logo.chamo-logo-visible>span>span{color:#F7B817!important}
+#chamo-login-brand .chamo-brand-symbol{width:58px!important;height:55px!important}
+#chamo-login-slogan,#chamo-login-slogan>span{display:block!important;width:100%!important;margin:11px 0 2px!important;padding:0!important;color:#F7B817!important;font-family:var(--chamo-font-display)!important;font-size:clamp(20px,5.4vw,23px)!important;font-weight:850!important;line-height:1.25!important;letter-spacing:.1px!important;text-align:center!important;text-shadow:0 2px 12px rgba(247,184,23,.16)!important}
+#chamo-login-slogan+p{margin-top:7px!important;color:#C0D8F2!important;text-align:center!important}
+</style>
 </body>
 </html>
 </html>
