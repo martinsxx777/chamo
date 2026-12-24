@@ -4919,7 +4919,8 @@ function renderAuthScreen() {
     let html = `
         <div class="scroll-area px-6 pb-6" id="authScroll" style="padding-top:12px;">
             <div class="flex flex-col items-center pt-4 pb-6">
-                ${renderLogo(32)}
+                ${renderLogo(40)}
+                <p class="chamo-login-slogan">Chamô, precisou chamou!</p>
                 <p class="text-white-50 text-12-5 mt-2 text-center">O serviço que você precisa, a pessoa que você confia.</p>
             </div>
 
@@ -7270,5 +7271,22 @@ bootstrapChamo().catch(error => {
  display:flex!important;flex:0 0 100%!important;width:100%!important;
  flex-wrap:wrap!important;justify-content:center!important;align-items:center!important;
  text-align:center!important;margin:0 auto!important;
+}
+</style>
+
+<style id="chamo-login-brand-slogan-20261224">
+/* Marca oficial ampliada no login; desenho SVG original preservado. */
+#authScroll > div:first-child{ text-align:center!important; align-items:center!important; }
+#authScroll > div:first-child .logo{ font-size:40px!important; line-height:1.08!important; letter-spacing:-1.9px!important; }
+#authScroll > div:first-child .chamo-brand-symbol{ width:58px!important; height:55px!important; }
+#authScroll > div:first-child .chamo-login-slogan{
+ margin:11px 0 2px!important; padding:0!important; width:100%;
+ color:#F7B817!important; font-family:var(--chamo-font-display)!important;
+ font-size:clamp(17px,4.8vw,20px)!important; font-weight:850!important;
+ line-height:1.25!important; letter-spacing:.1px!important; text-align:center!important;
+ text-shadow:0 2px 12px rgba(247,184,23,.16);
+}
+#authScroll > div:first-child .chamo-login-slogan + p{
+ margin-top:7px!important; color:#C0D8F2!important; text-align:center!important;
 }
 </style>
