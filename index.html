@@ -2753,6 +2753,85 @@ html,body,.app-container{
 #homeScroll .delivery-field::placeholder,
 #pedidosScroll .delivery-field::placeholder{color:#526b7a!important;-webkit-text-fill-color:#526b7a!important;opacity:1!important}
 </style>
+
+<style id="chamo-feed-original-palette-fix">
+/* Correção pontual da legibilidade do Feed e da navegação inferior.
+   Preserva fontes, dimensões, logotipo e animações existentes. */
+.screen .feed-scroll{
+  background:linear-gradient(180deg,#0B1B30 0%,#10243B 55%,#0B1728 100%)!important;
+  color:#F4F7FC!important;
+}
+.screen .feed-scroll :is(.feed-compose-v2,.feed-post-v2,.feed-post,.feed-reward-note,.feed-upload-tile){
+  color:#F4F7FC!important;
+}
+.screen .feed-scroll .feed-upload-tile{
+  background:linear-gradient(145deg,#142B45 0%,#10243A 58%,#142F3B 100%)!important;
+  border:1px dashed rgba(247,184,23,.82)!important;
+  color:#FFFFFF!important;
+}
+.screen .feed-scroll .feed-upload-tile :is(b,strong){
+  color:#FFFFFF!important;-webkit-text-fill-color:#FFFFFF!important;
+}
+.screen .feed-scroll .feed-upload-tile small,
+.screen .feed-scroll .feed-profile-row,
+.screen .feed-scroll .feed-profile-row label{
+  color:#D6E2F0!important;-webkit-text-fill-color:#D6E2F0!important;
+}
+.screen .feed-scroll .feed-upload-tile input[type=file],
+.screen .feed-scroll .feed-profile-row input[type=file]{
+  display:block!important;max-width:100%!important;width:100%!important;
+  min-width:0!important;overflow:hidden!important;
+  color:#F4F7FC!important;-webkit-text-fill-color:#F4F7FC!important;
+  background:#09182A!important;border:1px solid rgba(247,184,23,.58)!important;
+  border-radius:10px!important;padding:7px!important;
+  font-size:12px!important;color-scheme:dark!important;
+}
+.screen .feed-scroll .feed-upload-tile input[type=file]::file-selector-button,
+.screen .feed-scroll .feed-profile-row input[type=file]::file-selector-button{
+  background:linear-gradient(135deg,#F7B817,#D99A08)!important;
+  color:#172338!important;border:0!important;border-radius:7px!important;
+  padding:7px 10px!important;margin-right:9px!important;font-weight:800!important;
+}
+.screen .feed-scroll .feed-upload-tile input[type=file]::-webkit-file-upload-button,
+.screen .feed-scroll .feed-profile-row input[type=file]::-webkit-file-upload-button{
+  background:linear-gradient(135deg,#F7B817,#D99A08)!important;
+  color:#172338!important;border:0!important;border-radius:7px!important;
+  padding:7px 10px!important;margin-right:9px!important;font-weight:800!important;
+}
+.screen .feed-scroll .feed-profile-row{
+  background:linear-gradient(145deg,#142B45,#10243A)!important;
+  border:1px solid rgba(247,184,23,.35)!important;
+  border-radius:13px!important;padding:11px!important;
+}
+.screen .bottom-nav{
+  background:linear-gradient(180deg,#10243B 0%,#081525 100%)!important;
+  border-top:1px solid rgba(247,184,23,.42)!important;
+  box-shadow:0 -8px 24px rgba(0,0,0,.22)!important;
+}
+.screen .bottom-nav .nav-item{
+  color:#AFC0D5!important;background:transparent!important;
+}
+.screen .bottom-nav .nav-item span{
+  color:inherit!important;
+}
+.screen .bottom-nav .nav-item i{
+  color:#D5DFEC!important;
+}
+.screen .bottom-nav .nav-item.active{
+  color:#FFD66B!important;
+}
+.screen .bottom-nav .nav-item.active i{
+  color:#172338!important;
+  background:linear-gradient(145deg,#FFE89A,#F7B817)!important;
+  border:1px solid rgba(255,226,145,.9)!important;
+  box-shadow:0 0 0 4px rgba(247,184,23,.14),0 5px 13px rgba(247,184,23,.2)!important;
+}
+@media(max-width:430px){
+  .screen .feed-scroll .feed-upload-tile input[type=file],
+  .screen .feed-scroll .feed-profile-row input[type=file]{font-size:10px!important}
+}
+</style>
+
 </head>
 <body>
 
