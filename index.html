@@ -1379,8 +1379,6 @@ input::placeholder,textarea::placeholder { font-size:14px; }
 #authScroll { padding:16px 18px calc(26px + env(safe-area-inset-bottom))!important; background:radial-gradient(ellipse at 50% 0%,rgba(247,184,23,.13),transparent 42%); }
 #authScroll > div:first-child { position:relative; overflow:hidden; padding:25px 16px 22px!important; margin:0 0 17px; border:1px solid rgba(247,184,23,.24); border-radius:24px; background:linear-gradient(145deg,rgba(28,35,48,.98),rgba(12,19,31,.98)); box-shadow:0 16px 38px rgba(0,0,0,.24); }
 #authScroll > div:first-child .logo { font-family:var(--chamo-font-display)!important; font-size:34px!important; font-weight:800; letter-spacing:-1.7px!important; }
-#authScroll > div:first-child .logo > span { color:#2878F0!important; }
-#authScroll > div:first-child .logo > span > span { color:#F7B817!important; }
 #authScroll > div:first-child .chamo-brand-symbol { width:49px; height:47px; }
 #authScroll > div:first-child p:first-of-type { color:#C0C9D7!important; font-size:14px!important; line-height:1.5; }
 #authScroll > div:first-child p:last-of-type { margin-top:10px; color:#9AA9BD!important; font-size:11.5px!important; }
@@ -1388,7 +1386,7 @@ input::placeholder,textarea::placeholder { font-size:14px; }
 #authScroll .input-with-icon,#authScroll .input-no-render,#authScroll .input-dark { min-height:52px; border-radius:15px; }
 #authScroll label { font-size:13.5px!important; font-weight:650; color:#D6DFEB!important; }
 #authScroll .btn-yellow { min-height:53px; border-radius:16px; font-family:var(--chamo-font-display)!important; font-size:16px; }
-#authScroll .chamo-legal-note { display:block; width:100%; margin:14px auto 0; text-align:center!important; font-size:12px; line-height:1.55; }
+#authScroll .chamo-legal-note { font-size:12px; line-height:1.55; }
 @media(max-width:430px) { #authScroll { padding-left:16px!important; padding-right:16px!important; } #authScroll > div:first-child { padding:22px 13px 20px!important; } .nav-item { font-size:10.5px!important; } }
 
 
@@ -2755,6 +2753,333 @@ html,body,.app-container{
 #homeScroll .delivery-field::placeholder,
 #pedidosScroll .delivery-field::placeholder{color:#526b7a!important;-webkit-text-fill-color:#526b7a!important;opacity:1!important}
 </style>
+
+<style id="chamo-feed-original-palette-fix">
+/* Correção pontual da legibilidade do Feed e da navegação inferior.
+   Preserva fontes, dimensões, logotipo e animações existentes. */
+.screen .feed-scroll{
+  background:linear-gradient(180deg,#0B1B30 0%,#10243B 55%,#0B1728 100%)!important;
+  color:#F4F7FC!important;
+}
+.screen .feed-scroll :is(.feed-compose-v2,.feed-post-v2,.feed-post,.feed-reward-note,.feed-upload-tile){
+  color:#F4F7FC!important;
+}
+.screen .feed-scroll .feed-upload-tile{
+  background:linear-gradient(145deg,#142B45 0%,#10243A 58%,#142F3B 100%)!important;
+  border:1px dashed rgba(247,184,23,.82)!important;
+  color:#FFFFFF!important;
+}
+.screen .feed-scroll .feed-upload-tile :is(b,strong){
+  color:#FFFFFF!important;-webkit-text-fill-color:#FFFFFF!important;
+}
+.screen .feed-scroll .feed-upload-tile small,
+.screen .feed-scroll .feed-profile-row,
+.screen .feed-scroll .feed-profile-row label{
+  color:#D6E2F0!important;-webkit-text-fill-color:#D6E2F0!important;
+}
+.screen .feed-scroll .feed-upload-tile input[type=file],
+.screen .feed-scroll .feed-profile-row input[type=file]{
+  display:block!important;max-width:100%!important;width:100%!important;
+  min-width:0!important;overflow:hidden!important;
+  color:#F4F7FC!important;-webkit-text-fill-color:#F4F7FC!important;
+  background:#09182A!important;border:1px solid rgba(247,184,23,.58)!important;
+  border-radius:10px!important;padding:7px!important;
+  font-size:12px!important;color-scheme:dark!important;
+}
+.screen .feed-scroll .feed-upload-tile input[type=file]::file-selector-button,
+.screen .feed-scroll .feed-profile-row input[type=file]::file-selector-button{
+  background:linear-gradient(135deg,#F7B817,#D99A08)!important;
+  color:#172338!important;border:0!important;border-radius:7px!important;
+  padding:7px 10px!important;margin-right:9px!important;font-weight:800!important;
+}
+.screen .feed-scroll .feed-upload-tile input[type=file]::-webkit-file-upload-button,
+.screen .feed-scroll .feed-profile-row input[type=file]::-webkit-file-upload-button{
+  background:linear-gradient(135deg,#F7B817,#D99A08)!important;
+  color:#172338!important;border:0!important;border-radius:7px!important;
+  padding:7px 10px!important;margin-right:9px!important;font-weight:800!important;
+}
+.screen .feed-scroll .feed-profile-row{
+  background:linear-gradient(145deg,#142B45,#10243A)!important;
+  border:1px solid rgba(247,184,23,.35)!important;
+  border-radius:13px!important;padding:11px!important;
+}
+.screen .bottom-nav{
+  background:linear-gradient(180deg,#10243B 0%,#081525 100%)!important;
+  border-top:1px solid rgba(247,184,23,.42)!important;
+  box-shadow:0 -8px 24px rgba(0,0,0,.22)!important;
+}
+.screen .bottom-nav .nav-item{
+  color:#AFC0D5!important;background:transparent!important;
+}
+.screen .bottom-nav .nav-item span{
+  color:inherit!important;
+}
+.screen .bottom-nav .nav-item i{
+  color:#D5DFEC!important;
+}
+.screen .bottom-nav .nav-item.active{
+  color:#FFD66B!important;
+}
+.screen .bottom-nav .nav-item.active i{
+  color:#172338!important;
+  background:linear-gradient(145deg,#FFE89A,#F7B817)!important;
+  border:1px solid rgba(255,226,145,.9)!important;
+  box-shadow:0 0 0 4px rgba(247,184,23,.14),0 5px 13px rgba(247,184,23,.2)!important;
+}
+@media(max-width:430px){
+  .screen .feed-scroll .feed-upload-tile input[type=file],
+  .screen .feed-scroll .feed-profile-row input[type=file]{font-size:10px!important}
+}
+</style>
+
+
+<style id="chamo-pedidos-contratar-dark-fix">
+/* Pedidos — área Contratar: remove a superfície clara residual e mantém o padrão azul-marinho/dourado. */
+.screen:has(#pedidosScroll) #pedidosScroll{
+  background:linear-gradient(180deg,#0B1B30 0%,#10243B 55%,#0B1728 100%)!important;
+  color:#F4F7FC!important;
+}
+.screen:has(#pedidosScroll) #pedidosScroll :is(h1,h2,h3,h4,p,label,small,strong,b,span,div){
+  color:#EAF1FA!important;
+}
+.screen:has(#pedidosScroll) #pedidosScroll .service-order-card{
+  background:linear-gradient(145deg,#142B45 0%,#10243A 58%,#142F3B 100%)!important;
+  border:1px solid rgba(247,184,23,.48)!important;
+  color:#F4F7FC!important;
+  box-shadow:0 8px 22px rgba(0,0,0,.24)!important;
+}
+.screen:has(#pedidosScroll) #pedidosScroll .service-order-card :is(h1,h2,h3,h4,p,label,small,strong,b,span,div){
+  color:#EAF1FA!important;
+}
+.screen:has(#pedidosScroll) #pedidosScroll .empty-state{
+  color:#EAF1FA!important;
+}
+.screen:has(#pedidosScroll) #pedidosScroll .empty-state :is(h1,h2,h3,h4,p,small,i){
+  color:#EAF1FA!important;
+}
+</style>
+
+<style id="chamo-delivery-and-compact-map-dark-fix">
+/* Entregas/Contratar: contraste integral no formulário e nos mapas compactos. */
+.screen:has(#customerDeliveryMap) #homeScroll,
+.screen:has(#customerDeliveryMap) #homeScroll>.tab-content,
+.screen:has(#customerDeliveryMap) #homeScroll .tab-content>.px-5.pt-3.pb-5{
+  background:linear-gradient(180deg,#0B1B30 0%,#10243B 56%,#0B1728 100%)!important;
+  color:#F4F7FC!important;
+}
+.screen:has(#customerDeliveryMap) #homeScroll .tab-content>.px-5.pt-3.pb-5>.wallet-panel{
+  background:linear-gradient(150deg,#142B45 0%,#10243A 58%,#142F3B 100%)!important;
+  border:1px solid rgba(247,184,23,.46)!important;
+  color:#F4F7FC!important;
+  box-shadow:0 10px 28px rgba(0,0,0,.28)!important;
+}
+.screen:has(#customerDeliveryMap) #homeScroll .tab-content>.px-5.pt-3.pb-5>.wallet-panel :is(h1,h2,h3,h4,p,label,small,strong,b,span){
+  color:#EAF1FA!important;
+  -webkit-text-fill-color:#EAF1FA!important;
+}
+.screen:has(#customerDeliveryMap) #homeScroll .delivery-muted{
+  color:#B9C9DC!important;
+  -webkit-text-fill-color:#B9C9DC!important;
+}
+.screen:has(#customerDeliveryMap) #homeScroll .delivery-field{
+  background:#091727!important;
+  color:#F4F7FC!important;
+  -webkit-text-fill-color:#F4F7FC!important;
+  border:1px solid rgba(247,184,23,.48)!important;
+  box-shadow:inset 0 1px 2px rgba(0,0,0,.22)!important;
+  color-scheme:dark!important;
+}
+.screen:has(#customerDeliveryMap) #homeScroll .delivery-field::placeholder{
+  color:#91A6BE!important;
+  -webkit-text-fill-color:#91A6BE!important;
+  opacity:1!important;
+}
+.screen:has(#customerDeliveryMap) #homeScroll .delivery-field option{
+  background:#10243B!important;color:#F4F7FC!important;
+}
+.screen:has(#customerDeliveryMap) #homeScroll #customerDeliveryMap{
+  background:#0B1728!important;
+  border:1px solid rgba(247,184,23,.5)!important;
+  box-shadow:0 8px 22px rgba(0,0,0,.28)!important;
+}
+.screen:has(#customerDeliveryMap) #homeScroll #customerDeliveryMap.leaflet-container{
+  background:#0B1728!important;
+}
+.screen:has(#customerDeliveryMap) #homeScroll .wallet-action.primary,
+.screen:has(#customerDeliveryMap) #homeScroll .btn-yellow{
+  color:#171719!important;
+  -webkit-text-fill-color:#171719!important;
+}
+/* Mapa compacto de oportunidades: moldura, cabeçalho e área Leaflet sem placas claras. */
+.screen .nearby-map-frame{
+  background:linear-gradient(145deg,#142B45 0%,#0B1728 100%)!important;
+  border:1px solid rgba(247,184,23,.52)!important;
+  color:#EAF1FA!important;
+  box-shadow:0 8px 22px rgba(0,0,0,.28)!important;
+}
+.screen .nearby-map-frame-head{
+  color:#F7D783!important;
+  -webkit-text-fill-color:#F7D783!important;
+}
+.screen .nearby-map-frame #nearbyMarketplaceMap,
+.screen .nearby-map-frame #nearbyMarketplaceMap.leaflet-container{
+  background:#0B1728!important;
+  border:1px solid rgba(247,184,23,.28)!important;
+}
+.screen .nearby-map-frame.is-expanded{
+  background:#0B1728!important;
+}
+/* Mapa compacto do profissional: neutraliza os antigos fundos azul-claros de Entregas. */
+#homeScroll .nearby-map-frame,
+#homeScroll .nearby-map-frame.is-expanded{
+  background:linear-gradient(145deg,#142B45 0%,#0B1728 100%)!important;
+  border:1px solid rgba(247,184,23,.58)!important;
+  color:#EAF1FA!important;
+}
+#homeScroll .nearby-map-frame-head{
+  background:transparent!important;
+  color:#F7D783!important;
+  -webkit-text-fill-color:#F7D783!important;
+}
+#homeScroll .nearby-map-frame #nearbyMarketplaceMap,
+#homeScroll .nearby-map-frame #nearbyMarketplaceMap.leaflet-container{
+  background:#0B1728!important;
+  border:1px solid rgba(247,184,23,.32)!important;
+}
+#homeScroll .nearby-map-expand{
+  background:#382B16!important;color:#FFE2A0!important;
+  -webkit-text-fill-color:#FFE2A0!important;border-color:rgba(247,184,23,.7)!important;
+}
+#homeScroll .nearby-map-frame-head :is(span,i){color:#F7D783!important;-webkit-text-fill-color:#F7D783!important}
+.delivery-gps-shortcut{display:grid;gap:3px}
+.delivery-gps-shortcut .wallet-action{min-height:44px}
+/* Login: links legais em linha contínua, sem quebrar as expressões no meio. */
+.chamo-legal-note{
+  display:block!important;width:100%!important;max-width:100%!important;
+  box-sizing:border-box!important;padding:16px 10px 10px!important;
+  font-size:11px!important;line-height:1.65!important;text-align:center!important;
+  white-space:normal!important;overflow-wrap:normal!important;word-break:normal!important;
+}
+.chamo-legal-note .legal-inline-link{
+  display:inline!important;white-space:nowrap!important;word-break:keep-all!important;
+  overflow-wrap:normal!important;vertical-align:baseline!important;
+  margin:0 2px!important;line-height:inherit!important;
+}
+/* Central de notificações: desfaz as regras antigas de superfície azul-clara. */
+[role="dialog"]:has(#chamoNotificationsTitle),
+[role="dialog"][aria-labelledby="chamoNotificationsTitle"]{
+  background:rgba(3,8,16,.82)!important;color:#EAF1FA!important;
+}
+[role="dialog"]:has(#chamoNotificationsTitle)>section,
+[role="dialog"][aria-labelledby="chamoNotificationsTitle"]>section{
+  background:linear-gradient(155deg,#142B45 0%,#0B1728 72%,#081321 100%)!important;
+  border:1px solid rgba(247,184,23,.48)!important;color:#EAF1FA!important;
+  box-shadow:0 24px 80px rgba(0,0,0,.62)!important;
+}
+[role="dialog"]:has(#chamoNotificationsTitle)>section :is(p,h1,h2,h3,h4,span,strong,b,small,time,div),
+[role="dialog"][aria-labelledby="chamoNotificationsTitle"]>section :is(p,h1,h2,h3,h4,span,strong,b,small,time,div){
+  color:#EAF1FA!important;-webkit-text-fill-color:#EAF1FA!important;
+}
+[role="dialog"]:has(#chamoNotificationsTitle)>section h2,
+[role="dialog"]:has(#chamoNotificationsTitle)>section .chamo-notify-settings b{
+  color:#FFE09A!important;-webkit-text-fill-color:#FFE09A!important;
+}
+[role="dialog"]:has(#chamoNotificationsTitle)>section :is(.chamo-notify-settings,.notification-item,.notification-card,.chamo-notification-item){
+  background:linear-gradient(145deg,#182F49,#102238)!important;
+  border:1px solid rgba(247,184,23,.24)!important;color:#EAF1FA!important;
+}
+[role="dialog"]:has(#chamoNotificationsTitle)>section .chamo-notify-settings{
+  background:rgba(247,184,23,.09)!important;border-color:rgba(247,184,23,.34)!important;
+}
+[role="dialog"]:has(#chamoNotificationsTitle)>section button[aria-label="Fechar notificações"]{
+  background:#1B2B40!important;color:#F4F7FC!important;
+  -webkit-text-fill-color:#F4F7FC!important;border-color:rgba(247,184,23,.35)!important;
+}
+[role="dialog"]:has(#chamoNotificationsTitle)>section .chamo-notify-settings button{
+  background:linear-gradient(135deg,#FFE69A,#F7B817)!important;
+  color:#392900!important;-webkit-text-fill-color:#392900!important;
+  border:1px solid #D9AD42!important;
+}
+</style>
+
+<style id="chamo-notifications-black-text-and-login-wrap-fix-20261224">
+/* Central Chamô: textos solicitados em preto, com contraste e hierarquia consistentes. */
+[role="dialog"]:has(#chamoNotificationsTitle) > section,
+[role="dialog"][aria-labelledby="chamoNotificationsTitle"] > section{
+  background:linear-gradient(145deg,#f4f7fb,#e8eef5)!important;
+  color:#111820!important;
+}
+[role="dialog"]:has(#chamoNotificationsTitle) #chamoNotificationsTitle,
+[role="dialog"]:has(#chamoNotificationsTitle) p,
+[role="dialog"]:has(#chamoNotificationsTitle) h3,
+[role="dialog"]:has(#chamoNotificationsTitle) b,
+[role="dialog"]:has(#chamoNotificationsTitle) span,
+[role="dialog"]:has(#chamoNotificationsTitle) small,
+[role="dialog"]:has(#chamoNotificationsTitle) .chamo-notify-settings,
+[role="dialog"]:has(#chamoNotificationsTitle) .chamo-notify-settings span,
+[role="dialog"]:has(#chamoNotificationsTitle) .chamo-notify-settings b{
+  color:#111820!important;
+}
+[role="dialog"]:has(#chamoNotificationsTitle) .chamo-notify-settings{
+  background:#dce6f0!important;
+  border-color:#b8c7d6!important;
+  border-radius:13px!important;
+  line-height:1.45!important;
+}
+[role="dialog"]:has(#chamoNotificationsTitle) .chamo-notify-settings button{
+  color:#171719!important;
+  background:#f7b817!important;
+  flex:0 0 auto!important;
+}
+[role="dialog"]:has(#chamoNotificationsTitle) > section > p:last-child{
+  color:#111820!important;
+  max-width:100%!important;
+  margin:16px auto 2px!important;
+  padding:0 8px!important;
+  font-size:11px!important;
+  line-height:1.45!important;
+  text-align:center!important;
+  text-wrap:pretty;
+  overflow-wrap:normal!important;
+  word-break:normal!important;
+}
+</style>
+
+
+<style id="chamo-login-legal-note-layout-fix-20261224">
+/* Rodapé legal do login em linhas intencionais, sem colar palavras ou quebrar os links. */
+#authScroll .chamo-legal-note{
+  display:flex!important;
+  flex-direction:column!important;
+  align-items:center!important;
+  justify-content:center!important;
+  gap:3px!important;
+  width:100%!important;
+  max-width:100%!important;
+  padding:16px 8px 10px!important;
+  margin:0!important;
+  text-align:center!important;
+  font-size:11px!important;
+  line-height:1.45!important;
+  white-space:normal!important;
+  overflow-wrap:normal!important;
+  word-break:normal!important;
+}
+#authScroll .chamo-legal-note>span{
+  display:block!important;
+  max-width:100%!important;
+  white-space:normal!important;
+  text-align:center!important;
+}
+#authScroll .chamo-legal-note .legal-inline-link{
+  display:inline-block!important;
+  white-space:nowrap!important;
+  word-break:keep-all!important;
+  overflow-wrap:normal!important;
+  vertical-align:baseline!important;
+  margin:0 1px!important;
+}
+</style>
 </head>
 <body>
 
@@ -3312,7 +3637,7 @@ function renderLogo(size = 19) {
               </g>
             </g>
         </svg>
-        <span style="color:#F7B817!important;text-shadow:0 0 12px rgba(247,184,23,.16)">Cham<span style="color:#F7B817">ô</span></span>
+        <span style="color:#FFFFFF!important;text-shadow:none">Cham<span style="color:#F7B817!important;text-shadow:0 0 12px rgba(247,184,23,.16)">ô</span></span>
     </div>`;
 }
 
@@ -3615,14 +3940,15 @@ function renderCustomerDeliveries() {
           <input id="deliveryPickupAddress" class="delivery-field" placeholder="Rua, número, bairro e cidade" />
           <label class="delivery-muted block mt-3">Endereço de destino</label>
           <input id="deliveryDestinationAddress" class="delivery-field" placeholder="Rua, número, bairro e cidade" />
+          <div class="delivery-gps-shortcut mt-2">
+            <button class="wallet-action primary" style="width:100%" type="button" onclick="setDeliveryPickupGps()"><i class="fas fa-location-crosshairs"></i> Usar meu GPS na coleta</button>
+            <p class="delivery-muted mt-1">Preenche o endereço de coleta com sua localização atual.</p>
+          </div>
           <label class="delivery-muted block mt-3">Nome de quem entrega</label><input id="deliverySenderName" class="delivery-field" maxlength="120" placeholder="Nome completo do remetente" />
           <label class="delivery-muted block mt-3">Telefone de quem entrega</label><input id="deliverySenderPhone" class="delivery-field" type="tel" maxlength="30" placeholder="(00) 00000-0000" />
           <label class="delivery-muted block mt-3">Nome de quem recebe</label><input id="deliveryRecipientName" class="delivery-field" maxlength="120" placeholder="Nome completo do destinatário" />
           <label class="delivery-muted block mt-3">Telefone de quem recebe</label><input id="deliveryRecipientPhone" class="delivery-field" type="tel" maxlength="30" placeholder="(00) 00000-0000" />
           <label class="delivery-muted block mt-3">Instruções de entrega</label><input id="deliveryHandoff" class="delivery-field" maxlength="300" placeholder="Entregar em mãos, portaria, recepção..." />
-          <div class="flex gap-2 mt-3">
-            <button class="wallet-action primary" style="flex:1" onclick="setDeliveryPickupGps()"><i class="fas fa-location-crosshairs"></i> Usar meu GPS na coleta</button>
-          </div>
           <p class="delivery-muted mt-3 mb-2">Toque no mapa primeiro no ponto de coleta e depois no destino.</p>
           <div id="customerDeliveryMap" class="chamo-map"></div>
           <label class="delivery-muted block mt-3">Tipo de encomenda</label>
@@ -4593,7 +4919,8 @@ function renderAuthScreen() {
     let html = `
         <div class="scroll-area px-6 pb-6" id="authScroll" style="padding-top:12px;">
             <div class="flex flex-col items-center pt-4 pb-6">
-                ${renderLogo(32)}
+                <div id="chamo-login-brand">${renderLogo(40)}</div>
+                <p id="chamo-login-slogan" class="chamo-login-slogan"><span>Chamô, precisou chamou!</span></p>
                 <p class="text-white-50 text-12-5 mt-2 text-center">O serviço que você precisa, a pessoa que você confia.</p>
             </div>
 
@@ -4678,10 +5005,7 @@ function renderAuthScreen() {
         <button class="btn-yellow" ${disabled ? 'disabled' : ''} onclick="submitAuth()" id="authSubmitBtn">
             ${isLogin ? 'Entrar' : 'Criar conta'}
         </button>
-        <p class="chamo-legal-note">Ao continuar, você declara que leu nossa
-          <button type="button" class="legal-inline-link" onclick="openLegal('privacy_policy')">Política de Privacidade e LGPD</button>
-          e nossos <button type="button" class="legal-inline-link" onclick="openLegal('terms_of_use')">Termos de Uso</button>.
-        </p>
+        <p class="chamo-legal-note chamo-legal-note-flow"><span class="chamo-legal-prefix">Ao continuar, você aceita</span><span class="chamo-legal-link-group"><button type="button" class="legal-inline-link" onclick="openLegal('privacy_policy')">Política de Privacidade e LGPD</button><span class="chamo-legal-connector">e os</span><button type="button" class="legal-inline-link" onclick="openLegal('terms_of_use')">Termos de Uso</button>.</span></p>
     `;
 
 
@@ -5242,14 +5566,14 @@ function renderWalletScreen() {
     const txs = state.wallet.transactions || [];
     const rewards = state.wallet.rewards || [];
     const pix = state.walletPix;
-    let html = `${renderScreenHeader('Minha Carteira',"goToScreen('conta')",`<button class="wallet-refresh" onclick="refreshWallet()"><i class="fas fa-rotate"></i></button>`)}
+    let html = `${renderScreenHeader('Minha Carteira',"goToScreen('conta')",`<button class="wallet-refresh wallet-refresh-control" aria-label="Atualizar carteira" onclick="refreshWallet()"><i class="fas fa-rotate"></i></button>`)}
       <div class="scroll-area px-5 pb-4" id="walletScroll">
         <section class="wallet-hero mb-4">
           <div style="display:flex;align-items:center;justify-content:space-between;position:relative;z-index:1"><span style="font-size:12px;color:#d8c99e;font-weight:700;letter-spacing:.5px">SALDO CHAMÔ</span><i class="fas fa-wallet" style="color:#69A7FF;font-size:21px"></i></div>
           <div class="wallet-balance">${walletMoney(account.balance_cents)}</div>
           <div style="display:flex;gap:9px;position:relative;z-index:1">
             <button class="wallet-action primary" style="flex:1" onclick="document.getElementById('walletTopupAmount').focus()"><i class="fas fa-plus"></i> Adicionar via Pix</button>
-            <button class="wallet-action" onclick="refreshWallet()"><i class="fas fa-rotate"></i></button>
+            <button class="wallet-action wallet-refresh-control" aria-label="Atualizar carteira" onclick="refreshWallet()"><i class="fas fa-rotate"></i></button>
           </div>
           <p class="wallet-muted" style="margin-top:12px;color:#bcb6a5">Crédito para usar dentro do Chamô. Não permite saque ou transferência.</p>
         </section>
@@ -5874,27 +6198,27 @@ function renderNotificationModal() {
     const rows = items.map(item => {
         const labels = { created:'Novo pedido', accepted:'Pedido aceito', started:'Serviço iniciado', completed:'Serviço concluído', cancelled:'Pedido cancelado', payment_confirmed:'Pagamento confirmado', note:'Mensagem do pedido' };
         const related = [...(state.pedidosC || []), ...(state.providerRequests || [])].find(r => String(r.id) === String(item.service_request_id));
-        return `<button type="button" onclick="closeNotifications();goToScreen('pedidos')" style="width:100%;display:flex;gap:12px;align-items:center;text-align:left;padding:13px 12px;margin:0 0 7px;border:1px solid rgba(117,160,215,.16);border-radius:14px;background:linear-gradient(145deg,#17263a,#111c2b);color:#f4f7fc;box-shadow:0 4px 12px rgba(0,0,0,.16);">
+        return `<button type="button" onclick="closeNotifications();goToScreen('pedidos')" style="width:100%;display:flex;gap:12px;align-items:center;text-align:left;padding:13px 12px;margin:0 0 7px;border:1px solid rgba(117,160,215,.16);border-radius:14px;background:linear-gradient(145deg,#F7FAFD,#E5EDF5);color:#101820;box-shadow:0 4px 12px rgba(0,0,0,.16);">
           <span style="width:38px;height:38px;flex-shrink:0;border-radius:13px;background:rgba(247,184,23,.12);color:#f7b817;display:grid;place-items:center;"><i class="fas fa-${item.event_type==='payment_confirmed'?'receipt':item.event_type==='note'?'comment-dots':'bell'}"></i></span>
-          <span style="min-width:0;flex:1;"><strong style="display:block;font-size:12px;">${labels[item.event_type] || 'Atualização do pedido'}</strong><span style="display:block;font-size:11px;color:rgba(255,255,255,.72);line-height:1.45;margin-top:4px;">${walletEscape(item.message || related?.service || 'Seu pedido recebeu uma atualização.')}</span><small style="display:block;color:rgba(255,255,255,.38);font-size:10px;margin-top:5px;">${new Date(item.created_at).toLocaleString('pt-BR')}</small></span>
-          <i class="fas fa-chevron-right" style="font-size:11px;color:rgba(255,255,255,.3);align-self:center;"></i>
+          <span style="min-width:0;flex:1;"><strong style="display:block;font-size:12px;">${labels[item.event_type] || 'Atualização do pedido'}</strong><span style="display:block;font-size:11px;color:#263746;line-height:1.45;margin-top:4px;">${walletEscape(item.message || related?.service || 'Seu pedido recebeu uma atualização.')}</span><small style="display:block;color:#526575;font-size:10px;margin-top:5px;">${new Date(item.created_at).toLocaleString('pt-BR')}</small></span>
+          <i class="fas fa-chevron-right" style="font-size:11px;color:#526575;align-self:center;"></i>
         </button>`;
     }).join('');
     return `
       <div role="dialog" aria-modal="true" aria-labelledby="chamoNotificationsTitle"
         onclick="if(event.target===this)closeNotifications()"
         style="position:fixed;inset:0;z-index:9999;background:rgba(3,5,10,.78);backdrop-filter:blur(8px);display:flex;align-items:flex-end;justify-content:center;padding:16px;">
-        <section style="width:min(100%,520px);max-height:82vh;overflow:auto;background:#111318;border:1px solid rgba(247,184,23,.28);border-radius:24px 24px 18px 18px;box-shadow:0 24px 80px rgba(0,0,0,.55);padding:20px;color:#fff;">
+        <section style="width:min(100%,520px);max-height:82vh;overflow:auto;background:linear-gradient(155deg,#EAF1F8,#DCE7F1);border:1px solid rgba(247,184,23,.28);border-radius:24px 24px 18px 18px;box-shadow:0 24px 80px rgba(0,0,0,.55);padding:20px;color:#101820;">
           <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:18px;">
             <div style="display:flex;align-items:center;gap:12px;">
               <div style="width:42px;height:42px;border-radius:14px;background:rgba(247,184,23,.13);display:grid;place-items:center;color:#f7b817;font-size:18px;"><i class="fas fa-bell"></i></div>
-              <div><p style="font-size:10px;letter-spacing:1.5px;color:#f7b817;font-weight:800;margin:0 0 3px;">CENTRAL CHAMÔ</p><h2 id="chamoNotificationsTitle" style="font-size:19px;font-weight:800;margin:0;">Notificações</h2></div>
+              <div><p id="chamoNotificationsEyebrow" style="font-size:10px;letter-spacing:1.5px;color:#000!important;-webkit-text-fill-color:#000!important;opacity:1!important;font-weight:900;margin:0 0 3px;text-shadow:none!important;">CENTRAL CHAMÔ</p><h2 id="chamoNotificationsTitle" style="font-size:19px;font-weight:900;margin:0;color:#000!important;-webkit-text-fill-color:#000!important;opacity:1!important;text-shadow:none!important;">Notificações</h2></div>
             </div>
-            <button type="button" aria-label="Fechar notificações" onclick="closeNotifications()" style="width:36px;height:36px;border:1px solid rgba(255,255,255,.12);border-radius:50%;background:#1b1e25;color:#fff;font-size:17px;"><i class="fas fa-times"></i></button>
+            <button type="button" aria-label="Fechar notificações" onclick="closeNotifications()" style="width:36px;height:36px;border:1px solid rgba(217,173,66,.8);border-radius:50%;background:#F7FAFD;color:#101820;font-size:17px;"><i class="fas fa-times"></i></button>
           </div>
-          <div class="chamo-notify-settings"><span><b>Alertas no aparelho</b><br>Receba avisos quando o Chamô estiver em segundo plano.</span><button type="button" onclick="enableChamoNotifications()">Ativar</button></div>
-                    ${state.notificationLoading ? '<p style="text-align:center;color:rgba(255,255,255,.55);padding:28px 8px;font-size:12px;">Carregando atualizações…</p>' : rows || `<div style="border:1px solid rgba(255,255,255,.08);background:linear-gradient(145deg,rgba(247,184,23,.07),rgba(255,255,255,.02));border-radius:18px;padding:26px 18px;text-align:center;"><div style="width:58px;height:58px;border-radius:20px;background:rgba(247,184,23,.12);color:#f7b817;display:grid;place-items:center;font-size:24px;margin:0 auto 14px;"><i class="fas fa-inbox"></i></div><h3 style="font-size:15px;font-weight:800;margin:0 0 7px;">Tudo em dia por aqui</h3><p style="font-size:12px;line-height:1.6;color:rgba(255,255,255,.62);margin:0;">As atualizações dos seus pedidos aparecerão nesta central.</p></div>`}
-          <p style="font-size:10px;color:rgba(255,255,255,.35);text-align:center;margin:14px 0 0;">Atualizações reais dos pedidos vinculados à sua conta.</p>
+          <div class="chamo-notify-settings" style="background:#F7FAFD!important;border:1px solid rgba(217,173,66,.65);border-radius:13px;padding:12px;color:#101820!important;"><span style="color:#101820!important;-webkit-text-fill-color:#101820!important;"><b style="color:#101820!important;-webkit-text-fill-color:#101820!important;">Alertas no aparelho</b><br><span style="color:#263746!important;-webkit-text-fill-color:#263746!important;">Receba avisos quando o Chamô estiver em segundo plano.</span></span><button type="button" onclick="enableChamoNotifications()">Ativar</button></div>
+                    ${state.notificationLoading ? '<p style="text-align:center;color:#263746;padding:28px 8px;font-size:12px;">Carregando atualizações…</p>' : rows || `<div style="border:1px solid rgba(255,255,255,.08);background:linear-gradient(145deg,rgba(247,184,23,.07),rgba(255,255,255,.02));border-radius:18px;padding:26px 18px;text-align:center;"><div style="width:58px;height:58px;border-radius:20px;background:rgba(247,184,23,.12);color:#f7b817;display:grid;place-items:center;font-size:24px;margin:0 auto 14px;"><i class="fas fa-inbox"></i></div><h3 style="font-size:15px;font-weight:800;margin:0 0 7px;">Tudo em dia por aqui</h3><p style="font-size:12px;line-height:1.6;color:#526575;margin:0;">As atualizações dos seus pedidos aparecerão nesta central.</p></div>`}
+          <p style="font-size:10px;color:#263746!important;-webkit-text-fill-color:#263746!important;text-align:center;margin:14px 0 0;background:#F7FAFD;border-radius:10px;padding:9px;">Atualizações reais dos pedidos vinculados à sua conta.</p>
         </section>
       </div>`;
 }
@@ -6091,7 +6415,7 @@ function renderFeedPost(post){
 }
 function renderFeedScreen() {
  const posts=state.feedPosts||[],avatar=state.user?.avatar_url||'';
- let html=renderScreenHeader('Feed Chamô',"goToScreen('home')",'<button class="wallet-refresh" aria-label="Atualizar feed" onclick="refreshChamôFeed()"><i class="fas fa-rotate"></i></button>');
+ let html=renderScreenHeader('Feed Chamô',"goToScreen('home')",'<button class="wallet-refresh wallet-refresh-control" aria-label="Atualizar feed" onclick="refreshChamôFeed()"><i class="fas fa-rotate"></i></button>');
  html+='<div class="scroll-area feed-scroll"><section class="feed-compose-v2"><div class="feed-compose-head">'+feedAvatar(avatar,state.user?.name||state.user?.full_name)+'<div><b>Mostre seu trabalho!</b><small>Compartilhe resultados e conquistas.</small></div></div>';
  html+='<textarea id="feedPostText" maxlength="3000" placeholder="Conte como foi seu serviço, mostre o antes e depois…"></textarea><div class="feed-reward-note"><b>⭐ Recompensas do Feed</b><span>+2 estrelas por publicação · +1 ponto pela foto do antes · +1 ponto pela foto do depois.</span><span>Quem comenta ganha +1 ponto e quem recebe o comentário também ganha +1. Quem reage ganha +1 ponto e quem recebe a reação também ganha +1.</span></div><div class="feed-upload-grid">';
  html+='<label class="feed-upload-tile"><i class="fas fa-image"></i><b>Foto do antes</b><small>Como estava</small><input id="feedBeforePhoto" type="file" accept="image/jpeg,image/png,image/webp"></label>';
@@ -6678,6 +7002,472 @@ bootstrapChamo().catch(error => {
 });
 </script>
 
+
+<style id="chamo-unified-controls-and-legal-layout-20261224">
+/* Aviso legal: texto e links em fluxo natural, com espaços reais e sem cortes. */
+#authScroll .chamo-legal-note-flow{
+ display:flex!important;flex-wrap:wrap!important;align-items:baseline!important;
+ justify-content:center!important;column-gap:4px!important;row-gap:3px!important;
+ width:100%!important;max-width:100%!important;box-sizing:border-box!important;
+ margin:0!important;padding:12px 12px 10px!important;
+ color:#aebbd0!important;font-size:11px!important;line-height:1.5!important;
+ text-align:center!important;white-space:normal!important;overflow:visible!important;
+ overflow-wrap:normal!important;word-break:normal!important;
+}
+#authScroll .chamo-legal-note-flow .chamo-legal-prefix,
+#authScroll .chamo-legal-note-flow .chamo-legal-link-group{
+ display:inline!important;white-space:normal!important;
+}
+#authScroll .chamo-legal-note-flow .chamo-legal-link-group{
+ display:inline-flex!important;flex-wrap:wrap!important;align-items:baseline!important;
+ justify-content:center!important;column-gap:4px!important;row-gap:2px!important;
+}
+#authScroll .chamo-legal-note-flow .legal-inline-link{
+ display:inline!important;flex:0 1 auto!important;width:auto!important;max-width:100%!important;
+ min-height:0!important;padding:0!important;margin:0!important;
+ border:0!important;background:transparent!important;color:#69A7FF!important;
+ font:inherit!important;line-height:inherit!important;text-decoration:underline!important;
+ white-space:normal!important;overflow-wrap:normal!important;word-break:normal!important;
+}
+#authScroll .chamo-legal-note-flow .chamo-legal-connector{white-space:nowrap!important}
+/* Botões de atualizar do Feed e da Carteira: mesma peça visual e mesma área de toque. */
+.wallet-refresh-control{
+ display:inline-flex!important;align-items:center!important;justify-content:center!important;
+ flex:0 0 38px!important;width:38px!important;min-width:38px!important;
+ height:38px!important;min-height:38px!important;padding:0!important;
+ border:1px solid #d6a52c!important;border-radius:12px!important;
+ background:linear-gradient(145deg,#ffe69a,#f7b817)!important;
+ color:#302307!important;box-shadow:0 4px 12px rgba(202,145,16,.2)!important;
+}
+.wallet-refresh-control i{color:#302307!important;-webkit-text-fill-color:#302307!important}
+/* Barra inferior: cinco áreas com largura igual, ícones e rótulos alinhados. */
+.bottom-nav{
+ display:flex!important;align-items:stretch!important;justify-content:space-between!important;
+ gap:4px!important;padding:7px 7px calc(7px + env(safe-area-inset-bottom))!important;
+}
+.bottom-nav .nav-item{
+ display:flex!important;flex:1 1 0!important;min-width:0!important;max-width:none!important;
+ flex-direction:column!important;align-items:center!important;justify-content:center!important;
+ gap:4px!important;padding:4px 1px!important;margin:0!important;
+ font-size:9px!important;line-height:1.15!important;white-space:nowrap!important;
+ overflow:visible!important;overflow-wrap:normal!important;
+}
+.bottom-nav .nav-item i{
+ display:grid!important;place-items:center!important;flex:0 0 36px!important;
+ width:36px!important;height:36px!important;margin:0!important;
+ font-size:16px!important;line-height:1!important;
+}
+.bottom-nav .nav-item span{
+ display:block!important;max-width:100%!important;min-width:0!important;
+ font-size:9px!important;line-height:1.15!important;text-align:center!important;
+ white-space:nowrap!important;letter-spacing:0!important;
+}
+@media(max-width:360px){
+ .bottom-nav{gap:2px!important;padding-left:4px!important;padding-right:4px!important}
+ .bottom-nav .nav-item{font-size:8px!important}
+ .bottom-nav .nav-item i{width:33px!important;height:33px!important;flex-basis:33px!important;font-size:15px!important}
+ .bottom-nav .nav-item span{font-size:8px!important}
+}
+</style>
+
+
+<style id="chamo-login-brand-final-20261224">
+/* Cores aplicadas aos elementos exclusivos do cabeçalho do login. */
+#chamo-login-brand .logo.chamo-logo-visible{color:#FFFFFF!important;font-size:40px!important;line-height:1.08!important;letter-spacing:-1.9px!important}
+#chamo-login-brand .logo.chamo-logo-visible>span{color:#FFFFFF!important}
+#chamo-login-brand .logo.chamo-logo-visible>span>span{color:#F7B817!important}
+#chamo-login-brand .chamo-brand-symbol{width:58px!important;height:55px!important}
+#chamo-login-slogan,#chamo-login-slogan>span{display:block!important;width:100%!important;margin:11px 0 2px!important;padding:0!important;color:#F7B817!important;font-family:var(--chamo-font-display)!important;font-size:clamp(20px,5.4vw,23px)!important;font-weight:850!important;line-height:1.25!important;letter-spacing:.1px!important;text-align:center!important;text-shadow:0 2px 12px rgba(247,184,23,.16)!important}
+#chamo-login-slogan+p{margin-top:7px!important;color:#C0D8F2!important;text-align:center!important}
+</style>
+
+<style id="chamo-noir-ambar-unified-final-20261224">
+/* Chamô — consolidação visual noir/âmbar.
+   Somente cores e superfícies: não altera HTML funcional, scripts, fontes, dimensões ou animações. */
+:root{
+ --bg:#0E0E10!important;--card:#19191C!important;--card2:#212125!important;
+ --border:rgba(247,184,23,.30)!important;--yellow:#F5B914!important;
+ --primary:#F7B817!important;--primary-dark:#D99A08!important;
+ --primary-light:#FFE69A!important;--text:#F4F1E8!important;
+ --muted:#B9B2A3!important;--chamo-gold:#F7B817!important;
+}
+html,body,.app-container{
+ background:#08080A!important;color:#F4F1E8!important;
+}
+body .screen:not(:has(#walletScroll)){
+ background:linear-gradient(180deg,#111114 0%,#0E0E10 58%,#09090B 100%)!important;
+ color:#F4F1E8!important;
+}
+body .screen:not(:has(#walletScroll)) :is(.scroll-area,.tab-content,#homeScroll,#authScroll,#formScroll,#profileScroll,#maisScroll,#pedidosScroll,#favoritosScroll,#chatScroll,#mensagensScroll,#supportChatScroll,#contaScroll,.app-menu-scroll,.feed-scroll){
+ background:linear-gradient(180deg,#141417 0%,#0E0E10 56%,#09090B 100%)!important;
+ color:#F4F1E8!important;
+}
+body .screen:not(:has(#walletScroll)) :is(.top-bar,.screen-header){
+ background:linear-gradient(180deg,#1B1B1F,#111114)!important;
+ border-color:rgba(247,184,23,.32)!important;color:#F4F1E8!important;
+ box-shadow:0 5px 18px rgba(0,0,0,.22)!important;
+}
+body .screen:not(:has(#walletScroll)) :is(.top-bar,.screen-header) :is(h1,h2,h3,h4,span,button,i){
+ color:#F4F1E8!important;
+}
+body .screen:not(:has(#walletScroll)) :is(.card,.bg-card,.border-card,.service-card,.job-card,.stat-card,.category-card,.category-item,.pro-card,.delivery-card,.service-order-card,.customer-map-card,.provider-opportunity-map-panel,.nearby-map-frame,.chamo-delivery-tracking,.menu-intro,.menu-link,.chamo-brand-hero,.chamo-home-slides,.modal-content,.legal-content,.rounded-xl,.rounded-2xl){
+ background:linear-gradient(145deg,#202024 0%,#17171A 100%)!important;
+ color:#F4F1E8!important;border:1px solid rgba(247,184,23,.26)!important;
+ box-shadow:0 8px 22px rgba(0,0,0,.24)!important;
+}
+body .screen:not(:has(#walletScroll)) :is(h1,h2,h3,h4,h5,p,label,small,strong,b,span,li,dt,dd,legend){
+ color:#F0ECE2!important;-webkit-text-fill-color:#F0ECE2!important;
+}
+body .screen:not(:has(#walletScroll)) :is(.muted,.text-muted,.text-secondary,.feed-muted,.menu-kicker,.menu-chevron,.provider-map-legend,.chamo-tracking-status,.delivery-muted){
+ color:#B9B2A3!important;-webkit-text-fill-color:#B9B2A3!important;
+}
+body .screen:not(:has(#walletScroll)) :is(input:not([type=checkbox]):not([type=radio]),select,textarea,.input-dark,.delivery-field,.location-bar-wrapper .input-with-icon){
+ background:#101014!important;color:#F4F1E8!important;-webkit-text-fill-color:#F4F1E8!important;
+ border:1px solid rgba(247,184,23,.42)!important;
+ box-shadow:inset 0 1px 3px rgba(0,0,0,.35)!important;
+}
+body .screen:not(:has(#walletScroll)) :is(input,textarea,select)::placeholder{
+ color:#AFA797!important;-webkit-text-fill-color:#AFA797!important;opacity:1!important;
+}
+body .screen:not(:has(#walletScroll)) :is(.private-tabs,.service-tabs,.delivery-tabs){
+ background:#151518!important;border:1px solid rgba(247,184,23,.28)!important;
+}
+body .screen:not(:has(#walletScroll)) .private-tab:not(.active){
+ background:#202024!important;color:#D8D0C0!important;
+ border:1px solid rgba(247,184,23,.24)!important;
+}
+body .screen:not(:has(#walletScroll)) .private-tab.active{
+ background:linear-gradient(145deg,#FFE69A,#F7B817)!important;
+ color:#302307!important;border-color:#D6A52C!important;
+}
+body .screen:not(:has(#walletScroll)) .private-tab.active *{
+ color:#302307!important;-webkit-text-fill-color:#302307!important;
+}
+body .screen:not(:has(#walletScroll)) :is(.btn-yellow,.wallet-action.primary,.service-flow-btn.primary,.nearby-map-expand,.feed-publish-btn){
+ background:linear-gradient(145deg,#FFE69A,#F7B817)!important;
+ color:#302307!important;-webkit-text-fill-color:#302307!important;
+ border:1px solid #D6A52C!important;
+ box-shadow:0 5px 14px rgba(202,145,16,.18)!important;
+}
+body .screen:not(:has(#walletScroll)) :is(.wallet-action:not(.primary),.service-flow-btn.subtle){
+ background:#242428!important;color:#F1EBDD!important;
+ border:1px solid rgba(247,184,23,.38)!important;
+}
+body .screen:not(:has(#walletScroll)) .bottom-nav{
+ background:linear-gradient(180deg,#17171B,#09090B)!important;
+ border-top:1px solid rgba(247,184,23,.42)!important;
+ box-shadow:0 -8px 24px rgba(0,0,0,.34)!important;
+}
+body .screen:not(:has(#walletScroll)) .bottom-nav .nav-item{color:#BEB6A5!important}
+body .screen:not(:has(#walletScroll)) .bottom-nav .nav-item i{
+ color:#D8D0C0!important;background:#242428!important;
+ border:1px solid rgba(247,184,23,.25)!important;
+}
+body .screen:not(:has(#walletScroll)) .bottom-nav .nav-item.active{color:#FFD66B!important}
+body .screen:not(:has(#walletScroll)) .bottom-nav .nav-item.active i{
+ color:#302307!important;background:linear-gradient(145deg,#FFE89A,#F7B817)!important;
+ border-color:rgba(255,226,145,.9)!important;
+ box-shadow:0 0 0 4px rgba(247,184,23,.14),0 5px 13px rgba(247,184,23,.2)!important;
+}
+/* Feed e formulários de entrega seguem a mesma superfície escura e âmbar. */
+body .screen .feed-scroll{
+ background:linear-gradient(180deg,#141417,#0E0E10 60%,#09090B)!important;color:#F4F1E8!important;
+}
+body .screen .feed-scroll :is(.feed-compose-v2,.feed-post-v2,.feed-post,.feed-reward-note,.feed-upload-tile,.feed-profile-row){
+ background:linear-gradient(145deg,#202024,#151518)!important;
+ color:#F4F1E8!important;border-color:rgba(247,184,23,.34)!important;
+}
+body .screen .feed-scroll :is(.feed-compose-v2,.feed-post-v2,.feed-post,.feed-reward-note,.feed-upload-tile,.feed-profile-row) *{
+ color:#F0ECE2!important;-webkit-text-fill-color:#F0ECE2!important;
+}
+body .screen:has(#pedidosScroll) #pedidosScroll,
+body .screen:has(#customerDeliveryMap) #homeScroll,
+body .screen:has(#customerDeliveryMap) #homeScroll>.tab-content,
+body .screen:has(#customerDeliveryMap) #homeScroll .tab-content>.px-5.pt-3.pb-5{
+ background:linear-gradient(180deg,#141417,#0E0E10 58%,#09090B)!important;color:#F4F1E8!important;
+}
+body .screen:has(#pedidosScroll) #pedidosScroll .service-order-card,
+body .screen:has(#customerDeliveryMap) #homeScroll .tab-content>.px-5.pt-3.pb-5>.wallet-panel,
+body .screen:has(#customerDeliveryMap) #homeScroll .nearby-map-frame{
+ background:linear-gradient(145deg,#202024,#151518)!important;
+ border:1px solid rgba(247,184,23,.42)!important;color:#F4F1E8!important;
+}
+body .screen:has(#customerDeliveryMap) #homeScroll .delivery-field{
+ background:#101014!important;color:#F4F1E8!important;
+ border:1px solid rgba(247,184,23,.46)!important;color-scheme:dark!important;
+}
+body .screen:has(#customerDeliveryMap) #homeScroll #customerDeliveryMap,
+body .screen .nearby-map-frame #nearbyMarketplaceMap,
+body .screen .nearby-map-frame #nearbyMarketplaceMap.leaflet-container,
+body .screen .chamo-tracking-map{
+ background:#111114!important;border-color:rgba(247,184,23,.34)!important;
+}
+/* A Central Chamô mantém texto preto sobre superfícies neutras claras, sem placas azuis. */
+[role="dialog"]:has(#chamoNotificationsTitle)>section,
+[role="dialog"][aria-labelledby="chamoNotificationsTitle"]>section{
+ background:linear-gradient(155deg,#202024,#111114)!important;
+ border:1px solid rgba(247,184,23,.54)!important;
+}
+[role="dialog"]:has(#chamoNotificationsTitle)>section :is(.chamo-notify-settings,.notification-item,.notification-card,.chamo-notification-item),
+[role="dialog"][aria-labelledby="chamoNotificationsTitle"]>section :is(.chamo-notify-settings,.notification-item,.notification-card,.chamo-notification-item){
+ background:linear-gradient(145deg,#F2EEE5,#E4DED1)!important;
+ border:1px solid rgba(180,137,35,.5)!important;
+ color:#111111!important;
+}
+[role="dialog"]:has(#chamoNotificationsTitle)>section :is(.chamo-notify-settings,.notification-item,.notification-card,.chamo-notification-item) *{
+ color:#111111!important;-webkit-text-fill-color:#111111!important;
+}
+[role="dialog"]:has(#chamoNotificationsTitle)>section button[aria-label="Fechar notificações"]{
+ background:linear-gradient(145deg,#FFE69A,#F7B817)!important;color:#302307!important;
+ border:1px solid #D6A52C!important;
+}
+/* Carteira: mantém o acabamento dourado existente e padroniza todos os controles de atualizar. */
+.wallet-refresh-control,#walletScroll .wallet-refresh-control{
+ background:linear-gradient(145deg,#FFE69A,#F7B817)!important;
+ color:#302307!important;-webkit-text-fill-color:#302307!important;
+ border:1px solid #D6A52C!important;
+ box-shadow:0 4px 12px rgba(202,145,16,.2)!important;
+}
+.wallet-refresh-control i,#walletScroll .wallet-refresh-control i{
+ color:#302307!important;-webkit-text-fill-color:#302307!important;
+}
+/* Login: marca branca com Ô dourado, slogan dourado, apoio azul-claro; aviso centralizado em uma linha. */
+#authScroll{background:linear-gradient(180deg,#141417,#0E0E10 60%,#09090B)!important}
+#chamo-login-brand .logo.chamo-logo-visible>span{color:#FFFFFF!important;-webkit-text-fill-color:#FFFFFF!important}
+#chamo-login-brand .logo.chamo-logo-visible>span>span{color:#F7B817!important;-webkit-text-fill-color:#F7B817!important}
+#chamo-login-slogan,#chamo-login-slogan>span{color:#F7B817!important;-webkit-text-fill-color:#F7B817!important}
+#chamo-login-slogan+p{color:#C0D8F2!important;-webkit-text-fill-color:#C0D8F2!important}
+#authScroll .chamo-legal-note{
+ display:block!important;width:100%!important;margin:14px auto 0!important;
+ text-align:center!important;
+}
+#authScroll .chamo-legal-note-one-line{
+ white-space:nowrap!important;text-align:center!important;
+ font-size:clamp(7px,2.15vw,9px)!important;line-height:1.4!important;
+}
+#authScroll .chamo-legal-note .legal-inline-link{
+ color:#F7D783!important;-webkit-text-fill-color:#F7D783!important;
+}
+</style>
+
 </body>
 </html>
 </html>
+
+<style id="chamo-notifications-final-black-contrast-20261224">
+/* Central Chamô: texto preto de verdade; azul-marinho e dourado preservados nos detalhes. */
+[role="dialog"][aria-labelledby="chamoNotificationsTitle"]{
+  background:rgba(3,8,16,.86)!important;
+}
+[role="dialog"][aria-labelledby="chamoNotificationsTitle"] > section{
+  background:linear-gradient(155deg,#142B45 0%,#0B1728 72%,#081321 100%)!important;
+  border:1px solid rgba(247,184,23,.58)!important;
+  color:#101820!important;
+}
+[role="dialog"][aria-labelledby="chamoNotificationsTitle"] > section :is(p,h1,h2,h3,h4,span,strong,b,small,time,div,i){
+  color:#101820!important;
+  -webkit-text-fill-color:#101820!important;
+}
+[role="dialog"][aria-labelledby="chamoNotificationsTitle"] > section > div.chamo-notify-settings,
+[role="dialog"][aria-labelledby="chamoNotificationsTitle"] > section > button,
+[role="dialog"][aria-labelledby="chamoNotificationsTitle"] > section [style*="border-radius:14px"][style*="background:linear-gradient"]{
+  background:linear-gradient(145deg,#F3F7FB,#DCE8F2)!important;
+  border:1px solid rgba(247,184,23,.55)!important;
+  color:#101820!important;
+}
+[role="dialog"][aria-labelledby="chamoNotificationsTitle"] > section :is(.chamo-notify-settings, .chamo-notify-settings span, .chamo-notify-settings b){
+  color:#101820!important;
+  -webkit-text-fill-color:#101820!important;
+}
+[role="dialog"][aria-labelledby="chamoNotificationsTitle"] > section .chamo-notify-settings button{
+  background:linear-gradient(135deg,#FFE69A,#F7B817)!important;
+  border:1px solid #D9AD42!important;
+  color:#171719!important;
+  -webkit-text-fill-color:#171719!important;
+}
+[role="dialog"][aria-labelledby="chamoNotificationsTitle"] > section button[aria-label="Fechar notificações"]{
+  background:#F3F7FB!important;
+  border:1px solid #D9AD42!important;
+  color:#101820!important;
+  -webkit-text-fill-color:#101820!important;
+}
+[role="dialog"][aria-labelledby="chamoNotificationsTitle"] > section button :is(i,span,strong){
+  color:#101820!important;
+  -webkit-text-fill-color:#101820!important;
+}
+[role="dialog"][aria-labelledby="chamoNotificationsTitle"] > section .chamo-notify-settings button,
+[role="dialog"][aria-labelledby="chamoNotificationsTitle"] > section .chamo-notify-settings button *{
+  color:#171719!important;
+  -webkit-text-fill-color:#171719!important;
+}
+[role="dialog"][aria-labelledby="chamoNotificationsTitle"] > section > div.chamo-notify-settings{
+  background:#E5EDF5!important;
+  border-color:rgba(247,184,23,.6)!important;
+}
+[role="dialog"][aria-labelledby="chamoNotificationsTitle"] > section > div.chamo-notify-settings button{
+  background:#F7B817!important;
+}
+[role="dialog"][aria-labelledby="chamoNotificationsTitle"] > section > p:last-child{
+  color:#101820!important;
+  -webkit-text-fill-color:#101820!important;
+  background:#E5EDF5!important;
+  border-radius:10px!important;
+  padding:9px!important;
+  margin-top:12px!important;
+}
+</style>
+
+
+<style id="chamo-notifications-black-text-hard-override-20261224">
+/* Contraste aplicado diretamente à Central aberta pelo sino: superfícies claras, texto preto. */
+[role="dialog"][aria-labelledby="chamoNotificationsTitle"] > section{
+ background:linear-gradient(155deg,#EAF1F8,#DCE7F1)!important;
+ color:#101820!important;
+}
+[role="dialog"][aria-labelledby="chamoNotificationsTitle"] > section,
+[role="dialog"][aria-labelledby="chamoNotificationsTitle"] > section :is(p,h1,h2,h3,h4,span,strong,b,small,time){
+ color:#101820!important;
+ -webkit-text-fill-color:#101820!important;
+}
+[role="dialog"][aria-labelledby="chamoNotificationsTitle"] > section > button:not([aria-label="Fechar notificações"]){
+ background:linear-gradient(145deg,#F7FAFD,#E5EDF5)!important;
+ border:1px solid rgba(217,173,66,.65)!important;
+ color:#101820!important;
+ -webkit-text-fill-color:#101820!important;
+}
+[role="dialog"][aria-labelledby="chamoNotificationsTitle"] > section > button :is(span,strong,small,i){
+ color:#101820!important;-webkit-text-fill-color:#101820!important;
+}
+[role="dialog"][aria-labelledby="chamoNotificationsTitle"] > section .chamo-notify-settings{
+ background:#F7FAFD!important;border:1px solid rgba(217,173,66,.65)!important;color:#101820!important;
+}
+[role="dialog"][aria-labelledby="chamoNotificationsTitle"] > section .chamo-notify-settings *{
+ color:#101820!important;-webkit-text-fill-color:#101820!important;
+}
+[role="dialog"][aria-labelledby="chamoNotificationsTitle"] > section .chamo-notify-settings button{
+ background:#F7B817!important;color:#171719!important;-webkit-text-fill-color:#171719!important;
+}
+[role="dialog"][aria-labelledby="chamoNotificationsTitle"] > section button[aria-label="Fechar notificações"]{
+ background:#F7FAFD!important;color:#101820!important;-webkit-text-fill-color:#101820!important;
+}
+[role="dialog"][aria-labelledby="chamoNotificationsTitle"] > section > p:last-child{
+ background:#F7FAFD!important;color:#263746!important;-webkit-text-fill-color:#263746!important;
+ padding:9px!important;border-radius:10px!important;
+}
+</style>
+
+
+<style id="chamo-final-contrast-and-legal-two-lines-20261224">
+/* Cabeçalho da Central: preto puro, sem transparência ou preenchimento claro. */
+#chamoNotificationsEyebrow,
+#chamoNotificationsTitle,
+[role="dialog"] #chamoNotificationsEyebrow,
+[role="dialog"] #chamoNotificationsTitle {
+  color:#000000!important;
+  -webkit-text-fill-color:#000000!important;
+  opacity:1!important;
+  font-weight:900!important;
+  text-shadow:none!important;
+  filter:none!important;
+}
+/* Aviso legal do login: exatamente dois blocos/linhas, com uma única quebra. */
+#authScroll .chamo-legal-note-two-lines {
+  display:flex!important;
+  flex-direction:column!important;
+  align-items:center!important;
+  justify-content:center!important;
+  gap:0!important;
+  width:100%!important;
+  padding:12px 4px 8px!important;
+  margin:0!important;
+  font-size:9.5px!important;
+  line-height:1.35!important;
+  text-align:center!important;
+  white-space:nowrap!important;
+  overflow:visible!important;
+}
+#authScroll .chamo-legal-note-two-lines > span {
+  display:block!important;
+  width:100%!important;
+  white-space:nowrap!important;
+  text-align:center!important;
+}
+#authScroll .chamo-legal-note-two-lines .legal-inline-link {
+  display:inline!important;
+  white-space:nowrap!important;
+  font-size:inherit!important;
+  line-height:inherit!important;
+  margin:0 1px!important;
+}
+</style>
+
+
+<style id="chamo-legal-one-line-wallet-refresh-unified-20261224">
+/* Aviso legal do login em uma única linha, mantendo os dois links clicáveis. */
+#authScroll .chamo-legal-note-one-line{
+ display:block!important;width:100%!important;max-width:100%!important;
+ box-sizing:border-box!important;margin:0!important;padding:10px 2px 8px!important;
+ font-size:clamp(7px,2.15vw,9px)!important;line-height:1.4!important;
+ text-align:center!important;white-space:nowrap!important;
+ overflow:visible!important;word-break:normal!important;
+}
+#authScroll .chamo-legal-note-one-line .legal-inline-link{
+ display:inline!important;padding:0!important;margin:0 1px!important;
+ font:inherit!important;line-height:inherit!important;white-space:nowrap!important;
+}
+/* Os dois controles que atualizam a carteira compartilham a mesma cor e dimensão. */
+.wallet-refresh-control,
+#walletScroll .wallet-refresh-control{
+ display:inline-flex!important;align-items:center!important;justify-content:center!important;
+ flex:0 0 38px!important;width:38px!important;min-width:38px!important;
+ height:38px!important;min-height:38px!important;padding:0!important;
+ border:1px solid #d6a52c!important;border-radius:12px!important;
+ background:linear-gradient(145deg,#ffe69a,#f7b817)!important;
+ color:#302307!important;box-shadow:0 4px 12px rgba(202,145,16,.2)!important;
+}
+.wallet-refresh-control i,
+#walletScroll .wallet-refresh-control i{
+ color:#302307!important;-webkit-text-fill-color:#302307!important;
+}
+.wallet-refresh-control:disabled,
+#walletScroll .wallet-refresh-control:disabled{opacity:.65!important}
+
+/* Centralização definitiva do aviso legal do login */
+.chamo-legal-note.chamo-legal-note-flow{
+ position:relative!important;display:flex!important;
+ width:100%!important;max-width:100%!important;
+ margin-left:auto!important;margin-right:auto!important;
+ padding-left:10px!important;padding-right:10px!important;
+ box-sizing:border-box!important;
+ flex-direction:row!important;flex-wrap:wrap!important;
+ align-items:center!important;justify-content:center!important;
+ text-align:center!important;
+}
+.chamo-legal-note-flow .chamo-legal-prefix{
+ display:block!important;flex:0 0 100%!important;width:100%!important;
+ text-align:center!important;margin:0 auto!important;
+}
+.chamo-legal-note-flow .chamo-legal-link-group{
+ display:flex!important;flex:0 0 100%!important;width:100%!important;
+ flex-wrap:wrap!important;justify-content:center!important;align-items:center!important;
+ text-align:center!important;margin:0 auto!important;
+}
+</style>
+
+<style id="chamo-login-brand-slogan-20261224">
+/* Marca oficial ampliada no login; desenho SVG original preservado. */
+#authScroll > div:first-child{ text-align:center!important; align-items:center!important; }
+#authScroll > div:first-child .logo{ font-size:40px!important; line-height:1.08!important; letter-spacing:-1.9px!important; }
+#authScroll > div:first-child .chamo-brand-symbol{ width:58px!important; height:55px!important; }
+#authScroll > div:first-child .chamo-login-slogan{
+ margin:11px 0 2px!important; padding:0!important; width:100%;
+ color:#F7B817!important; font-family:var(--chamo-font-display)!important;
+ font-size:clamp(17px,4.8vw,20px)!important; font-weight:850!important;
+ line-height:1.25!important; letter-spacing:.1px!important; text-align:center!important;
+ text-shadow:0 2px 12px rgba(247,184,23,.16);
+}
+#authScroll > div:first-child .chamo-login-slogan + p{
+ margin-top:7px!important; color:#C0D8F2!important; text-align:center!important;
+}
+</style>
+
