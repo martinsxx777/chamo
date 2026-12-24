@@ -2542,6 +2542,117 @@ html,body,.app-container{
 .chamo-mode-switch .chamo-mode-option[aria-pressed="false"] *{color:#f4f9fc!important;-webkit-text-fill-color:#f4f9fc!important}
 </style>
 
+
+<style id="chamo-profile-notifications-home-wallet-refinement-20261223">
+/* Refinamento pontual: perfil, avaliações patrocinadas, alertas e contraste da carteira. */
+/* Azul da tela inicial mais profundo, mantendo vidro translúcido em diagonal e dourado. */
+#homeScroll{
+ background:linear-gradient(132deg,rgba(17,61,99,.98) 0%,rgba(27,88,125,.95) 48%,rgba(31,112,116,.92) 100%)!important;
+ color:#f5fbff!important;
+}
+#homeScroll .customer-welcome,
+#homeScroll .customer-map-card,
+#homeScroll .customer-featured-grid>*,
+#homeScroll .customer-service-grid>*{
+ background:linear-gradient(132deg,rgba(16,59,94,.88) 0%,rgba(31,91,127,.82) 55%,rgba(34,111,113,.78) 100%)!important;
+ border:1px solid rgba(194,229,244,.38)!important;
+ box-shadow:0 10px 24px rgba(7,35,57,.2),inset 0 1px 0 rgba(255,255,255,.12)!important;
+ color:#f4fbff!important;
+ backdrop-filter:blur(13px)!important;-webkit-backdrop-filter:blur(13px)!important;
+}
+#homeScroll .customer-featured-grid>* :is(p,span,strong,small){color:#f2faff!important;-webkit-text-fill-color:#f2faff!important}
+#homeScroll .customer-featured-grid .mt-1{
+ display:flex!important;align-items:center!important;justify-content:center!important;
+ gap:4px!important;margin:5px auto 3px!important;padding:0!important;
+ width:100%!important;white-space:normal!important;
+}
+#homeScroll .customer-featured-grid .mt-1>*{
+ display:inline-flex!important;align-items:center!important;justify-content:center!important;
+ flex:0 0 auto!important;width:auto!important;margin:0!important;padding:0!important;
+}
+#homeScroll .customer-featured-grid .mt-1 :is(i,svg){color:#ffd45f!important}
+#homeScroll .customer-featured-grid .mt-1 :is(span,b,strong){color:#f4fbff!important;-webkit-text-fill-color:#f4fbff!important}
+/* Perfil: remove espaçamentos artificiais e centraliza estatísticas e avaliações. */
+#profileScroll{
+ background:linear-gradient(132deg,#174d78 0%,#236b91 50%,#287f83 100%)!important;
+ color:#f4fbff!important;
+}
+#profileScroll :is(h1,h2,h3,h4,p,small,strong,span,label){color:#f3faff!important}
+#profileScroll .flex.flex-col.gap-2-5{
+ display:flex!important;flex-direction:column!important;align-items:center!important;
+ justify-content:flex-start!important;gap:9px!important;width:100%!important;
+}
+#profileScroll .flex.flex-col.gap-2-5>.rounded-xl{
+ width:100%!important;max-width:100%!important;margin:0 auto!important;
+ padding:10px 12px!important;text-align:center!important;
+ background:linear-gradient(132deg,rgba(17,67,103,.82),rgba(38,105,139,.78) 56%,rgba(39,119,119,.74))!important;
+ border:1px solid rgba(197,230,244,.4)!important;border-radius:16px!important;
+ box-shadow:0 7px 18px rgba(7,37,60,.16),inset 0 1px 0 rgba(255,255,255,.12)!important;
+}
+#profileScroll .flex.flex-col.gap-2-5>.rounded-xl>.flex.items-center.justify-between{
+ display:flex!important;align-items:center!important;justify-content:center!important;
+ gap:7px!important;flex-wrap:nowrap!important;margin:0 auto!important;
+}
+#profileScroll .flex.flex-col.gap-2-5>.rounded-xl p{
+ text-align:center!important;margin:5px auto 0!important;line-height:1.45!important;
+}
+#profileScroll .flex.flex-col.gap-2-5>.rounded-xl>p{margin-top:5px!important}
+#profileScroll :is(.grid-cols-2,.grid-cols-3){
+ gap:8px!important;align-items:stretch!important;
+}
+#profileScroll :is(.grid-cols-2,.grid-cols-3)>*{
+ display:flex!important;flex-direction:column!important;align-items:center!important;
+ justify-content:center!important;gap:3px!important;text-align:center!important;
+ min-width:0!important;padding:9px 7px!important;
+ background:linear-gradient(132deg,rgba(17,67,103,.78),rgba(38,105,139,.72) 56%,rgba(39,119,119,.68))!important;
+ border:1px solid rgba(197,230,244,.36)!important;border-radius:14px!important;
+}
+#profileScroll .status-dot{width:13px!important;height:13px!important;min-width:13px!important;min-height:13px!important;border-radius:50%!important}
+/* Central de notificações: cobre o diálogo mesmo se aria-labelledby não estiver presente. */
+[role="dialog"]:has(#chamoNotificationsTitle){
+ background:rgba(3,10,18,.84)!important;backdrop-filter:blur(14px)!important;
+}
+[role="dialog"]:has(#chamoNotificationsTitle)>section,
+[role="dialog"][aria-labelledby="chamoNotificationsTitle"]>section{
+ background:linear-gradient(138deg,#123c60 0%,#185778 52%,#176c70 100%)!important;
+ color:#f5fbff!important;border:1px solid rgba(190,229,244,.5)!important;
+ box-shadow:0 24px 80px rgba(0,0,0,.58),inset 0 1px 0 rgba(255,255,255,.12)!important;
+}
+[role="dialog"]:has(#chamoNotificationsTitle)>section :is(h1,h2,h3,p,span,b,small,strong,label){
+ color:#f5fbff!important;-webkit-text-fill-color:#f5fbff!important;
+}
+[role="dialog"]:has(#chamoNotificationsTitle)>section :is(article,.notification-item,.notification-card,[class*="notification-item"],[class*="notification-card"]){
+ background:linear-gradient(132deg,rgba(13,48,76,.96),rgba(18,65,91,.92))!important;
+ color:#f5fbff!important;border:1px solid rgba(190,229,244,.3)!important;
+}
+[role="dialog"]:has(#chamoNotificationsTitle)>section button:not(.chamo-notify-settings button){
+ background:linear-gradient(132deg,#123d60,#185778)!important;color:#f5fbff!important;
+ border:1px solid rgba(190,229,244,.32)!important;
+}
+[role="dialog"]:has(#chamoNotificationsTitle)>section .chamo-notify-settings{
+ background:linear-gradient(135deg,rgba(255,218,125,.18),rgba(255,255,255,.07))!important;
+ border:1px solid rgba(255,218,125,.55)!important;color:#f5fbff!important;
+}
+[role="dialog"]:has(#chamoNotificationsTitle)>section .chamo-notify-settings button{
+ background:linear-gradient(135deg,#ffe69a,#f7b817)!important;color:#392900!important;
+ -webkit-text-fill-color:#392900!important;border:1px solid #d9ad42!important;
+}
+/* Carteira continua com seus painéis escuros/dourados; apenas tipografia azul mais viva. */
+#walletScroll :is(h1,h2,h3,h4,strong,b,.wallet-balance){
+ color:#8ecaff!important;-webkit-text-fill-color:#8ecaff!important;
+}
+#walletScroll :is(p,label,small,.wallet-muted,.wallet-tx,span){
+ color:#c5e3fa!important;-webkit-text-fill-color:#c5e3fa!important;
+}
+#walletScroll .wallet-hero :is(h1,h2,h3,h4,strong,b,span),
+#walletScroll .wallet-panel :is(h1,h2,h3,h4,strong,b){
+ color:#ffe3a0!important;-webkit-text-fill-color:#ffe3a0!important;
+}
+#walletScroll .wallet-panel p,
+#walletScroll .wallet-panel label,
+#walletScroll .wallet-panel small{color:#c5e3fa!important;-webkit-text-fill-color:#c5e3fa!important}
+</style>
+
 </head>
 <body>
 
