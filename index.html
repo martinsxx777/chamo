@@ -3181,6 +3181,67 @@ html,body{max-width:100%;overflow-x:hidden;background:var(--chamo-noir-bg)!impor
 }
 </style>
 
+
+<style id="chamo-accessibility-and-contractor-priority-20261224">
+/* A tela de foco total é exclusiva de Entregas; as demais abas mantêm o cabeçalho e a navegação. */
+.app-container .screen:not(:has(#walletScroll)) #homeScroll .private-tabs{
+  position:sticky!important;top:0!important;z-index:30!important;
+  background:rgba(14,14,13,.96)!important;
+  -webkit-backdrop-filter:blur(20px) saturate(150%)!important;
+  backdrop-filter:blur(20px) saturate(150%)!important;
+  border-bottom:1px solid rgba(247,184,23,.22)!important;
+}
+.app-container .screen:not(:has(#walletScroll)) #homeScroll .private-tab{
+  color:#F4F1EA!important;background:#232320!important;
+  border:1px solid #51452A!important;font-size:16px!important;
+  font-weight:700!important;min-height:46px!important;
+}
+.app-container .screen:not(:has(#walletScroll)) #homeScroll .private-tab.active{
+  color:#17130A!important;background:linear-gradient(145deg,#FFE18A,#F7B817)!important;
+  border:1px solid #FFE18A!important;box-shadow:0 3px 14px rgba(247,184,23,.24)!important;
+}
+.app-container .screen:not(:has(#walletScroll)) :is(p,li,label,.description,.subtitle,.helper-text,.form-hint){
+  color:#F0EDE5!important;font-size:max(16px,1em)!important;line-height:1.5!important;
+}
+.app-container .screen:not(:has(#walletScroll)) :is(small,.muted,.text-muted,.hint){
+  color:#D0CCC2!important;font-size:max(14px,1em)!important;line-height:1.45!important;
+}
+.app-container .screen:not(:has(#walletScroll)) :is(button,input,textarea,select){
+  font-size:max(16px,1em)!important;
+}
+.app-container .screen:not(:has(#walletScroll)) :is(input,textarea,select){
+  color:#FFFDF7!important;min-height:44px;
+}
+.bottom-nav{
+  display:flex!important;align-items:center!important;
+  background:rgba(18,18,16,.78)!important;
+  -webkit-backdrop-filter:blur(24px) saturate(160%)!important;
+  backdrop-filter:blur(24px) saturate(160%)!important;
+}
+.bottom-nav .nav-item,.bottom-nav .nav-item.active{
+  appearance:none!important;-webkit-appearance:none!important;
+  background:transparent!important;border:0!important;outline:0!important;
+  box-shadow:none!important;border-radius:0!important;
+}
+.bottom-nav .nav-item::before,.bottom-nav .nav-item::after,
+.bottom-nav .nav-item.active::before,.bottom-nav .nav-item.active::after{
+  content:none!important;display:none!important;
+}
+.bottom-nav .nav-item i{
+  width:40px!important;height:40px!important;min-width:40px!important;
+  flex:0 0 40px!important;border-radius:50%!important;
+  clip-path:circle(50%)!important;overflow:hidden!important;
+  background:rgba(255,255,255,.07)!important;
+  border:1px solid rgba(255,255,255,.10)!important;
+  box-shadow:none!important;
+}
+.bottom-nav .nav-item.active i{
+  background:linear-gradient(145deg,#FFE18A,#F7B817)!important;
+  color:#17130A!important;border:1px solid #FFE18A!important;
+  box-shadow:0 0 0 3px rgba(247,184,23,.15)!important;
+}
+</style>
+
 </head>
 <body>
 
@@ -4921,7 +4982,7 @@ function renderHomeContratanteTab() {
     scrollArea.insertAdjacentHTML('beforeend', newTabs + newContent);
     centerActivePrivateTab();
     // Qualquer aba do contratante abre no topo, sem deixar o conteúdo preso abaixo do cabeçalho e dos slides.
-    setContractorDeliveryFocusMode(true);
+    setContractorDeliveryFocusMode(state.contratanteTab === 'entregas');
     scrollArea.scrollTo({top:0,behavior:'smooth'});
     setTimeout(() => { initAutocomplete(); if (state.contratanteTab === 'entregas') initCustomerDeliveryMap(); }, 100);
 }
