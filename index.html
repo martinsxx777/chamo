@@ -2929,6 +2929,30 @@ html,body,.app-container{
 .screen .nearby-map-frame.is-expanded{
   background:#0B1728!important;
 }
+/* Mapa compacto do profissional: neutraliza os antigos fundos azul-claros de Entregas. */
+#homeScroll .nearby-map-frame,
+#homeScroll .nearby-map-frame.is-expanded{
+  background:linear-gradient(145deg,#142B45 0%,#0B1728 100%)!important;
+  border:1px solid rgba(247,184,23,.58)!important;
+  color:#EAF1FA!important;
+}
+#homeScroll .nearby-map-frame-head{
+  background:transparent!important;
+  color:#F7D783!important;
+  -webkit-text-fill-color:#F7D783!important;
+}
+#homeScroll .nearby-map-frame #nearbyMarketplaceMap,
+#homeScroll .nearby-map-frame #nearbyMarketplaceMap.leaflet-container{
+  background:#0B1728!important;
+  border:1px solid rgba(247,184,23,.32)!important;
+}
+#homeScroll .nearby-map-expand{
+  background:#382B16!important;color:#FFE2A0!important;
+  -webkit-text-fill-color:#FFE2A0!important;border-color:rgba(247,184,23,.7)!important;
+}
+#homeScroll .nearby-map-frame-head :is(span,i){color:#F7D783!important;-webkit-text-fill-color:#F7D783!important}
+.delivery-gps-shortcut{display:grid;gap:3px}
+.delivery-gps-shortcut .wallet-action{min-height:44px}
 </style>
 </head>
 <body>
@@ -3790,14 +3814,15 @@ function renderCustomerDeliveries() {
           <input id="deliveryPickupAddress" class="delivery-field" placeholder="Rua, número, bairro e cidade" />
           <label class="delivery-muted block mt-3">Endereço de destino</label>
           <input id="deliveryDestinationAddress" class="delivery-field" placeholder="Rua, número, bairro e cidade" />
+          <div class="delivery-gps-shortcut mt-2">
+            <button class="wallet-action primary" style="width:100%" type="button" onclick="setDeliveryPickupGps()"><i class="fas fa-location-crosshairs"></i> Usar meu GPS na coleta</button>
+            <p class="delivery-muted mt-1">Preenche o endereço de coleta com sua localização atual.</p>
+          </div>
           <label class="delivery-muted block mt-3">Nome de quem entrega</label><input id="deliverySenderName" class="delivery-field" maxlength="120" placeholder="Nome completo do remetente" />
           <label class="delivery-muted block mt-3">Telefone de quem entrega</label><input id="deliverySenderPhone" class="delivery-field" type="tel" maxlength="30" placeholder="(00) 00000-0000" />
           <label class="delivery-muted block mt-3">Nome de quem recebe</label><input id="deliveryRecipientName" class="delivery-field" maxlength="120" placeholder="Nome completo do destinatário" />
           <label class="delivery-muted block mt-3">Telefone de quem recebe</label><input id="deliveryRecipientPhone" class="delivery-field" type="tel" maxlength="30" placeholder="(00) 00000-0000" />
           <label class="delivery-muted block mt-3">Instruções de entrega</label><input id="deliveryHandoff" class="delivery-field" maxlength="300" placeholder="Entregar em mãos, portaria, recepção..." />
-          <div class="flex gap-2 mt-3">
-            <button class="wallet-action primary" style="flex:1" onclick="setDeliveryPickupGps()"><i class="fas fa-location-crosshairs"></i> Usar meu GPS na coleta</button>
-          </div>
           <p class="delivery-muted mt-3 mb-2">Toque no mapa primeiro no ponto de coleta e depois no destino.</p>
           <div id="customerDeliveryMap" class="chamo-map"></div>
           <label class="delivery-muted block mt-3">Tipo de encomenda</label>
