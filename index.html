@@ -3356,6 +3356,7 @@ async function loadChamôCloudUser(authUser) {
         companyVerified: profile?.company_verified === true,
         vehicleType: profile?.vehicle_type || '',
         vehicleModel: profile?.vehicle_model || '',
+        avatar_url: profile?.avatar_url || '',
         vehiclePlate: profile?.vehicle_plate || '',
         deliveryVerification: {status:'not_submitted'},
         faceVerified: false,
@@ -4301,6 +4302,7 @@ function renderFreelancerMapTab() {
 function renderFreelancerDeliveries() {
     const v=state.user?.deliveryVerification||{status:'not_submitted'};
     const bike=state.user?.vehicleType==='bike';
+    const vehicleChoice=state.deliveryVehicleChoice||(bike?'bike':'motorized');
     const approved=v.status==='approved' && v.vehicle_type===state.user?.vehicleType;
     const canReceive=bike||approved;
     if(canReceive) setTimeout(()=>loadDeliveryMarketplace(),150);
@@ -4313,12 +4315,16 @@ function renderFreelancerDeliveries() {
             <i class="fas fa-box" style="color:var(--yellow);font-size:22px"></i>
           </div>
           <div class="delivery-card">
-            <strong style="color:#fff">Etapa 1 · Escolha como vai entregar</strong>
-            <p class="delivery-muted mt-1">Bicicleta: liberação imediata, sem CNH, placa ou documentos do veículo.</p>
-            <button class="wallet-action ${bike?'secondary':'primary'} mt-2" style="width:100%" onclick="activateBikeDeliveries()">${bike?'Bicicleta selecionada':'Ativar entregas de bicicleta'}</button>
-            <p class="delivery-muted mt-2">Moto, carro, utilitário, van e outro veículo motorizado: exige cadastro completo e aprovação documental antes de aparecerem entregas disponíveis.</p>
+            <strong style="color:#fff">Etapa 1 · Escolha sua modalidade de veículo</strong>
+            <label class="delivery-muted block mt-2" for="deliveryWorkVehicleChoice">Quero trabalhar com</label>
+            <select id="deliveryWorkVehicleChoice" class="delivery-field" onchange="selectDeliveryWorkVehicle(this.value)">
+              <option value="bike" ${vehicleChoice==='bike'?'selected':''}>Bicicleta · liberação imediata</option>
+              <option value="motorized" ${vehicleChoice==='motorized'?'selected':''}>Veículo motorizado · exige aprovação</option>
+            </select>
+            ${vehicleChoice==='bike'?'<p class="delivery-muted mt-2">Bicicleta: liberação imediata, sem CNH, placa ou documentos do veículo.</p>':'<p class="delivery-muted mt-2">Cadastre moto, carro, utilitário, van ou outro veículo motorizado. A bicicleta continua disponível se já estiver ativada.</p>'}
+            ${vehicleChoice==='bike'?'<button class="wallet-action '+(bike?'secondary':'primary')+' mt-2" style="width:100%" onclick="activateBikeDeliveries()">'+(bike?'Bicicleta selecionada':'Ativar entregas de bicicleta')+'</button>':''}
           </div>
-          ${!bike? `
+          ${vehicleChoice==='motorized'? `
           <div class="delivery-card mt-3">
             <div class="flex items-center justify-between gap-2"><strong style="color:#fff">Etapa 2 · Documentação do veículo motorizado</strong><span class="badge ${v.status==='approved'?'badge-green':v.status==='rejected'?'badge-red':'badge-yellow'}">${statusText[v.status]||'Não enviado'}</span></div>
             ${v.status==='pending'?'<p class="delivery-muted mt-2">Recebemos seus documentos. Enquanto a equipe analisa, você continua podendo trabalhar nas outras modalidades, mas não pode aceitar entregas motorizadas.</p>':''}
@@ -4361,6 +4367,11 @@ function renderFreelancerDeliveries() {
         </section>
       </div>`;
 }
+window.selectDeliveryWorkVehicle=function(value){
+ if(!['bike','motorized'].includes(value))return;
+ state.deliveryVehicleChoice=value;
+ renderHomeFreelancerTab();
+};
 window.activateBikeDeliveries=async function(){
  try{
   const {error}=await servimaisSupabase.rpc('set_professional_vehicle',{p_vehicle_type:'bike',p_vehicle_model:'Bicicleta',p_vehicle_plate:''});
@@ -4757,10 +4768,18 @@ function renderFreelancerPerfil() {
     return `
         <div class="px-5 pt-3 pb-4">
             <div class="flex items-center gap-3-5 mb-5">
-                ${avatarHtml(user.email || 'user', 62, true)}
-                <div>
+                <div class="avatar avatar-ring" id="accountAvatarPreview" style="width:62px;height:62px;display:grid;place-items:center;border:2px solid #F7B817;background:#242428;color:#F7B817;font-size:22px;font-weight:900;overflow:hidden;">
+                  ${user.avatar_url?'<img src="'+esc(user.avatar_url)+'" alt="Foto de perfil" style="width:100%;height:100%;object-fit:cover;">':esc((user.name||'U').trim().charAt(0).toUpperCase())}
+                </div>
+                <div style="min-width:0;flex:1">
                     <p class="text-white font-bold text-16">${esc(user.name)}</p>
                     <p class="text-white-50 text-12">${esc(user.email)}</p>
+                    <div class="flex flex-wrap gap-2 mt-2">
+                      <label class="wallet-action secondary" for="accountAvatarPhoto" style="display:inline-flex;align-items:center;justify-content:center;cursor:pointer;padding:8px 11px;font-size:11px;"><i class="fas fa-camera"></i> Escolher foto</label>
+                      <input id="accountAvatarPhoto" type="file" accept="image/jpeg,image/png,image/webp" style="display:none" onchange="previewAccountAvatar(this)">
+                      <button type="button" class="wallet-action primary" style="padding:8px 11px;font-size:11px;" onclick="uploadAccountAvatar()"><i class="fas fa-upload"></i> Enviar foto</button>
+                    </div>
+                    <p class="text-white-50 text-10 mt-1">JPG, PNG ou WebP · até 10 MB.</p>
                     ${user.companyName ? `<p class="text-white-60 text-11 mt-1">${esc(user.companyName)}</p>` : ''}
                     <div class="flex items-center gap-2 mt-1-5">
                         <span class="badge badge-green"><i class="fas fa-shield-alt"></i> Verificado</span>
@@ -5460,7 +5479,29 @@ window.closeSupportScreen=async function(){if(state.supportChannel){await servim
 // CONTA
 // ============================================================
 
-function renderContaScreen() {
+
+window.previewAccountAvatar=function(input){
+ const file=input?.files?.[0];if(!file)return;
+ if(file.size>10*1024*1024){alert('A foto deve ter até 10 MB.');input.value='';return;}
+ if(!['image/jpeg','image/png','image/webp'].includes(file.type)){alert('Use uma imagem JPG, PNG ou WebP.');input.value='';return;}
+ const reader=new FileReader();reader.onload=()=>{const p=document.getElementById('accountAvatarPreview');if(p)p.innerHTML='<img src="'+String(reader.result).replace(/"/g,'&quot;')+'" alt="Prévia da foto de perfil" style="width:100%;height:100%;object-fit:cover;">';};reader.readAsDataURL(file);
+};
+window.uploadAccountAvatar=async function(){
+ const input=document.getElementById('accountAvatarPhoto'),file=input?.files?.[0];
+ if(!SERVIMAIS_CLOUD_ENABLED||!state.user?.id){alert('Entre na sua conta para enviar a foto.');return;}
+ if(!file){alert('Escolha uma foto antes de enviar.');return;}
+ if(file.size>10*1024*1024||!['image/jpeg','image/png','image/webp'].includes(file.type)){alert('Use JPG, PNG ou WebP de até 10 MB.');return;}
+ const button=document.querySelector('button[onclick="uploadAccountAvatar()"]');if(button){button.disabled=true;button.textContent='Enviando...';}
+ try{
+  const ext=file.type==='image/png'?'png':file.type==='image/webp'?'webp':'jpg',path=state.user.id+'/profile/avatar-'+Date.now()+'.'+ext;
+  const {error:upErr}=await servimaisSupabase.storage.from('chamo-feed').upload(path,file,{contentType:file.type,upsert:true});if(upErr)throw upErr;
+  const url=servimaisSupabase.storage.from('chamo-feed').getPublicUrl(path).data.publicUrl;
+  const {error:dbErr}=await servimaisSupabase.from('profiles').update({avatar_url:url}).eq('id',state.user.id);if(dbErr)throw dbErr;
+  state.user.avatar_url=url;alert('Foto de perfil atualizada com sucesso.');render();
+ }catch(e){alert('Não foi possível enviar a foto: '+(e.message||'erro inesperado'));}
+ finally{if(button){button.disabled=false;button.innerHTML='<i class="fas fa-upload"></i> Enviar foto';}}
+};
+\nfunction renderContaScreen() {
     const user = state.user;
     const receivedReviews = [
         { author: "Ana Paula", stars: 5, text: "Cliente muito educado e organizado." },
@@ -6420,7 +6461,6 @@ function renderFeedScreen() {
  html+='<textarea id="feedPostText" maxlength="3000" placeholder="Conte como foi seu serviço, mostre o antes e depois…"></textarea><div class="feed-reward-note"><b>⭐ Recompensas do Feed</b><span>+2 estrelas por publicação · +1 ponto pela foto do antes · +1 ponto pela foto do depois.</span><span>Quem comenta ganha +1 ponto e quem recebe o comentário também ganha +1. Quem reage ganha +1 ponto e quem recebe a reação também ganha +1.</span></div><div class="feed-upload-grid">';
  html+='<label class="feed-upload-tile"><i class="fas fa-image"></i><b>Foto do antes</b><small>Como estava</small><input id="feedBeforePhoto" type="file" accept="image/jpeg,image/png,image/webp"></label>';
  html+='<label class="feed-upload-tile"><i class="fas fa-wand-magic-sparkles"></i><b>Foto do depois</b><small>Resultado final</small><input id="feedAfterPhoto" type="file" accept="image/jpeg,image/png,image/webp"></label></div>';
- html+='<div class="feed-profile-row"><label for="feedAvatarPhoto"><i class="fas fa-camera"></i> '+(avatar?'Atualizar foto de perfil':'Adicionar foto de perfil')+'</label><input id="feedAvatarPhoto" type="file" accept="image/jpeg,image/png,image/webp"></div>';
  html+='<button class="btn-yellow feed-publish-btn" onclick="publishChamôPost()"><i class="fas fa-paper-plane"></i> Publicar no Feed</button><p class="feed-muted">Cada foto vale +1 ponto. Para receber os pontos das duas fotos, envie a foto do antes e a do depois. JPG, PNG ou WebP · até 10 MB cada.</p></section>';
  html+=state.feedLoading?'<p class="feed-muted" style="text-align:center;padding:18px">Carregando publicações…</p>':posts.length?posts.map(renderFeedPost).join(''):'<p class="feed-muted" style="text-align:center;padding:24px">Ainda não há publicações. Seja a primeira pessoa a mostrar um trabalho!</p>';
  return html+'</div>';
@@ -6447,13 +6487,12 @@ window.shareFeedPost=async function(id){
 };
 window.publishChamôPost=async function(){
  const field=document.getElementById('feedPostText'),content=(field?.value||'').trim();
- const beforeFile=document.getElementById('feedBeforePhoto')?.files?.[0],afterFile=document.getElementById('feedAfterPhoto')?.files?.[0],avatarFile=document.getElementById('feedAvatarPhoto')?.files?.[0];
+ const beforeFile=document.getElementById('feedBeforePhoto')?.files?.[0],afterFile=document.getElementById('feedAfterPhoto')?.files?.[0];
  if(!content&&!beforeFile&&!afterFile){alert('Escreva uma mensagem ou adicione fotos do antes/depois.');return;}
  if(!SERVIMAIS_CLOUD_ENABLED||!state.user?.id){alert('Entre na sua conta para publicar no Feed.');return;}
  const upload=async(file,path)=>{if(!file)return null;if(file.size>10*1024*1024)throw new Error('Cada imagem deve ter até 10 MB.');if(!/^image\/(jpeg|png|webp)$/.test(file.type))throw new Error('Use JPG, PNG ou WebP.');const up=await servimaisSupabase.storage.from('chamo-feed').upload(path,file,{contentType:file.type,upsert:true});if(up.error)throw up.error;return path;};
  try{
-  const uid=state.user.id,stamp=Date.now();let avatarUrl=state.user.avatar_url||null;
-  if(avatarFile){const path=await upload(avatarFile,uid+'/avatar-'+stamp+'.'+(avatarFile.type.split('/')[1]||'jpg'));avatarUrl=feedPublicUrl(path);const up=await servimaisSupabase.from('profiles').update({avatar_url:avatarUrl}).eq('id',uid);if(up.error)throw up.error;state.user.avatar_url=avatarUrl;}
+  const uid=state.user.id,stamp=Date.now();
   const beforePath=await upload(beforeFile,uid+'/'+stamp+'-before.'+(beforeFile?.type.split('/')[1]||'jpg'));
   const afterPath=await upload(afterFile,uid+'/'+stamp+'-after.'+(afterFile?.type.split('/')[1]||'jpg'));
   const post=await servimaisSupabase.from('chamo_feed_posts').insert({author_id:uid,content:content||'Confira o resultado deste trabalho!',before_photo_path:beforePath,after_photo_path:afterPath,visibility:'public',status:'published'});
@@ -7607,3 +7646,9 @@ body .screen .chamo-tracking-map{
 }
 </style>
 
+
+<style id="chamo-deliveries-vehicle-profile-upload-20261224">
+#homeScroll #deliveryWorkVehicleChoice{background:#fff!important;color:#101820!important;-webkit-text-fill-color:#101820!important;border:1px solid #9fc8dc!important}
+#contaScroll #accountAvatarPreview{flex:0 0 62px}
+#contaScroll .wallet-action{border-radius:10px}
+</style>
