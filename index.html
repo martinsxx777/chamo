@@ -4785,12 +4785,6 @@ function renderFreelancerPerfil() {
                 <div style="min-width:0;flex:1">
                     <p class="text-white font-bold text-16">${esc(user.name)}</p>
                     <p class="text-white-50 text-12 chamo-account-email-confirmed">${esc(user.email)}</p>
-                    <div class="flex flex-wrap gap-2 mt-2">
-                        <label class="wallet-action secondary" for="accountAvatarPhoto" style="display:inline-flex;align-items:center;justify-content:center;cursor:pointer;padding:8px 11px;font-size:11px;"><i class="fas fa-camera"></i> Escolher foto</label>
-                        <input id="accountAvatarPhoto" type="file" accept="image/jpeg,image/png,image/webp" style="display:none" onchange="previewAccountAvatar(this)">
-                        <button type="button" class="wallet-action primary" style="padding:8px 11px;font-size:11px;" onclick="uploadAccountAvatar()"><i class="fas fa-upload"></i> Enviar foto</button>
-                    </div>
-                    <p class="text-white-50 text-10 mt-1">Sua foto ficará visível no Feed e nos pedidos aceitos. JPG, PNG ou WebP · até 10 MB.</p>
                     ${user.companyName ? `<p class="text-white-60 text-11 mt-1">${esc(user.companyName)}</p>` : ''}
                     <div class="flex items-center gap-2 mt-1-5">
                         <span class="badge badge-green"><i class="fas fa-shield-alt"></i> Verificado</span>
@@ -5530,6 +5524,12 @@ function renderContaScreen() {
                 <div>
                     <p class="text-white font-bold text-16">${esc(user.name)}</p>
                     <p class="text-white-50 text-12 chamo-account-email-confirmed">${esc(user.email)}</p>
+                    <div class="flex flex-wrap gap-2 mt-2">
+                        <label class="wallet-action secondary" for="accountAvatarPhoto" style="display:inline-flex;align-items:center;justify-content:center;cursor:pointer;padding:8px 11px;font-size:11px;"><i class="fas fa-camera"></i> Escolher foto</label>
+                        <input id="accountAvatarPhoto" type="file" accept="image/jpeg,image/png,image/webp" style="display:none" onchange="previewAccountAvatar(this)">
+                        <button type="button" class="wallet-action primary" style="padding:8px 11px;font-size:11px;" onclick="uploadAccountAvatar()"><i class="fas fa-upload"></i> Enviar foto</button>
+                    </div>
+                    <p class="text-white-50 text-10 mt-1">Sua foto ficará visível no Feed e nos pedidos aceitos. JPG, PNG ou WebP · até 10 MB.</p>
                     ${user.companyName ? `<p class="text-white-60 text-11 mt-1">${esc(user.companyName)}</p>` : ''}
                     <div class="flex items-center gap-2 mt-1-5">
                         ${user.faceVerified ? `<span class="flex items-center gap-1 text-10 px-2 py-0-5 rounded-full" style="background:rgba(62,207,110,0.15);color:#3ECF6E;"><i class="fas fa-shield-alt" style="font-size:10px;"></i> Rosto verificado</span>` : ''}
