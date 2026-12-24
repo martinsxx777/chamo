@@ -2653,6 +2653,46 @@ html,body,.app-container{
 #walletScroll .wallet-panel small{color:#c5e3fa!important;-webkit-text-fill-color:#c5e3fa!important}
 </style>
 
+
+<style id="chamo-readable-wallet-notifications-rating-fix-20261223">
+/* Carteira: manter os painéis escuros/dourados, mas garantir leitura de todos os textos. */
+#walletScroll{color:#f4f8fc!important}
+#walletScroll :is(h1,h2,h3,h4,h5,p,span,strong,b,small,label,li,dt,dd,div,legend,figcaption){
+ color:#e8f3fb!important;-webkit-text-fill-color:#e8f3fb!important;
+}
+#walletScroll :is(h1,h2,h3,h4,h5,strong,b,.wallet-balance){color:#a9d9ff!important;-webkit-text-fill-color:#a9d9ff!important}
+#walletScroll .wallet-hero :is(h1,h2,h3,h4,h5,strong,b,span,.wallet-balance),
+#walletScroll .wallet-panel :is(h1,h2,h3,h4,h5,strong,b){color:#ffe3a0!important;-webkit-text-fill-color:#ffe3a0!important}
+#walletScroll :is(input,textarea,select){
+ background:#101923!important;color:#f5f9fc!important;-webkit-text-fill-color:#f5f9fc!important;
+ border-color:rgba(247,184,23,.55)!important;
+}
+#walletScroll :is(input,textarea,select)::placeholder{color:#c5d5e2!important;-webkit-text-fill-color:#c5d5e2!important;opacity:1!important}
+#walletScroll :is(.wallet-muted,.wallet-tx,p,label,small){color:#d8e9f5!important;-webkit-text-fill-color:#d8e9f5!important}
+#walletScroll :is(i,svg){color:#ffd45f!important}
+/* Notificações: texto claro em todos os níveis, inclusive conteúdo interno dos cartões. */
+[role="dialog"]:has(#chamoNotificationsTitle)>section,
+[role="dialog"][aria-labelledby="chamoNotificationsTitle"]>section{color:#f7fbff!important}
+[role="dialog"]:has(#chamoNotificationsTitle)>section *:not(button):not(button *){
+ color:#f1f7fc!important;-webkit-text-fill-color:#f1f7fc!important;
+}
+[role="dialog"]:has(#chamoNotificationsTitle)>section :is(h1,h2,h3,h4,strong,b){color:#fff!important;-webkit-text-fill-color:#fff!important}
+[role="dialog"]:has(#chamoNotificationsTitle)>section :is(small,time,.muted,.text-muted){color:#d6e5f0!important;-webkit-text-fill-color:#d6e5f0!important}
+[role="dialog"]:has(#chamoNotificationsTitle)>section .chamo-notify-settings button{
+ color:#382700!important;-webkit-text-fill-color:#382700!important;
+}
+/* Nota e quantidade de avaliações são uma única sequência indivisível. */
+.chamo-rating-inline{
+ display:inline-flex!important;flex-flow:row nowrap!important;align-items:center!important;
+ justify-content:center!important;gap:4px!important;width:max-content!important;
+ max-width:100%!important;min-width:max-content!important;white-space:nowrap!important;
+ flex-wrap:nowrap!important;overflow:visible!important;word-break:normal!important;
+ overflow-wrap:normal!important;
+}
+.chamo-rating-inline>*{display:inline-block!important;flex:0 0 auto!important;white-space:nowrap!important;word-break:keep-all!important;overflow-wrap:normal!important}
+.chamo-rating-count{white-space:nowrap!important;letter-spacing:normal!important}
+#homeScroll .customer-featured-grid .chamo-rating-inline{margin:5px auto 3px!important}
+</style>
 </head>
 <body>
 
@@ -3116,11 +3156,11 @@ function avatarHtml(seed, size = 48, ring = false) {
 }
 
 function starRow(rating, count) {
-    let html = `<div class="flex items-center gap-1 text-12-5 text-white-80">
-        <i class="fas fa-star" style="color:#2878F0;font-size:12px;"></i>
-        <span class="font-semibold text-white">${rating}</span>`;
+    let html = `<div class="chamo-rating-inline flex items-center gap-1 text-12-5 text-white-80">
+        <i class="fas fa-star" aria-hidden="true" style="color:#ffd45f;font-size:12px;flex:0 0 auto;"></i>
+        <span class="chamo-rating-value font-semibold text-white">${rating}</span>`;
     if (count !== undefined) {
-        html += `<span class="text-white-50">(${count})</span>`;
+        html += `<span class="chamo-rating-count text-white-50">(${count})</span>`;
     }
     html += `</div>`;
     return html;
