@@ -977,17 +977,6 @@ input, textarea, select { border-radius:14px!important; }
 .chamo-brand-hero { margin:0 18px 18px; overflow:hidden; border-radius:22px; border:1px solid rgba(247,184,23,.25); box-shadow:0 12px 32px rgba(0,0,0,.26); }
 .chamo-brand-hero img { display:block; width:100%; height:auto; aspect-ratio:3/2; object-fit:cover; }
 .chamo-brand-poster-fallback{aspect-ratio:3/2;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;background:radial-gradient(ellipse at 50% 35%,rgba(247,184,23,.23),transparent 58%),linear-gradient(135deg,#262117,#111114 70%);color:#fff}.chamo-poster-mark{font-size:64px;font-weight:950;line-height:1;color:#F7B817;text-shadow:0 0 25px rgba(247,184,23,.2)}.chamo-poster-mark span{font-size:35px;margin-left:-8px}.chamo-brand-poster-fallback strong{font-size:28px;letter-spacing:-1px}.chamo-brand-poster-fallback small{font-size:9px;letter-spacing:3px;color:#bcb6a5}
-/* Animação de assinatura Chamô: a palavra dança e se transforma no monograma C + casa. */
-.chamo-brand-poster-fallback{position:relative;isolation:isolate}
-.chamo-brand-poster-fallback .chamo-brand-animation{display:flex;min-height:112px;align-items:center;justify-content:center;position:relative}
-.chamo-brand-poster-fallback .chamo-intro-word{font-family:var(--chamo-font-display);font-size:clamp(42px,12vw,64px);font-weight:950;letter-spacing:-3px;color:#F7B817;text-shadow:0 0 25px rgba(247,184,23,.22);animation:chamo-word-dance 2.35s cubic-bezier(.2,.75,.25,1) both}
-.chamo-brand-poster-fallback .chamo-final-mark{position:absolute;display:flex;align-items:center;justify-content:center;gap:0;font-size:76px;font-weight:950;line-height:1;letter-spacing:-8px;color:#F7B817;opacity:0;transform:scale(.45) rotate(-12deg);animation:chamo-mark-arrive .8s cubic-bezier(.16,1,.3,1) 2.25s forwards;text-shadow:0 0 28px rgba(247,184,23,.24)}
-.chamo-brand-poster-fallback .chamo-final-mark .chamo-house{display:inline-block;font-size:43px;line-height:1;margin-left:0;letter-spacing:0;transform:translate(-2px,-17px) rotate(-8deg);transform-origin:50% 70%;animation:chamo-house-settle .55s ease-out 2.9s both}
-.chamo-brand-poster-fallback .chamo-brand-subtitle{font-size:9px;letter-spacing:3px;color:#bcb6a5}
-@keyframes chamo-word-dance{0%{opacity:0;transform:translateY(18px) scale(.72) rotate(-8deg)}12%{opacity:1;transform:translateY(-8px) scale(1.08) rotate(6deg)}25%{transform:translateY(4px) scale(.98) rotate(-5deg)}38%{transform:translateY(-7px) scale(1.04) rotate(4deg)}51%{transform:translateY(3px) scale(1) rotate(-3deg)}64%{transform:translateY(-5px) scale(1.03) rotate(3deg)}78%{opacity:1;transform:translateY(0) scale(1) rotate(0)}100%{opacity:0;transform:translateY(-12px) scale(.72) rotate(10deg)}}
-@keyframes chamo-mark-arrive{0%{opacity:0;transform:scale(.45) rotate(-12deg)}70%{opacity:1;transform:scale(1.12) rotate(3deg)}100%{opacity:1;transform:scale(1) rotate(0)}}
-@keyframes chamo-house-settle{0%{transform:translate(-2px,-28px) rotate(-22deg) scale(.6)}70%{transform:translate(-2px,-14px) rotate(5deg) scale(1.12)}100%{transform:translate(-2px,-17px) rotate(0) scale(1)}}
-@media(prefers-reduced-motion:reduce){.chamo-brand-poster-fallback .chamo-intro-word{display:none;animation:none}.chamo-brand-poster-fallback .chamo-final-mark{position:relative;opacity:1;transform:none;animation:none}.chamo-brand-poster-fallback .chamo-final-mark .chamo-house{animation:none;transform:translate(-2px,-17px)}}
 
 @media (prefers-reduced-motion: reduce) { *,*::before,*::after { animation-duration:.01ms!important; animation-iteration-count:1!important; scroll-behavior:auto!important; transition-duration:.01ms!important; } #chamo-splash { display:flex!important; } }
 .logo.chamo-logo-visible,.logo.chamo-logo-visible span { color:#F7B817!important; }
@@ -1359,6 +1348,17 @@ button:focus-visible,input:focus-visible,textarea:focus-visible {
 }
 @media(prefers-reduced-motion:reduce) {
 }
+
+
+/* Animação complementar e independente no banner da página inicial; não interfere no splash/logo original. */
+.chamo-brand-poster-fallback{position:relative}
+.chamo-independent-animation{height:44px;width:min(220px,78%);margin-top:7px;position:relative;display:flex;align-items:center;justify-content:center;overflow:hidden;border:1px solid rgba(247,184,23,.22);border-radius:999px;background:rgba(5,8,13,.28)}
+.chamo-independent-word{position:absolute;font:900 21px var(--chamo-font-display);letter-spacing:-1px;color:#F7B817;animation:chamo-independent-dance 3.2s ease-in-out infinite}
+.chamo-independent-symbol{position:absolute;display:flex;align-items:center;justify-content:center;font:950 31px var(--chamo-font-display);letter-spacing:-4px;color:#F7B817;opacity:0;transform:scale(.5) rotate(-10deg);animation:chamo-independent-transform 3.2s ease-in-out infinite}
+.chamo-independent-symbol span{font-size:19px;letter-spacing:0;margin-left:-1px;transform:translateY(-7px)}
+@keyframes chamo-independent-dance{0%,8%{opacity:0;transform:translateY(12px) rotate(-9deg) scale(.75)}15%{opacity:1;transform:translateY(-5px) rotate(8deg) scale(1.08)}23%{transform:translateY(3px) rotate(-7deg) scale(.98)}31%{transform:translateY(-4px) rotate(6deg) scale(1.03)}39%{transform:translateY(0) rotate(0) scale(1)}53%,100%{opacity:0;transform:translateY(-9px) scale(.7)}}
+@keyframes chamo-independent-transform{0%,42%{opacity:0;transform:scale(.5) rotate(-10deg)}53%{opacity:1;transform:scale(1.14) rotate(4deg)}62%,92%{opacity:1;transform:scale(1) rotate(0)}100%{opacity:0;transform:scale(.7) rotate(8deg)}}
+@media(prefers-reduced-motion:reduce){.chamo-independent-word{display:none;animation:none}.chamo-independent-symbol{position:relative;opacity:1;transform:none;animation:none}}
 
 /* A marca Chamô mantém o martelinho infinito na abertura, no login e no cabeçalho da tela inicial, inclusive com redução de movimento do sistema. */
 .chamo-hammer,.chamo-logo-hammer {
@@ -3229,7 +3229,7 @@ function renderHomeContratante() {
         ${renderTopBar("openAppMenu()", "showNotifications()")}
         ${renderLocationBarWithButton(state.address)}
         <div class="scroll-area pb-3" id="homeScroll">
-            <div class="chamo-brand-hero chamo-brand-poster-fallback" role="img" aria-label="Chamô Fast Services — a palavra Chamô dança e se transforma no símbolo C com uma casinha"><div class="chamo-brand-animation" aria-hidden="true"><span class="chamo-intro-word">Chamô</span><span class="chamo-final-mark">C<span class="chamo-house">⌂</span></span></div><strong>Chamô</strong><small class="chamo-brand-subtitle">FAST SERVICES</small></div>
+            <div class="chamo-brand-hero chamo-brand-poster-fallback" role="group" aria-label="Chamô Fast Services"><div class="chamo-poster-mark" aria-hidden="true">C<span>⌂</span></div><strong>Chamô</strong><small>FAST SERVICES</small><div class="chamo-independent-animation" role="img" aria-label="Animação independente: Chamô dança e se transforma no símbolo C com uma casinha"><span class="chamo-independent-word" aria-hidden="true">Chamô</span><span class="chamo-independent-symbol" aria-hidden="true">C<span>⌂</span></span></div></div>
             ${renderSlides()}
             ${renderContratanteTabs()}
             ${renderContratanteTabContent()}
