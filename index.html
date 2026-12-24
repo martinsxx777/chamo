@@ -3031,6 +3031,94 @@ html,body{max-width:100%;overflow-x:hidden;background:var(--chamo-noir-bg)!impor
 }
 </style>
 
+
+<style id="chamo-ios-nav-and-contractor-hero-20261224">
+/* Barra inferior em vidro escuro suave, inspirada no iOS. */
+.bottom-nav{
+  position:relative!important;
+  background:rgba(24,24,22,.78)!important;
+  -webkit-backdrop-filter:blur(22px) saturate(145%)!important;
+  backdrop-filter:blur(22px) saturate(145%)!important;
+  border-top:1px solid rgba(255,255,255,.12)!important;
+  box-shadow:0 -8px 28px rgba(0,0,0,.22)!important;
+  padding:8px 5px max(8px,env(safe-area-inset-bottom))!important;
+}
+.bottom-nav .nav-item{color:rgba(244,241,234,.72)!important}
+.bottom-nav .nav-item i{
+  width:38px!important;height:34px!important;flex:0 0 34px!important;
+  display:flex!important;align-items:center!important;justify-content:center!important;
+  border-radius:50%!important;
+  background:rgba(255,255,255,.055)!important;
+  border:1px solid rgba(255,255,255,.08)!important;
+  color:rgba(244,241,234,.76)!important;
+  box-shadow:inset 0 1px 2px rgba(255,255,255,.06)!important;
+  line-height:1!important;
+}
+.bottom-nav .nav-item.active{color:#FFD86A!important}
+.bottom-nav .nav-item.active i{
+  width:38px!important;height:34px!important;flex:0 0 34px!important;
+  border-radius:50%!important;
+  background:linear-gradient(145deg,#FFE18A,#F7B817)!important;
+  border:1px solid rgba(255,225,138,.9)!important;
+  color:#17130A!important;
+  box-shadow:0 0 0 4px rgba(247,184,23,.13),0 4px 12px rgba(247,184,23,.2)!important;
+}
+.bottom-nav .nav-item span{color:inherit!important}
+
+/* Contratar: destacar o bloco de marca sem tocar na animação ou nos desenhos. */
+#homeScroll .chamo-brand-hero{
+  min-height:124px!important;
+  margin:10px 16px 12px!important;
+  padding:18px 12px 14px!important;
+  display:flex!important;flex-direction:column!important;
+  align-items:center!important;justify-content:center!important;
+  border-radius:20px!important;
+  border:1px solid rgba(247,184,23,.42)!important;
+  background:
+    radial-gradient(ellipse at 50% 42%,rgba(247,184,23,.34),transparent 66%),
+    linear-gradient(135deg,#302719 0%,#171613 62%,#111110 100%)!important;
+  box-shadow:0 10px 30px rgba(0,0,0,.32),inset 0 1px 0 rgba(255,226,150,.10)!important;
+}
+#homeScroll .chamo-brand-hero>small{
+  color:#F4D58A!important;
+  opacity:1!important;
+  letter-spacing:2.4px!important;
+  font-weight:700!important;
+  text-shadow:0 1px 8px rgba(247,184,23,.18)!important;
+}
+
+/* Slide logo abaixo: menos alto e mais compacto, mantendo conteúdo e navegação. */
+#homeScroll .chamo-home-slides{
+  margin-top:0!important;
+  margin-bottom:12px!important;
+  border-radius:16px!important;
+  overflow:hidden!important;
+}
+#homeScroll .chamo-home-slides .slide-item{
+  min-height:108px!important;
+  height:108px!important;
+  padding:11px 42px!important;
+  justify-content:center!important;
+  gap:3px!important;
+}
+#homeScroll .chamo-home-slides .slide-item i{
+  font-size:30px!important;
+  margin-bottom:4px!important;
+}
+#homeScroll .chamo-home-slides .slide-item h3{
+  font-size:17px!important;
+  line-height:1.15!important;
+  margin:0 0 3px!important;
+}
+#homeScroll .chamo-home-slides .slide-item p{
+  font-size:12px!important;
+  line-height:1.3!important;
+  margin:0!important;
+}
+#homeScroll .chamo-home-slides .slide-dots{padding:6px 0!important}
+#homeScroll .chamo-home-slides .slide-btn{width:28px!important;height:28px!important}
+</style>
+
 </head>
 <body>
 
