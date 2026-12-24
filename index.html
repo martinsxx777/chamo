@@ -5484,7 +5484,7 @@ window.previewAccountAvatar=function(input){
  const file=input?.files?.[0];if(!file)return;
  if(file.size>10*1024*1024){alert('A foto deve ter até 10 MB.');input.value='';return;}
  if(!['image/jpeg','image/png','image/webp'].includes(file.type)){alert('Use uma imagem JPG, PNG ou WebP.');input.value='';return;}
- const reader=new FileReader();reader.onload=()=>{const p=document.getElementById('accountAvatarPreview');if(p)p.innerHTML='<img src="'+String(reader.result).replace(/"/g,'&quot;')+'" alt="Prévia da foto de perfil" style="width:100%;height:100%;object-fit:cover;">';};reader.readAsDataURL(file);
+ const reader=new FileReader();reader.onload=()=>{const p=document.getElementById('accountAvatarPreview');if(p)p.innerHTML='<img src="'+String(reader.result)+'" alt="Prévia da foto de perfil" style="width:100%;height:100%;object-fit:cover;">';};reader.readAsDataURL(file);
 };
 window.uploadAccountAvatar=async function(){
  const input=document.getElementById('accountAvatarPhoto'),file=input?.files?.[0];
@@ -5501,7 +5501,8 @@ window.uploadAccountAvatar=async function(){
  }catch(e){alert('Não foi possível enviar a foto: '+(e.message||'erro inesperado'));}
  finally{if(button){button.disabled=false;button.innerHTML='<i class="fas fa-upload"></i> Enviar foto';}}
 };
-\nfunction renderContaScreen() {
+
+function renderContaScreen() {
     const user = state.user;
     const receivedReviews = [
         { author: "Ana Paula", stars: 5, text: "Cliente muito educado e organizado." },
