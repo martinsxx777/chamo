@@ -1552,6 +1552,45 @@ input::placeholder,textarea::placeholder { font-size:14px; }
 }
 </style>
 
+
+<style id="chamo-contractor-deliveries-dark-fix">
+/* Aba Contratar > Entregas: remover superfícies claras e manter contraste azul-marinho. */
+#homeScroll:has(.customer-deliveries-page),
+#homeScroll:has(.customer-deliveries-page) .tab-content,
+#homeScroll:has(.customer-deliveries-page) .customer-deliveries-page {
+  background: linear-gradient(180deg,#0A1728 0%,#07111F 58%,#091525 100%) !important;
+}
+.customer-deliveries-page > .wallet-panel {
+  background: linear-gradient(145deg,#14243A 0%,#0D1A2B 100%) !important;
+  border: 1px solid rgba(247,184,23,.38) !important;
+  color: #EAF2FF !important;
+  box-shadow: 0 12px 30px rgba(0,0,0,.28) !important;
+}
+.customer-deliveries-page .delivery-field,
+.customer-deliveries-page input,
+.customer-deliveries-page select,
+.customer-deliveries-page textarea {
+  background: #0A1627 !important;
+  color: #F4F7FC !important;
+  border: 1px solid rgba(247,184,23,.38) !important;
+  color-scheme: dark;
+}
+.customer-deliveries-page .delivery-field::placeholder,
+.customer-deliveries-page input::placeholder,
+.customer-deliveries-page textarea::placeholder {
+  color: #91A4BE !important;
+  opacity: 1 !important;
+}
+.customer-deliveries-page label,
+.customer-deliveries-page .delivery-muted {
+  color: #B7C7DC !important;
+}
+.customer-deliveries-page option {
+  background: #0D1A2B !important;
+  color: #F4F7FC !important;
+}
+</style>
+
 </head>
 <body>
 
@@ -2356,7 +2395,7 @@ window.ensureCustomerDeliveryDraftListeners=function(){
 function renderCustomerDeliveries() {
     setTimeout(() => { restoreCustomerDeliveryDraft(); ensureCustomerDeliveryDraftListeners(); initCustomerDeliveryMap(); }, 120);
     return `
-      <div class="px-5 pt-3 pb-5">
+      <div class="px-5 pt-3 pb-5 customer-deliveries-page">
         <section class="wallet-panel">
           <h3 style="color:#fff;font-weight:800;font-size:17px">Solicitar uma entrega</h3>
           <p id="deliveryDraftStatus" class="delivery-muted mt-2" role="status">As informações serão salvas automaticamente enquanto você preenche.</p>
