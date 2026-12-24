@@ -4773,7 +4773,7 @@ function renderFreelancerPerfil() {
                 </div>
                 <div style="min-width:0;flex:1">
                     <p class="text-white font-bold text-16">${esc(user.name)}</p>
-                    <p class="text-white-50 text-12">${esc(user.email)}</p>
+                    <p class="text-white-50 text-12 chamo-account-email-confirmed">${esc(user.email)}</p>
                     <div class="flex flex-wrap gap-2 mt-2">
                       <label class="wallet-action secondary" for="accountAvatarPhoto" style="display:inline-flex;align-items:center;justify-content:center;cursor:pointer;padding:8px 11px;font-size:11px;"><i class="fas fa-camera"></i> Escolher foto</label>
                       <input id="accountAvatarPhoto" type="file" accept="image/jpeg,image/png,image/webp" style="display:none" onchange="previewAccountAvatar(this)">
@@ -5515,7 +5515,7 @@ function renderContaScreen() {
         ${renderScreenHeader("Conta", null, `<button onclick="logout()" style="background:none;border:none;cursor:pointer;color:rgba(255,255,255,0.7);font-size:19px;"><i class="fas fa-sign-out-alt"></i></button>`)}
         <div class="scroll-area px-5 pb-4" id="contaScroll">
             <div class="flex items-center gap-3-5 mb-5">
-                ${avatarHtml(user.email || 'user', 62, true)}
+                ${<div class="avatar avatar-ring chamo-account-avatar" id="accountAvatarPreview" style="width:62px;height:62px;flex:0 0 62px;display:grid;place-items:center;overflow:hidden;border:2px solid #F7B817;background:#242428;color:#F7B817;font-size:22px;font-weight:900;border-radius:50%;">${user.avatar_url?'<img src="'+esc(user.avatar_url)+'" alt="Foto de perfil" style="display:block;width:100%;height:100%;object-fit:cover;border-radius:50%;">':esc((user.name||'U').trim().charAt(0).toUpperCase())}</div>}
                 <div>
                     <p class="text-white font-bold text-16">${esc(user.name)}</p>
                     <p class="text-white-50 text-12">${esc(user.email)}</p>
@@ -7757,5 +7757,33 @@ body .screen .chamo-tracking-map{
   #contaScroll .grid-cols-2>div{padding:10px!important}
   #contaScroll .grid-cols-2 p:first-child{font-size:12px!important}
   #contaScroll .flex.rounded-full.p-1.border.mb-3-5 button{font-size:11px!important}
+}
+</style>
+
+<style id="chamo-account-avatar-wallet-email-finish-20261224">
+#contaScroll .chamo-account-avatar,#contaScroll #accountAvatarPreview{
+ width:62px!important;height:62px!important;min-width:62px!important;min-height:62px!important;
+ flex:0 0 62px!important;border-radius:50%!important;aspect-ratio:1/1!important;
+ overflow:hidden!important;clip-path:circle(50%)!important;
+}
+#contaScroll .chamo-account-avatar img,#contaScroll #accountAvatarPreview img{
+ display:block!important;width:100%!important;height:100%!important;min-width:100%!important;min-height:100%!important;
+ object-fit:cover!important;border-radius:50%!important;aspect-ratio:1/1!important;
+}
+#contaScroll>button.wallet-panel strong,#contaScroll>button.wallet-panel small{
+ color:#F7C84E!important;-webkit-text-fill-color:#F7C84E!important;
+ -webkit-text-stroke:.55px #090909!important;paint-order:stroke fill!important;
+ text-shadow:0 1px 1px #000,0 0 2px #000!important;
+}
+#contaScroll .chamo-account-email-confirmed{
+ display:inline-flex!important;align-items:center!important;gap:6px!important;
+ max-width:100%!important;width:fit-content!important;margin-top:5px!important;padding:5px 9px!important;
+ border:1px solid rgba(62,207,110,.42)!important;border-radius:8px!important;background:#101713!important;
+ color:#C8D8CC!important;-webkit-text-fill-color:#C8D8CC!important;font-size:11px!important;line-height:1.35!important;
+ overflow-wrap:anywhere!important;
+}
+#contaScroll .chamo-account-email-confirmed:after{
+ content:"✓";display:inline-grid;place-items:center;flex:0 0 15px;width:15px;height:15px;border-radius:50%;
+ background:#1D6B3B;color:#E9FFF0!important;-webkit-text-fill-color:#E9FFF0!important;font-size:10px;font-weight:900;
 }
 </style>
