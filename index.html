@@ -1942,6 +1942,8 @@ async function loadChamôCloudRequests() {
 
 async function bootstrapChamo() {
     restoreAppData();
+    // Mostra imediatamente a tela local; a restauração da sessão na nuvem continua em segundo plano.
+    render();
     if (SERVIMAIS_CLOUD_ENABLED) {
         try {
             const { data: { session }, error } = await servimaisSupabase.auth.getSession();
@@ -5497,10 +5499,13 @@ function stopSlideTimer() {
 document.addEventListener('visibilitychange', () => document.hidden ? stopSlideTimer() : startSlideTimer());
 startSlideTimer();
 
-// A animação de abertura termina quando o app já estiver pronto.
-// Mantém a animação original por pelo menos 2,6 s, sem temporizador de 6/7 s
-// e sem forçar logout, resetar estado ou substituir uma sessão restaurada.
+// A abertura mantém a animação original e tem limite de segurança.
+// Se a conexão/restauração da nuvem demorar, o app local continua acessível.
 const chamoSplashStartedAt = performance.now();
+window.setTimeout(() => {
+    const splash = document.getElementById('chamo-splash');
+    if (splash) splash.classList.add('is-gone');
+}, 6000);
 bootstrapChamo().finally(() => {
     const elapsed = performance.now() - chamoSplashStartedAt;
     const remainingAnimation = Math.max(0, 2600 - elapsed);
