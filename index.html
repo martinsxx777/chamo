@@ -2752,6 +2752,134 @@ html,body,.app-container{
 }
 #homeScroll .delivery-field::placeholder,
 #pedidosScroll .delivery-field::placeholder{color:#526b7a!important;-webkit-text-fill-color:#526b7a!important;opacity:1!important}
+
+/* ==========================================================
+   CHAMÔ — NOIR ÂMBAR | atualização exclusivamente visual
+   Logo, lettering, C, martelinho e animações originais intocados.
+   Carteira preservada no padrão dourado aprovado.
+   ========================================================== */
+:root {
+  --chamo-noir-bg: #0E0E0D;
+  --chamo-noir-card: #1A1A18;
+  --chamo-noir-card-2: #232320;
+  --chamo-noir-border: #2E2E2A;
+  --chamo-noir-text: #F4F1EA;
+  --chamo-noir-muted: #9A9890;
+  --chamo-noir-amber: #F7B817;
+  --chamo-noir-amber-light: #FFD86A;
+  --chamo-noir-on-amber: #111111;
+}
+html, body {
+  background: var(--chamo-noir-bg) !important;
+  color: var(--chamo-noir-text);
+  font-family: 'Poppins', sans-serif;
+}
+.app-container {
+  background: var(--chamo-noir-bg) !important;
+  color: var(--chamo-noir-text);
+  font-family: 'Poppins', sans-serif;
+}
+.app-container :is(.screen, .screen-content, .scroll-area, .page-content, .content-area) {
+  background-color: var(--chamo-noir-bg);
+  color: var(--chamo-noir-text);
+  min-width: 0;
+}
+.app-container :is(h1, h2, h3, .screen-title, .page-title, .section-title, .screen-header-title) {
+  font-family: 'Anton', sans-serif !important;
+  font-weight: 400 !important;
+  text-transform: uppercase;
+  color: var(--chamo-noir-text);
+}
+.app-container :is(p, span, label, small, li, input, textarea, select, button, a) {
+  font-family: 'Poppins', sans-serif;
+}
+.app-container :is(.card, .service-card, .order-card, .message-card, .feed-post, .feed-compose, .menu-link, .profile-card, .modal-content, .modal-card, .notification-card, .notification-item, .request-card, .chat-bubble) {
+  background-color: var(--chamo-noir-card) !important;
+  border-color: var(--chamo-noir-border) !important;
+  color: var(--chamo-noir-text);
+  border-radius: 18px;
+  box-shadow: 0 8px 22px rgba(0,0,0,.16);
+}
+.app-container :is(.card-secondary, .secondary-card, .dropdown-menu, .popover, .sheet, .dialog-panel) {
+  background-color: var(--chamo-noir-card-2) !important;
+  border-color: var(--chamo-noir-border) !important;
+  color: var(--chamo-noir-text);
+}
+.app-container :is(.text-muted, .text-secondary, .subtitle, .helper-text, .feed-muted, .wallet-muted) {
+  color: var(--chamo-noir-muted);
+}
+.app-container :is(.btn-yellow, .btn-primary, .button-primary, .tab-button.active, .private-tab.active, .nav-item.active, .filter-tab.active, .bottom-nav .active) {
+  background: var(--chamo-noir-amber) !important;
+  color: var(--chamo-noir-on-amber) !important;
+  border-color: var(--chamo-noir-amber) !important;
+}
+.app-container :is(.btn-yellow, .btn-primary, .button-primary) {
+  border-radius: 17px;
+  box-shadow: 0 6px 16px rgba(247,184,23,.12);
+}
+.app-container :is(.tab-button, .private-tab, .nav-item, .filter-tab) {
+  border-radius: 14px;
+}
+.app-container :is(input:not([type="checkbox"]):not([type="radio"]), textarea, select, .input-dark, .input-no-render, .form-control) {
+  background: var(--chamo-noir-card) !important;
+  color: var(--chamo-noir-text) !important;
+  border: 1px solid var(--chamo-noir-border) !important;
+  border-radius: 14px;
+}
+.app-container :is(input, textarea, select, .input-dark, .input-no-render):focus {
+  border-color: var(--chamo-noir-amber) !important;
+  outline: 1px solid var(--chamo-noir-amber) !important;
+  box-shadow: 0 0 0 2px rgba(247,184,23,.14) !important;
+}
+.app-container :is(input, textarea)::placeholder {
+  color: var(--chamo-noir-muted) !important;
+  opacity: 1;
+}
+.app-container :is(hr, .divider, .border, [class*="border-"]) {
+  border-color: var(--chamo-noir-border);
+}
+/* Neutraliza utilitários azuis em componentes da interface; não altera mapas/imagens. */
+.app-container :is(.bg-blue-50, .bg-blue-100, .bg-blue-200, .bg-blue-500, .bg-blue-600, .bg-indigo-50, .bg-indigo-100, .bg-indigo-500, .bg-indigo-600) {
+  background: var(--chamo-noir-card-2) !important;
+}
+.app-container :is(.text-blue-300, .text-blue-400, .text-blue-500, .text-blue-600, .text-indigo-300, .text-indigo-400, .text-indigo-500, .text-indigo-600, .link-blue) {
+  color: var(--chamo-noir-amber) !important;
+}
+.app-container :is(.border-blue-300, .border-blue-400, .border-blue-500, .border-blue-600, .border-indigo-300, .border-indigo-400, .border-indigo-500, .border-indigo-600) {
+  border-color: var(--chamo-noir-border) !important;
+}
+/* Abertura: muda somente o fundo. Nenhum elemento interno ou animação é tocado. */
+#chamo-splash {
+  background: radial-gradient(ellipse at 50% 45%, rgba(247,184,23,.10) 0%, #0E0E0D 48%, #050505 100%) !important;
+}
+/* Carteira: mantém a identidade dourada aprovada, sem aplicar o tema global. */
+.app-container .wallet-hero,
+.app-container .wallet-panel,
+.app-container .wallet-action,
+.app-container .wallet-action.primary,
+.app-container .wallet-coin,
+.app-container .wallet-reward,
+.app-container .wallet-reward button,
+.app-container .wallet-tx-icon,
+.app-container .wallet-input,
+.app-container .wallet-pix-box,
+.app-container .wallet-refresh {
+  border-color: rgba(247,184,23,.34) !important;
+}
+.app-container .wallet-action { color: #FFDC7A !important; }
+.app-container .wallet-action.primary { background: #F7B817 !important; color: #17140B !important; }
+.app-container .wallet-reward button { color: #FFDC7A !important; }
+.app-container .wallet-tx-icon { color: #F7BD2C !important; }
+.app-container :is(.wallet-hero, .wallet-panel, .wallet-action, .wallet-reward, .wallet-coin, .wallet-balance, .wallet-muted, .wallet-input, .wallet-pix-box, .wallet-refresh) {
+  font-family: 'Poppins', sans-serif !important;
+}
+@media (max-width: 390px) {
+  html, body { width: 100%; max-width: 100%; overflow-x: hidden; }
+  .app-container { width: 100% !important; max-width: 100% !important; min-width: 0; }
+  .app-container :is(.screen, .scroll-area, .card, .service-card, .order-card, .message-card) { min-width: 0; max-width: 100%; }
+  .app-container img, .app-container video, .app-container canvas { max-width: 100%; }
+}
+
 </style>
 </head>
 <body>
