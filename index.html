@@ -2199,6 +2199,46 @@ html,body,.app-container{
 }
 </style>
 
+
+<style id="chamo-featured-visibility-layout">
+/* Cards de profissionais: composição centralizada, sem alterar ordem nem dados do cadastro. */
+.customer-featured-grid{
+ display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;
+ gap:12px!important;align-items:stretch!important;
+}
+.customer-featured-grid>*{
+ display:flex!important;flex-direction:column!important;align-items:center!important;
+ justify-content:flex-start!important;text-align:center!important;
+ min-width:0!important;padding:15px 10px!important;
+ background:linear-gradient(135deg,rgba(255,255,255,.94),rgba(220,244,255,.88) 58%,rgba(216,246,239,.88))!important;
+ border:1px solid rgba(82,160,192,.4)!important;
+ border-radius:18px!important;box-shadow:0 8px 20px rgba(47,112,144,.11)!important;
+}
+.customer-featured-grid>* .relative{
+ margin:0 auto!important;width:64px!important;height:64px!important;
+}
+.customer-featured-grid>* .relative img,
+.customer-featured-grid>* .relative .avatar{
+ width:64px!important;height:64px!important;border-radius:50%!important;
+ object-fit:cover!important;
+}
+.customer-featured-grid>* p,
+.customer-featured-grid>* .mt-1{
+ width:100%!important;text-align:center!important;
+ overflow-wrap:anywhere!important;
+}
+.customer-featured-grid>* .status-dot{right:2px!important;bottom:2px!important}
+.customer-featured-grid>* :is(.text-white,.text-white-50,.text-white-60){
+ color:#315b63!important;
+}
+.customer-featured-grid>* .star-row,
+.customer-featured-grid>* [class*="star"]{justify-content:center!important}
+@media(max-width:360px){
+ .customer-featured-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important}
+ .customer-featured-grid>*{padding:12px 7px!important}
+}
+</style>
+
 </head>
 <body>
 
@@ -2398,9 +2438,6 @@ let state = {
     nearbyRequests: [],
     payoutDestination: {},
     payoutHistory: [],
-    adminPayouts: [],
-    adminBalances: [],
-    adminPayoutsLoading: false,
     professionalWalletSummary: null,
     professionalWalletLoading: false,
     professionalWalletLoaded: false,
@@ -2486,16 +2523,13 @@ async function loadChamôCloudUser(authUser) {
     state.mode = (roles.contratante || roles.empresa) ? 'contratar' : 'trabalhar';
     state.screen = 'home';
     render();
-    const [vehicleResult, adminResult, requestsResult] = await Promise.allSettled([
+    const [vehicleResult, requestsResult] = await Promise.allSettled([
         servimaisSupabase.rpc('get_my_delivery_vehicle_verification'),
-        servimaisSupabase.rpc('chamo_is_admin'),
         loadChamôCloudRequests()
     ]);
     if (vehicleResult.status === 'fulfilled' && !vehicleResult.value.error && vehicleResult.value.data) {
         state.user.deliveryVerification = vehicleResult.value.data;
     }
-    state.user.isAdmin = adminResult.status === 'fulfilled' &&
-        !adminResult.value.error && adminResult.value.data === true;
     if (requestsResult.status === 'rejected') throw requestsResult.reason;
 }
 
@@ -2602,7 +2636,7 @@ async function bootstrapChamo() {
                     companyVerified: false,
                     vehicleType: '', vehicleModel: '', vehiclePlate: '',
                     deliveryVerification: { status: 'not_submitted' },
-                    faceVerified: false, docVerified: false, isAdmin: false
+                    faceVerified: false, docVerified: false
                 };
                 state.mode = 'contratar';
                 state.screen = 'home';
@@ -5063,8 +5097,6 @@ function renderChamoScreenOnce() {
         if (state.mode === 'trabalhar') { state.freelancerTab = 'mapa'; content = renderHomeFreelancer(); }
         else { state.screen = 'home'; content = renderHomeContratante(); }
 
-    } else if (screen === 'admin-payouts' && state.user?.isAdmin) {
-        content = renderAdminPayoutsScreen();
     } else if (screen === 'category') {
         content = renderCategoryScreen();
     } else if (screen === 'more') {
@@ -5403,7 +5435,7 @@ function renderAppMenu() {
     <button class="menu-link" onclick="goToScreen('favoritos')"><span class="menu-icon"><i class="fas fa-heart"></i></span><span class="menu-copy"><strong>Meus favoritos</strong><small>Profissionais salvos</small></span><i class="fas fa-chevron-right menu-chevron"></i></button>
     <button class="menu-link" onclick="goToScreen('support')"><span class="menu-icon"><i class="fas fa-headset"></i></span><span class="menu-copy"><strong>Ajuda e suporte</strong><small>Converse com a equipe do Chamô</small></span><i class="fas fa-chevron-right menu-chevron"></i></button>
    </div></section>
-   ${state.user?.isAdmin?'<section class="menu-section"><h4>Administração</h4><div class="menu-list"><button class="menu-link" onclick="goToScreen(\'admin-payouts\')"><span class="menu-icon"><i class="fas fa-clipboard-check"></i></span><span class="menu-copy"><strong>Análise de documentos de entregadores</strong><small>Validar CNH, CRLV e regularidade do veículo</small></span><i class="fas fa-chevron-right menu-chevron"></i></button></div></section>':''}
+   
    <section class="menu-section"><h4>Informações e regras</h4><div class="menu-list">
     <button class="menu-link" onclick="openLegal('company_policies')"><span class="menu-icon"><i class="fas fa-building"></i></span><span class="menu-copy"><strong>Políticas do aplicativo e da empresa</strong><small>Diretrizes de uso e convivência</small></span><i class="fas fa-chevron-right menu-chevron"></i></button>
     <button class="menu-link" onclick="openLegal('terms_of_use')"><span class="menu-icon"><i class="fas fa-file-contract"></i></span><span class="menu-copy"><strong>Termos de Uso</strong><small>Condições para utilizar a plataforma</small></span><i class="fas fa-chevron-right menu-chevron"></i></button>
@@ -5491,136 +5523,6 @@ window.loadNearbyMarketplace=async function(forceGps=false){
   }else if(!window.L){const note=document.getElementById('nearbyMapStatus');if(note)note.textContent='O componente do mapa não carregou. Atualize a página e tente novamente.';}
  }
 };
-function renderAdminPayoutsScreen(){
- const rows=state.adminPayouts||[];
- const balances=state.adminBalances||[];
- return `
-  ${renderScreenHeader('Painel administrativo · repasses',"goToScreen('menu')")}
-  <div class="scroll-area px-5 pb-5">
-   <section class="wallet-panel">
-    <h3 style="color:#fff;font-size:17px;font-weight:800">Repasses manuais aos profissionais</h3>
-    <p class="delivery-muted mt-1">Confira a chave Pix ou os dados bancários cadastrados. Faça a transferência pela sua conta e só depois registre o comprovante no Chamô.</p>
-    <button class="wallet-action primary mt-3" style="width:100%" onclick="loadAdminPayouts()"><i class="fas fa-rotate"></i> Atualizar painel</button>
-   </section>
-   <section class="wallet-panel mt-3">
-    <h3 style="color:#fff;font-size:16px;font-weight:800">Solicitações aguardando pagamento</h3>
-    ${rows.length?rows.map(r=>`
-     <article class="delivery-card mt-3">
-      <div class="flex justify-between"><strong style="color:#fff">${esc(r.professional_name||'Profissional')}</strong><span class="delivery-muted">${r.payout_type==='manual_anticipation'?'Antecipação':'Repasse normal'}</span></div>
-      <div class="flex justify-between mt-2"><span class="delivery-muted">Bruto</span><strong style="color:#fff">${walletMoney(r.gross_cents)}</strong></div>
-      <div class="flex justify-between mt-1"><span class="delivery-muted">Taxa</span><strong style="color:#fff">${walletMoney(r.fee_cents)}</strong></div>
-      <div class="flex justify-between mt-1"><span class="delivery-muted">Transferir</span><strong style="color:#3ecf86;font-size:18px">${walletMoney(r.net_cents)}</strong></div>
-      <p class="delivery-muted mt-2">Titular: ${esc(r.account_holder_name||'—')} · CPF/CNPJ ${esc(r.holder_document||'—')}</p>
-      ${r.pix_key?'<p class="delivery-muted mt-2"><strong style="color:#fff">Pix ('+esc(r.pix_key_type||'chave')+'):</strong> '+esc(r.pix_key)+'</p>':''}
-      ${r.account_number?'<p class="delivery-muted mt-2"><strong style="color:#fff">Banco:</strong> '+esc(r.bank_name||'')+' ('+esc(r.bank_code||'')+') · Agência '+esc(r.agency||'')+'-'+esc(r.agency_digit||'')+' · Conta '+esc(r.account_number||'')+'-'+esc(r.account_digit||'')+' · '+esc(r.account_type||'')+'</p>':''}
-      <label class="delivery-muted block mt-3">Identificador / comprovante da transferência</label><input class="delivery-field" id="manualPayoutRef-${r.request_id}" placeholder="ID Pix, NSU ou referência bancária" />
-      <label class="delivery-muted block mt-2">Observação</label><input class="delivery-field" id="manualPayoutNote-${r.request_id}" placeholder="Opcional" />
-      <button class="wallet-action primary mt-3" style="width:100%" onclick="markManualPayoutPaid('${r.request_id}')"><i class="fas fa-check-circle"></i> Confirmar transferência realizada</button>
-     </article>`).join(''):'<p class="delivery-muted mt-2">Nenhuma solicitação pendente.</p>'}
-   </section>
-   <section class="wallet-panel mt-3">
-    <h3 style="color:#fff;font-size:16px;font-weight:800">Validação de veículos para entregas</h3>
-    <p class="delivery-muted mt-1">Confira identidade, CNH, CRLV e certidão de regularidade do Detran antes de liberar entregas motorizadas.</p>
-    ${(state.adminDeliveryVerifications||[]).length?(state.adminDeliveryVerifications||[]).map(v=>`
-      <article class="delivery-card mt-3">
-       <div class="flex justify-between gap-2"><strong style="color:#fff">${esc(v.full_name)}</strong><span class="badge badge-yellow">Aguardando análise</span></div>
-       <p class="delivery-muted mt-1">CPF: ${esc(v.cpf)} · CNH: ${esc(v.cnh_number)}</p>
-       <p class="delivery-muted mt-1">Veículo: ${esc(v.vehicle_type)} · ${esc(v.vehicle_model)} · Placa ${esc(v.vehicle_plate)}</p>
-       <div class="flex flex-wrap gap-2 mt-3">
-        <a class="wallet-action secondary" href="${v.identity_url||'#'}" target="_blank" rel="noopener">Identidade</a>
-        <a class="wallet-action secondary" href="${v.cnh_url||'#'}" target="_blank" rel="noopener">CNH</a>
-        <a class="wallet-action secondary" href="${v.crlv_url||'#'}" target="_blank" rel="noopener">CRLV</a>
-        <a class="wallet-action secondary" href="${v.regularity_url||'#'}" target="_blank" rel="noopener">Certidão Detran</a>
-       </div>
-       <label class="delivery-muted block mt-3">Observação / motivo de reprovação</label><textarea id="vehicleReviewNote-${v.id}" class="delivery-field" rows="2" maxlength="1000" placeholder="Registre o resultado da conferência"></textarea>
-       <div class="grid-cols-2 gap-2 mt-3">
-        <button class="wallet-action primary" onclick="adminReviewDeliveryVehicle('${v.id}','approved')"><i class="fas fa-check"></i> Aprovar</button>
-        <button class="wallet-action secondary" onclick="adminReviewDeliveryVehicle('${v.id}','rejected')"><i class="fas fa-times"></i> Reprovar</button>
-       </div>
-      </article>`).join(''):'<p class="delivery-muted mt-2">Nenhum cadastro aguardando análise.</p>'}
-   </section>
-   <section class="wallet-panel mt-3">
-    <h3 style="color:#fff;font-size:16px;font-weight:800">Saldos de todos os profissionais</h3>
-    <p class="delivery-muted mt-1">Você também pode realizar o repasse diretamente por aqui, sem aguardar uma solicitação do profissional.</p>
-    ${balances.length?balances.map(r=>`
-     <article class="delivery-card mt-3">
-      <strong style="color:#fff">${esc(r.professional_name||'Profissional')}</strong>
-      <div class="flex justify-between mt-2"><span class="delivery-muted">Disponível</span><strong style="color:#3ecf86">${walletMoney(r.available_cents)}</strong></div>
-      <div class="flex justify-between mt-1"><span class="delivery-muted">A liberar (7 dias)</span><strong style="color:#fff">${walletMoney(r.held_cents)}</strong></div>
-      <div class="flex justify-between mt-1"><span class="delivery-muted">Reservado</span><strong style="color:#fff">${walletMoney(r.reserved_cents)}</strong></div>
-      <p class="delivery-muted mt-2">Titular: ${esc(r.account_holder_name||'Dados de recebimento não cadastrados')} · CPF/CNPJ ${esc(r.holder_document||'—')}</p>
-      ${r.pix_key?'<p class="delivery-muted mt-2"><strong style="color:#fff">Pix ('+esc(r.pix_key_type||'chave')+'):</strong> '+esc(r.pix_key)+'</p>':''}
-      ${r.account_number?'<p class="delivery-muted mt-2"><strong style="color:#fff">Banco:</strong> '+esc(r.bank_name||'')+' ('+esc(r.bank_code||'')+') · Agência '+esc(r.agency||'')+'-'+esc(r.agency_digit||'')+' · Conta '+esc(r.account_number||'')+'-'+esc(r.account_digit||'')+' · '+esc(r.account_type||'')+'</p>':''}
-      ${!r.pix_key&&!r.account_number?'<p class="delivery-muted mt-2">O profissional precisa cadastrar os dados de recebimento.</p>':''}
-      <label class="delivery-muted block mt-3">Valor bruto a transferir (R$)</label><input class="delivery-field" id="adminAmount-${r.professional_id}" type="number" min="1" step="0.01" max="${(Number(r.available_cents||0)+Number(r.held_cents||0))/100}" placeholder="Ex.: 250,00" />
-      <label class="flex items-center gap-2 mt-2" style="color:#ddd;font-size:12px"><input type="checkbox" id="adminAnticipate-${r.professional_id}" /> Incluir saldo ainda no prazo de 7 dias (antecipação)</label>
-      <label class="delivery-muted block mt-2">Comprovante / referência</label><input class="delivery-field" id="adminReference-${r.professional_id}" placeholder="ID Pix ou referência bancária" />
-      <label class="delivery-muted block mt-2">Observação</label><input class="delivery-field" id="adminNote-${r.professional_id}" placeholder="Opcional" />
-      <button class="wallet-action primary mt-3" style="width:100%" onclick="adminRecordProfessionalPayout('${r.professional_id}')"><i class="fas fa-money-bill-transfer"></i> Registrar pagamento manual</button>
-     </article>`).join(''):'<p class="delivery-muted mt-2">Ainda não há recebíveis de profissionais no sistema.</p>'}
-   </section>
-  </div>`;
-}
-window.loadAdminPayouts=async function(){
- if(!SERVIMAIS_CLOUD_ENABLED||!state.user?.isAdmin)return;
- state.adminPayoutsLoading=true;
- try{
-  const [pending,balances,vehicles]=await Promise.all([
-   servimaisSupabase.rpc('admin_list_manual_payouts'),
-   servimaisSupabase.rpc('admin_list_professional_balances'),
-   servimaisSupabase.rpc('admin_list_delivery_vehicle_verifications',{p_status:'pending'})
-  ]);
-  if(pending.error)throw pending.error;if(balances.error)throw balances.error;if(vehicles.error)throw vehicles.error;
-  state.adminPayouts=Array.isArray(pending.data)?pending.data:[];
-  state.adminBalances=Array.isArray(balances.data)?balances.data:[];
-  const verifications=Array.isArray(vehicles.data)?vehicles.data:[];
-  state.adminDeliveryVerifications=await Promise.all(verifications.map(async v=>{
-   const paths=[['identity_url',v.identity_document_path],['cnh_url',v.cnh_document_path],['crlv_url',v.crlv_document_path],['regularity_url',v.regularity_document_path]];
-   const urls={};
-   for(const [key,path] of paths){const {data}=await servimaisSupabase.storage.from('chamo-identity').createSignedUrl(path,300);urls[key]=data?.signedUrl||'';}
-   return {...v,...urls};
-  }));
- }catch(e){console.error('Painel de repasses:',e);alert(e.message||'Não foi possível carregar os repasses.');}
- finally{state.adminPayoutsLoading=false;if(state.screen==='admin-payouts')render();}
-};
-window.adminReviewDeliveryVehicle=async function(id,decision){
- const note=document.getElementById('vehicleReviewNote-'+id)?.value?.trim()||'';
- const action=decision==='approved'?'aprovar':'reprovar';
- if(decision==='rejected'&&!note){alert('Informe o motivo da reprovação para orientar o profissional.');return;}
- if(!confirm('Confirma '+action+' a documentação deste veículo?'))return;
- try{
-  const {error}=await servimaisSupabase.rpc('admin_review_delivery_vehicle_verification',{p_verification_id:id,p_decision:decision,p_notes:note||null});
-  if(error)throw error;
-  alert(decision==='approved'?'Veículo aprovado. O profissional já poderá receber entregas desta modalidade.':'Documentação reprovada. O profissional continuará podendo usar as outras modalidades.');
-  await loadAdminPayouts();
- }catch(e){alert(e.message||'Não foi possível atualizar a análise.');}
-};
-window.adminRecordProfessionalPayout=async function(id){
- const amount=Math.round(Number(document.getElementById('adminAmount-'+id)?.value||0)*100);
- const anticipate=!!document.getElementById('adminAnticipate-'+id)?.checked;
- const reference=document.getElementById('adminReference-'+id)?.value?.trim()||'';
- const note=document.getElementById('adminNote-'+id)?.value?.trim()||'';
- if(!amount){alert('Informe o valor bruto que foi transferido.');return;}
- if(!reference){alert('Informe o identificador do Pix ou da transferência.');return;}
- if(!confirm('Confirma que você já transferiu este valor para o profissional?'))return;
- try{
-  const {data,error}=await servimaisSupabase.rpc('admin_record_manual_payout',{
-   p_professional_id:id,p_amount_cents:amount,p_anticipate:anticipate,p_payment_reference:reference,p_note:note||null
-  });
-  if(error)throw error;
-  alert('Pagamento manual registrado. Valor líquido: '+walletMoney(data.net_cents));
-  await loadAdminPayouts();
- }catch(e){alert(e.message||'Não foi possível registrar o repasse.');}
-};
-window.markManualPayoutPaid=async function(id){
- const reference=document.getElementById('manualPayoutRef-'+id)?.value?.trim()||'';
- const note=document.getElementById('manualPayoutNote-'+id)?.value?.trim()||'';
- if(!reference){alert('Informe o identificador ou referência do comprovante.');return;}
- if(!confirm('Confirma que a transferência bancária/Pix já foi realizada?'))return;
- try{const {data,error}=await servimaisSupabase.rpc('admin_mark_manual_payout_paid',{p_request_id:id,p_payment_reference:reference,p_note:note||null});if(error)throw error;alert('Pagamento registrado como quitado.');await loadAdminPayouts();}
- catch(e){alert(e.message||'Não foi possível registrar o pagamento.');}
-};
-
 function renderLegalScreen() {
  const type=state.legalType;
  const fallback={terms_of_use:'Os Termos de Uso do Chamô serão publicados pela empresa após revisão jurídica. Este espaço apresentará as regras de cadastro, contratação, prestação de serviços, pagamentos, cancelamentos, responsabilidades e atendimento.',privacy_policy:'O Chamô deverá informar de forma clara quais dados pessoais coleta, para quais finalidades utiliza, com quem compartilha, por quanto tempo armazena e como o titular pode exercer seus direitos previstos na LGPD. A versão definitiva desta política depende de validação jurídica e operacional.',company_policies:'As políticas da empresa Chamô serão apresentadas aqui após aprovação. Elas deverão detalhar regras de conduta, segurança, atendimento, moderação, uso da plataforma e canais oficiais de suporte.'};
@@ -5767,7 +5669,6 @@ window.goToScreen = function(screen) {
     if (screen !== 'mensagens' && state.chatChannel) { servimaisSupabase.removeChannel(state.chatChannel); state.chatChannel = null; state.chatConversation = null; }
     render();
     if (screen === 'wallet') loadWalletData().then(render);
-    if (screen === 'admin-payouts' && state.user?.isAdmin) loadAdminPayouts();
     if (screen === 'nearby' && state.mode === 'trabalhar') setTimeout(loadNearbyMarketplace,120);
     if (screen === 'feed') loadChamôFeed().then(render);
     if (screen === 'pedidos' && SERVIMAIS_CLOUD_ENABLED) loadChamôCloudRequests().then(render).catch(e => console.warn('Falha ao atualizar pedidos:',e));
