@@ -2443,6 +2443,105 @@ html,body,.app-container{
 .screen:not(:has(#walletScroll)) .scroll-area{overflow-x:hidden!important}
 </style>
 
+
+<style id="chamo-visual-regression-fixes-20261223">
+/* 1. Leaflet: nunca limitar a largura das imagens dos tiles. A regra global
+   max-width:100% fazia cada tile encolher e deixava o mapa vazio. */
+.screen:not(:has(#walletScroll)) :is(.leaflet-container img,.leaflet-tile,.leaflet-marker-icon,.leaflet-marker-shadow){
+ max-width:none!important;max-height:none!important;
+}
+.screen:not(:has(#walletScroll)) .leaflet-container{overflow:hidden!important;background:#dcecf5!important}
+.screen:not(:has(#walletScroll)) .leaflet-pane,
+.screen:not(:has(#walletScroll)) .leaflet-tile-pane,
+.screen:not(:has(#walletScroll)) .leaflet-overlay-pane,
+.screen:not(:has(#walletScroll)) .leaflet-marker-pane,
+.screen:not(:has(#walletScroll)) .leaflet-tooltip-pane,
+.screen:not(:has(#walletScroll)) .leaflet-popup-pane{z-index:auto}
+.screen:not(:has(#walletScroll)) .leaflet-tile{width:256px!important;height:256px!important;max-width:none!important}
+.screen:not(:has(#walletScroll)) .leaflet-control-zoom a{display:block!important;align-items:center!important;justify-content:center!important}
+.screen:not(:has(#walletScroll)) .chamo-map,.screen:not(:has(#walletScroll)) .chamo-tracking-map{
+ background:#dcecf5!important;isolation:isolate;
+}
+/* 2. Cards de profissionais em destaque e indicador online circular real. */
+#homeScroll .customer-featured-grid{align-items:stretch!important}
+#homeScroll .customer-featured-grid>*{
+ display:flex!important;flex-direction:column!important;align-items:center!important;
+ justify-content:flex-start!important;text-align:center!important;
+ padding:16px 10px!important;min-height:0!important;
+}
+#homeScroll .customer-featured-grid .relative{
+ position:relative!important;display:block!important;width:fit-content!important;
+ flex:0 0 auto!important;line-height:0!important;margin:0 auto 4px!important;
+}
+#homeScroll .customer-featured-grid .status-dot{
+ position:absolute!important;display:block!important;width:13px!important;height:13px!important;
+ min-width:13px!important;max-width:13px!important;min-height:13px!important;max-height:13px!important;
+ aspect-ratio:1/1!important;flex:0 0 13px!important;border-radius:50%!important;
+ right:0!important;bottom:0!important;left:auto!important;top:auto!important;
+ border:2px solid #eaf7fb!important;background:#35d17b!important;
+ box-shadow:0 0 0 2px rgba(53,209,123,.2)!important;line-height:0!important;
+ padding:0!important;transform:none!important;
+}
+#homeScroll .customer-featured-grid :is(p,span,strong,small){width:100%!important;text-align:center!important;overflow-wrap:anywhere!important}
+#homeScroll .customer-featured-grid .mt-1{display:flex!important;justify-content:center!important;align-items:center!important}
+#homeScroll .customer-featured-grid .mt-1 :is(i,span){color:#ffd45f!important}
+/* 3. Perfil: título e avaliações alinhados, com cartões de leitura centralizada. */
+#profileScroll h3{width:100%!important;text-align:center!important;margin:4px auto 14px!important}
+#profileScroll .flex.flex-col.gap-2-5{width:100%!important;align-items:stretch!important}
+#profileScroll .flex.flex-col.gap-2-5>.rounded-xl{
+ width:100%!important;max-width:100%!important;margin-left:auto!important;margin-right:auto!important;
+ text-align:center!important;box-sizing:border-box!important;
+}
+#profileScroll .flex.flex-col.gap-2-5>.rounded-xl>.flex.items-center.justify-between{
+ justify-content:center!important;gap:12px!important;flex-wrap:wrap!important;text-align:center!important;
+}
+#profileScroll .flex.flex-col.gap-2-5>.rounded-xl p{text-align:center!important;overflow-wrap:anywhere!important}
+#profileScroll .flex.flex-col.gap-2-5>.rounded-xl>p{margin-top:7px!important}
+/* 4. Central de notificações: painel escuro, texto claro, cards e configurações legíveis. */
+[role="dialog"][aria-labelledby="chamoNotificationsTitle"]{
+ background:rgba(3,10,18,.82)!important;backdrop-filter:blur(13px)!important;
+}
+[role="dialog"][aria-labelledby="chamoNotificationsTitle"]>section{
+ background:linear-gradient(138deg,#123c60 0%,#185778 52%,#176c70 100%)!important;
+ color:#f5fbff!important;border:1px solid rgba(190,229,244,.48)!important;
+ box-shadow:0 24px 80px rgba(0,0,0,.58),inset 0 1px 0 rgba(255,255,255,.12)!important;
+}
+[role="dialog"][aria-labelledby="chamoNotificationsTitle"]>section :is(h2,h3,p,span,b,small,strong){color:#f5fbff!important;-webkit-text-fill-color:#f5fbff!important}
+[role="dialog"][aria-labelledby="chamoNotificationsTitle"]>section>div[style*="display:flex"]{color:#f5fbff!important}
+[role="dialog"][aria-labelledby="chamoNotificationsTitle"]>section .chamo-notify-settings{
+ background:linear-gradient(135deg,rgba(255,218,125,.18),rgba(255,255,255,.07))!important;
+ border:1px solid rgba(255,218,125,.55)!important;color:#f5fbff!important;
+}
+[role="dialog"][aria-labelledby="chamoNotificationsTitle"]>section button:not(.chamo-notify-settings button){
+ background:linear-gradient(135deg,rgba(13,48,76,.96),rgba(18,65,91,.94))!important;
+ color:#f5fbff!important;border:1px solid rgba(190,229,244,.28)!important;
+}
+[role="dialog"][aria-labelledby="chamoNotificationsTitle"]>section button.chamo-notify-settings,
+[role="dialog"][aria-labelledby="chamoNotificationsTitle"]>section .chamo-notify-settings button{
+ background:linear-gradient(135deg,#ffe69a,#f7b817)!important;color:#392900!important;
+ border:1px solid #d9ad42!important;
+}
+[role="dialog"][aria-labelledby="chamoNotificationsTitle"]>section .chamo-notify-settings button{color:#392900!important;-webkit-text-fill-color:#392900!important}
+[role="dialog"][aria-labelledby="chamoNotificationsTitle"]>section button strong{color:#fff!important;-webkit-text-fill-color:#fff!important}
+[role="dialog"][aria-labelledby="chamoNotificationsTitle"]>section button span span{color:#d5eaf4!important;-webkit-text-fill-color:#d5eaf4!important}
+/* 5. Seletor Contratar/Trabalhar: elimina o bege, preserva o dourado ativo. */
+.chamo-mode-switch{
+ gap:5px!important;padding:5px!important;border-radius:999px!important;
+ background:linear-gradient(135deg,#080e14,#142b3c)!important;
+ border:1px solid rgba(189,224,239,.35)!important;
+ box-shadow:0 8px 22px rgba(4,25,41,.32),inset 0 1px 0 rgba(255,255,255,.08)!important;
+}
+.chamo-mode-switch .chamo-mode-option{border-radius:999px!important;min-height:48px!important}
+.chamo-mode-switch .chamo-mode-option[aria-pressed="true"]{
+ background:linear-gradient(135deg,#ffe69a,#f7b817)!important;color:#382700!important;
+}
+.chamo-mode-switch .chamo-mode-option[aria-pressed="false"]{
+ background:linear-gradient(135deg,#101820,#1b3445)!important;color:#f4f9fc!important;
+}
+.chamo-mode-switch .chamo-mode-option[aria-pressed="true"] *{color:#382700!important;-webkit-text-fill-color:#382700!important}
+.chamo-mode-switch .chamo-mode-option[aria-pressed="false"] *{color:#f4f9fc!important;-webkit-text-fill-color:#f4f9fc!important}
+</style>
+
 </head>
 <body>
 
@@ -3033,15 +3132,14 @@ function renderLocationBarWithButton(address) {
 
 function renderModePill(mode, canWork) {
     const contratarActive=mode==='contratar', trabalharActive=mode==='trabalhar';
-    const contratarColor=contratarActive?'#2A1B0C':'#5B452B';
-    const trabalharColor=trabalharActive?'#2A1B0C':'#5B452B';
-    const activeBg='linear-gradient(145deg,#FFE39A,#EAB94E)';
-    const trabalharDisabled=!canWork?'disabled':'';
-    return `<div class="mx-5 mt-1 mb-2 flex rounded-full shrink-0" style="background:linear-gradient(145deg,#F4E8D0,#E9D6B3);border:1px solid rgba(126,85,35,.42);padding:5px;box-shadow:0 5px 16px rgba(0,0,0,.16);">
-        <button onclick="setMode('contratar')" aria-pressed="${contratarActive}" class="flex-1 flex items-center justify-center gap-2 rounded-full font-bold" style="color:${contratarColor};background:${contratarActive?activeBg:'#E8D8BC'};border:1px solid ${contratarActive?'#C18A2B':'rgba(126,85,35,.22)'};cursor:pointer;padding:13px 10px;font-size:15px;min-width:0;font-weight:850;text-shadow:none;">
+    const activeBg='linear-gradient(135deg,#ffe69a 0%,#f7b817 100%)';
+    const inactiveBg='linear-gradient(135deg,#101820 0%,#172b3b 100%)';
+    const disabled=!canWork?'disabled':'';
+    return `<div class="chamo-mode-switch mx-5 mt-1 mb-2 flex rounded-full shrink-0">
+        <button type="button" onclick="setMode('contratar')" aria-pressed="${contratarActive}" class="chamo-mode-option flex-1 flex items-center justify-center gap-2 rounded-full font-bold" style="color:${contratarActive?'#382700':'#f2f8fc'};background:${contratarActive?activeBg:inactiveBg};border:1px solid ${contratarActive?'#d7a832':'rgba(183,220,239,.3)'};cursor:pointer;padding:13px 10px;font-size:15px;min-width:0;font-weight:850;text-shadow:none;">
             <i class="fas fa-search" style="font-size:16px;"></i> Contratar
         </button>
-        <button onclick="${canWork ? "setMode('trabalhar')" : ''}" ${trabalharDisabled} aria-pressed="${trabalharActive}" class="flex-1 flex items-center justify-center gap-2 rounded-full font-bold" style="color:${trabalharColor};background:${trabalharActive?activeBg:'#E8D8BC'};border:1px solid ${trabalharActive?'#C18A2B':'rgba(126,85,35,.22)'};cursor:${canWork?'pointer':'not-allowed'};padding:13px 10px;font-size:15px;min-width:0;font-weight:850;text-shadow:none;">
+        <button type="button" onclick="${canWork ? "setMode('trabalhar')" : ''}" ${disabled} aria-pressed="${trabalharActive}" class="chamo-mode-option flex-1 flex items-center justify-center gap-2 rounded-full font-bold" style="color:${trabalharActive?'#382700':'#f2f8fc'};background:${trabalharActive?activeBg:inactiveBg};border:1px solid ${trabalharActive?'#d7a832':'rgba(183,220,239,.3)'};cursor:${canWork?'pointer':'not-allowed'};padding:13px 10px;font-size:15px;min-width:0;font-weight:850;text-shadow:none;">
             <i class="fas fa-briefcase" style="font-size:16px;"></i> Trabalhar
         </button>
     </div>`;
