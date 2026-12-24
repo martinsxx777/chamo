@@ -3421,9 +3421,14 @@ async function loadChamôCloudRequests() {
     const [requestsResult, providerResult] = await Promise.all([requestsPromise, providerPromise]);
     if (requestsResult.error) throw requestsResult.error;
     if (providerResult.error) throw providerResult.error;
-    state.pedidosC = (Array.isArray(requestsResult.data) ? requestsResult.data : []).map(r => ({
+    const customerRows=Array.isArray(requestsResult.data)?requestsResult.data:[];
+    const providerRows=Array.isArray(providerResult.data)?providerResult.data:[];
+    const profileMap=await loadChamoPublicProfiles([...customerRows.map(r=>r.provider_id),...providerRows.map(r=>r.requester_id)]);
+    state.publicProfilesById=profileMap;
+    state.pedidosC = customerRows.map(r => ({
         id: r.id, pro: r.provider_name || 'Aguardando profissional', proId: r.provider_id || '',
-        providerId: r.provider_id || '', service: r.service_title + (r.description ? ' — ' + r.description : ''),
+        providerId: r.provider_id || '', providerAvatarUrl: profileMap[String(r.provider_id)]?.avatar_url || '',
+        service: r.service_title + (r.description ? ' — ' + r.description : ''),
         status: r.status, paymentStatus: r.payment_status || 'unpaid', priceCents: r.price_cents,
         date: r.scheduled_for ? new Date(r.scheduled_for).toLocaleString('pt-BR') : 'A combinar',
         quantity: r.quantity, address: r.service_address,
@@ -3431,7 +3436,7 @@ async function loadChamôCloudRequests() {
         pickupLat: r.pickup_latitude, pickupLng: r.pickup_longitude,
         destinationLat: r.destination_latitude, destinationLng: r.destination_longitude
     }));
-    state.providerRequests = Array.isArray(providerResult.data) ? providerResult.data : [];
+    state.providerRequests = providerRows.map(r=>({...r,requester_avatar_url:profileMap[String(r.requester_id)]?.avatar_url||''}));
     if(window.syncChamoProfessionalDeliveryGps) window.syncChamoProfessionalDeliveryGps();
     if(window.startChamoRealtimeAlerts) window.startChamoRealtimeAlerts();
 }
@@ -3536,6 +3541,11 @@ function isValidEmail(value) {
 // HELPERS
 // ============================================================
 
+function chamoProfileAvatar(url,name,size=38) {
+ const label=esc((name||'C').trim().charAt(0).toUpperCase());
+ const base='width:'+size+'px;height:'+size+'px;flex:0 0 '+size+'px;border-radius:50%;object-fit:cover;border:1px solid rgba(247,184,23,.55);background:#242428;';
+ return url?'<img src="'+esc(url)+'" alt="Foto de '+esc(name||'usuário Chamô')+'" style="'+base+'">':'<span aria-label="Sem foto de perfil" style="'+base+';display:inline-grid;place-items:center;color:#F7B817;font-weight:800;">'+label+'</span>';
+}
 function avatarHtml(seed, size = 48, ring = false) {
     const ringClass = ring ? 'avatar-ring' : '';
     return `<div class="avatar" style="width:${size}px;height:${size}px;${ring ? 'box-shadow:0 0 0 2px #2878F0;' : ''}">
@@ -5246,7 +5256,7 @@ function renderPedidosScreen() {
             const statusColor = done ? '#3ECF6E' : (p.status === 'cancelado' ? '#ef8c83' : '#2878F0');
             const statusBg = done ? 'rgba(62,207,110,.15)' : (p.status === 'cancelado' ? 'rgba(239,140,131,.12)' : 'rgba(245,185,20,.15)');
             html += `<article class="service-order-card rounded-xl p-3-5 border" style="background:#19191C;border-color:rgba(247,184,23,.34)">
-              <div class="flex items-center gap-3"><div class="flex-1 min-w-0"><p class="text-white text-13-5 font-semibold">${walletEscape(name)}</p>
+              <div class="flex items-center gap-3">${chamoProfileAvatar(p.providerAvatarUrl,name,42)}<div class="flex-1 min-w-0"><p class="text-white text-13-5 font-semibold">${walletEscape(name)}</p>
               <p class="text-white-50 text-11-5">${walletEscape(p.service)}</p><p class="text-white-35 text-10-5 mt-1">${walletEscape(p.date)}</p>
               ${p.priceCents ? `<p class="text-yellow text-13 font-bold mt-2">Total: ${walletMoney(p.priceCents)}</p>` : ''}
               ${p.paymentStatus === 'paid' ? `<p class="text-11 mt-1" style="color:#8ee2b2">Pagamento confirmado · aguardando conclusão</p>` : ''}
@@ -5280,7 +5290,7 @@ function renderProviderRequestsScreen() {
           <div class="flex items-center justify-between gap-2"><span class="text-yellow text-11 font-bold">${pending ? 'NOVA OPORTUNIDADE' : 'SEU SERVIÇO'}</span><span class="text-10 px-2 py-1 rounded-full" style="background:rgba(245,185,20,.13);color:#f5c64f">${walletEscape(statusLabel)}</span></div>
           <h3 class="text-white text-14 font-bold mt-2">${walletEscape(r.service_title)}</h3>
           ${r.description ? `<p class="text-white-60 text-12 mt-1">${walletEscape(r.description)}</p>` : ''}
-          <p class="text-white-50 text-11 mt-2"><i class="fas fa-user mr-1"></i>${walletEscape(r.requester_name || 'Cliente Chamô')}</p>
+          <div class="flex items-center gap-2 mt-2">${chamoProfileAvatar(r.requester_avatar_url,r.requester_name||'Cliente Chamô',36)}<p class="text-white-50 text-11">${walletEscape(r.requester_name || 'Cliente Chamô')}</p></div>
           <p class="text-white-50 text-11 mt-1"><i class="fas fa-location-dot mr-1"></i>${walletEscape(r.service_address || '')}</p>
           <p class="text-white-50 text-11 mt-1"><i class="fas fa-calendar mr-1"></i>${r.scheduled_for ? new Date(r.scheduled_for).toLocaleString('pt-BR') : 'Data a combinar'} · ${Number(r.quantity || 1)} profissional(is)</p>
           ${r.price_cents ? `<p class="text-yellow text-14 font-extrabold mt-3">Sua proposta: ${walletMoney(r.price_cents)}</p>` : ''}
@@ -5497,7 +5507,7 @@ window.uploadAccountAvatar=async function(){
   const {error:upErr}=await servimaisSupabase.storage.from('chamo-feed').upload(path,file,{contentType:file.type,upsert:true});if(upErr)throw upErr;
   const url=servimaisSupabase.storage.from('chamo-feed').getPublicUrl(path).data.publicUrl;
   const {error:dbErr}=await servimaisSupabase.from('profiles').update({avatar_url:url}).eq('id',state.user.id);if(dbErr)throw dbErr;
-  state.user.avatar_url=url;alert('Foto de perfil atualizada com sucesso.');render();
+  state.user.avatar_url=url;await loadChamôFeed();render();alert('Foto de perfil atualizada com sucesso.');
  }catch(e){alert('Não foi possível enviar a foto: '+(e.message||'erro inesperado'));}
  finally{if(button){button.disabled=false;button.innerHTML='<i class="fas fa-upload"></i> Enviar foto';}}
 };
@@ -6411,6 +6421,15 @@ function renderLegalScreen() {
  const title=doc?.title || ({terms_of_use:'Termos de Uso',privacy_policy:'Política de Privacidade e LGPD',company_policies:'Políticas do aplicativo e da empresa'}[type]);
  return `${renderScreenHeader(title,"goToScreen('menu')")}<div class="scroll-area px-5 pb-5"><p class="feed-muted mb-3">${doc?`Versão ${esc(doc.version)} · Publicado em ${doc.published_at?new Date(doc.published_at).toLocaleDateString('pt-BR'):'—'}`:'Documento aguardando publicação oficial'}</p><div class="legal-content">${esc(doc?.content || fallback[type])}</div></div>`;
 }
+async function loadChamoPublicProfiles(ids) {
+ const unique=[...new Set((ids||[]).filter(Boolean).map(String))];
+ if(!unique.length||!SERVIMAIS_CLOUD_ENABLED)return {};
+ try{
+  const {data,error}=await servimaisSupabase.from('chamo_public_profiles').select('id,full_name,avatar_url,roles').in('id',unique);
+  if(error)throw error;
+  return Object.fromEntries((data||[]).map(p=>[String(p.id),p]));
+ }catch(error){console.warn('Não foi possível carregar fotos públicas dos perfis:',error);return {};}
+}
 async function loadChamôFeed() {
  if(!SERVIMAIS_CLOUD_ENABLED || !state.user?.id) { state.feedPosts=[]; return; }
  state.feedLoading=true;state.feedError='';
@@ -6430,6 +6449,9 @@ async function loadChamôFeed() {
    if(pair[0].error)throw pair[0].error;if(pair[1].error)throw pair[1].error;
    state.feedComments=pair[0].data||[];state.feedReactions=pair[1].data||[];
   } else {state.feedComments=[];state.feedReactions=[];}
+  const profileMap=await loadChamoPublicProfiles([...posts.map(p=>p.author_id),...state.feedComments.map(c=>c.author_id)]);
+  posts.forEach(p=>{const profile=profileMap[String(p.author_id)];if(profile){p.author_name=profile.full_name||p.author_name;p.author_avatar_url=profile.avatar_url||p.author_avatar_url||'';}});
+  state.feedComments.forEach(c=>{const profile=profileMap[String(c.author_id)];if(profile){c.author_name=profile.full_name||c.author_name;c.author_avatar_url=profile.avatar_url||c.author_avatar_url||'';}});
   state.feedPosts=posts;
  } catch(error) { console.error('Falha ao carregar Timeline:',error); state.feedPosts=[];state.feedComments=[];state.feedReactions=[];state.feedError=error.message||'Não foi possível carregar o feed.'; }
  finally { state.feedLoading=false; }
@@ -6470,7 +6492,7 @@ window.refreshChamôFeed=async function(){await loadChamôFeed();render();};
 window.toggleFeedComments=function(id){state.feedOpenCommentsId=state.feedOpenCommentsId===id?null:id;render();};
 window.addFeedComment=async function(id){
  const input=document.getElementById('feedComment-'+id),content=(input?.value||'').trim();if(!content)return;
- const result=await servimaisSupabase.from('chamo_feed_comments').insert({post_id:id,author_id:state.user.id,content});
+ const result=await servimaisSupabase.from('chamo_feed_comments').insert({post_id:id,author_id:state.user.id,author_name:state.user.name||state.user.full_name||'Membro Chamô',author_avatar_url:state.user.avatar_url||null,content});
  if(result.error){alert('Não foi possível comentar: '+result.error.message);return;}await loadChamôFeed();state.feedOpenCommentsId=id;render();
 };
 window.toggleFeedLike=async function(id,button){
@@ -6496,7 +6518,7 @@ window.publishChamôPost=async function(){
   const uid=state.user.id,stamp=Date.now();
   const beforePath=await upload(beforeFile,uid+'/'+stamp+'-before.'+(beforeFile?.type.split('/')[1]||'jpg'));
   const afterPath=await upload(afterFile,uid+'/'+stamp+'-after.'+(afterFile?.type.split('/')[1]||'jpg'));
-  const post=await servimaisSupabase.from('chamo_feed_posts').insert({author_id:uid,content:content||'Confira o resultado deste trabalho!',before_photo_path:beforePath,after_photo_path:afterPath,visibility:'public',status:'published'});
+  const post=await servimaisSupabase.from('chamo_feed_posts').insert({author_id:uid,author_name:state.user.name||state.user.full_name||'Membro Chamô',author_avatar_url:state.user.avatar_url||null,content:content||'Confira o resultado deste trabalho!',before_photo_path:beforePath,after_photo_path:afterPath,visibility:'public',status:'published'});
   if(post.error)throw post.error;await loadChamôFeed();render();
  }catch(e){alert('Não foi possível publicar: '+(e.message||'erro inesperado'));}
 };
@@ -7786,4 +7808,16 @@ body .screen .chamo-tracking-map{
  content:"✓";display:inline-grid;place-items:center;flex:0 0 15px;width:15px;height:15px;border-radius:50%;
  background:#1D6B3B;color:#E9FFF0!important;-webkit-text-fill-color:#E9FFF0!important;font-size:10px;font-weight:900;
 }
+</style>
+
+<style id="chamo-login-email-dark-and-profile-avatar-visibility-20261224">
+#authScroll .input-with-icon:has(#authEmailInput){background:#171719!important;border:1px solid rgba(247,184,23,.55)!important;}
+#authScroll #authEmailInput,#authScroll #authEmailInput:focus,
+#authScroll #authEmailInput:-webkit-autofill,#authScroll #authEmailInput:-webkit-autofill:hover,
+#authScroll #authEmailInput:-webkit-autofill:focus{
+ background:#171719!important;color:#F5F1E8!important;-webkit-text-fill-color:#F5F1E8!important;
+ caret-color:#F7B817!important;-webkit-box-shadow:0 0 0 1000px #171719 inset!important;
+ box-shadow:0 0 0 1000px #171719 inset!important;border-radius:5px!important;opacity:1!important;
+}
+#authScroll #authEmailInput::placeholder{color:#9B9BA1!important;-webkit-text-fill-color:#9B9BA1!important;opacity:1!important;}
 </style>
