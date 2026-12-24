@@ -2858,6 +2858,78 @@ html,body,.app-container{
   color:#EAF1FA!important;
 }
 </style>
+
+<style id="chamo-delivery-and-compact-map-dark-fix">
+/* Entregas/Contratar: contraste integral no formulário e nos mapas compactos. */
+.screen:has(#customerDeliveryMap) #homeScroll,
+.screen:has(#customerDeliveryMap) #homeScroll>.tab-content,
+.screen:has(#customerDeliveryMap) #homeScroll .tab-content>.px-5.pt-3.pb-5{
+  background:linear-gradient(180deg,#0B1B30 0%,#10243B 56%,#0B1728 100%)!important;
+  color:#F4F7FC!important;
+}
+.screen:has(#customerDeliveryMap) #homeScroll .tab-content>.px-5.pt-3.pb-5>.wallet-panel{
+  background:linear-gradient(150deg,#142B45 0%,#10243A 58%,#142F3B 100%)!important;
+  border:1px solid rgba(247,184,23,.46)!important;
+  color:#F4F7FC!important;
+  box-shadow:0 10px 28px rgba(0,0,0,.28)!important;
+}
+.screen:has(#customerDeliveryMap) #homeScroll .tab-content>.px-5.pt-3.pb-5>.wallet-panel :is(h1,h2,h3,h4,p,label,small,strong,b,span){
+  color:#EAF1FA!important;
+  -webkit-text-fill-color:#EAF1FA!important;
+}
+.screen:has(#customerDeliveryMap) #homeScroll .delivery-muted{
+  color:#B9C9DC!important;
+  -webkit-text-fill-color:#B9C9DC!important;
+}
+.screen:has(#customerDeliveryMap) #homeScroll .delivery-field{
+  background:#091727!important;
+  color:#F4F7FC!important;
+  -webkit-text-fill-color:#F4F7FC!important;
+  border:1px solid rgba(247,184,23,.48)!important;
+  box-shadow:inset 0 1px 2px rgba(0,0,0,.22)!important;
+  color-scheme:dark!important;
+}
+.screen:has(#customerDeliveryMap) #homeScroll .delivery-field::placeholder{
+  color:#91A6BE!important;
+  -webkit-text-fill-color:#91A6BE!important;
+  opacity:1!important;
+}
+.screen:has(#customerDeliveryMap) #homeScroll .delivery-field option{
+  background:#10243B!important;color:#F4F7FC!important;
+}
+.screen:has(#customerDeliveryMap) #homeScroll #customerDeliveryMap{
+  background:#0B1728!important;
+  border:1px solid rgba(247,184,23,.5)!important;
+  box-shadow:0 8px 22px rgba(0,0,0,.28)!important;
+}
+.screen:has(#customerDeliveryMap) #homeScroll #customerDeliveryMap.leaflet-container{
+  background:#0B1728!important;
+}
+.screen:has(#customerDeliveryMap) #homeScroll .wallet-action.primary,
+.screen:has(#customerDeliveryMap) #homeScroll .btn-yellow{
+  color:#171719!important;
+  -webkit-text-fill-color:#171719!important;
+}
+/* Mapa compacto de oportunidades: moldura, cabeçalho e área Leaflet sem placas claras. */
+.screen .nearby-map-frame{
+  background:linear-gradient(145deg,#142B45 0%,#0B1728 100%)!important;
+  border:1px solid rgba(247,184,23,.52)!important;
+  color:#EAF1FA!important;
+  box-shadow:0 8px 22px rgba(0,0,0,.28)!important;
+}
+.screen .nearby-map-frame-head{
+  color:#F7D783!important;
+  -webkit-text-fill-color:#F7D783!important;
+}
+.screen .nearby-map-frame #nearbyMarketplaceMap,
+.screen .nearby-map-frame #nearbyMarketplaceMap.leaflet-container{
+  background:#0B1728!important;
+  border:1px solid rgba(247,184,23,.28)!important;
+}
+.screen .nearby-map-frame.is-expanded{
+  background:#0B1728!important;
+}
+</style>
 </head>
 <body>
 
