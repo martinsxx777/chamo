@@ -5388,9 +5388,16 @@ function renderMensagensScreen() {
     if (state.openChat) {
         const conv=state.chatConversation;
         const msgs=state.chatMessages[state.openChat]||[];
-        const msgsHtml=msgs.map(m=>`
-          <div class="max-w-75 px-3-5 py-2-5 rounded-2xl text-13 ${m.sender_id===state.user?.id?'self-end':'self-start'}" style="background:${m.sender_id===state.user?.id?'#2878F0':'#19191C'};color:${m.sender_id===state.user?.id?'#141410':'#fff'};overflow-wrap:anywhere;white-space:pre-wrap">${esc(m.body)}</div>
-        `).join('');
+        const myServiceSide=state.mode==='trabalhar'?'Profissional':'Contratante';
+        const otherServiceSide=state.mode==='trabalhar'?'Contratante':'Profissional';
+        const msgsHtml=msgs.map(m=>{
+          const mine=m.sender_id===state.user?.id;
+          return `
+          <div class="chamo-chat-row ${mine?'chamo-chat-mine':'chamo-chat-other'}">
+            <small class="chamo-chat-sender">${mine?myServiceSide:otherServiceSide}</small>
+            <div class="chamo-chat-bubble ${mine?'chamo-chat-bubble-mine':'chamo-chat-bubble-other'}">${esc(m.body)}</div>
+          </div>`;
+        }).join('');
         return `
           <div class="flex flex-col h-full min-h-0">
             ${renderScreenHeader(conv?.other_party_name||'Conversa do serviço',"closeServiceChat()",avatarHtml(conv?.other_party_name||'chamo',30))}
@@ -5441,9 +5448,14 @@ function renderSupportScreen() {
    ${renderScreenHeader('Ajuda e suporte',"closeSupportScreen()")}
    <div class="px-5 py-2"><p class="delivery-muted">Atendimento temporário com a equipe Chamô. Ao encerrar, o histórico é apagado após 24 horas.</p></div>
    <div class="scroll-area px-5 py-3 flex flex-col gap-2" id="supportChatScroll" style="display:flex;flex-direction:column;overflow-x:hidden">
-    ${state.supportLoading?'<p class="delivery-muted">Carregando atendimento...</p>':(state.supportMessages||[]).map(m=>`
-     <div class="max-w-75 px-3-5 py-2-5 rounded-2xl text-13 ${m.sender_id===state.user?.id?'self-end':'self-start'}" style="background:${m.sender_id===state.user?.id?'#2878F0':'#19191C'};color:${m.sender_id===state.user?.id?'#fff':'#fff'};overflow-wrap:anywhere;white-space:pre-wrap">${esc(m.body)}</div>
-    `).join('')||'<p class="delivery-muted text-center mt-4">Envie sua primeira mensagem para iniciar o atendimento.</p>'}
+    ${state.supportLoading?'<p class="delivery-muted">Carregando atendimento...</p>':(state.supportMessages||[]).map(m=>{
+     const mine=m.sender_id===state.user?.id;
+     return `
+     <div class="chamo-chat-row ${mine?'chamo-chat-mine':'chamo-chat-other'}">
+      <small class="chamo-chat-sender">${mine?'Cliente':'Suporte Chamô'}</small>
+      <div class="chamo-chat-bubble ${mine?'chamo-chat-bubble-mine':'chamo-chat-bubble-other'}">${esc(m.body)}</div>
+     </div>`;
+    }).join('')||'<p class="delivery-muted text-center mt-4">Envie sua primeira mensagem para iniciar o atendimento.</p>'}
    </div>
    ${c.status==='open'?'<div class="px-4 py-3 flex items-center gap-2 shrink-0 border-t" style="border-color:rgba(247,184,23,.34)"><input id="supportChatInput" class="flex-1 min-w-0 rounded-full px-4 py-2-5 text-13 text-white outline-none border" style="background:#19191C;border-color:rgba(247,184,23,.34)" placeholder="Escreva para o suporte..." onkeydown="if(event.key===\'Enter\')sendSupportMessage()"><button onclick="sendSupportMessage()" class="w-9 h-9 rounded-full flex items-center justify-center shrink-0" style="background:#2878F0;color:#fff"><i class="fas fa-paper-plane"></i></button></div>':'<div class="p-4"><p class="delivery-muted text-center">Este atendimento foi encerrado.</p><button class="wallet-action primary mt-2" style="width:100%" onclick="startSupportConversation()">Abrir novo atendimento</button></div>'}
   </div>`;
@@ -7378,6 +7390,18 @@ body .screen .chamo-tracking-map{
 .screen .feed-scroll .feed-avatar-fallback{
   display:grid!important;place-items:center!important;padding:0!important;line-height:1!important;
 }
+</style>
+
+<style id="chamo-chat-sides-client-support-service-20261224">
+/* Alinhamento inequívoco: cada participante mantém seu próprio lado. */
+.chamo-chat-row{display:flex!important;flex-direction:column!important;gap:4px!important;width:fit-content!important;max-width:82%!important;min-width:0!important;margin:3px 0 8px!important}
+.chamo-chat-mine{align-self:flex-end!important;align-items:flex-end!important}
+.chamo-chat-other{align-self:flex-start!important;align-items:flex-start!important}
+.chamo-chat-sender{display:block!important;padding:0 7px!important;color:#C9B98F!important;font-size:10px!important;font-weight:800!important;letter-spacing:.2px!important}
+.chamo-chat-bubble{display:block!important;width:fit-content!important;max-width:100%!important;padding:10px 13px!important;border-radius:15px!important;overflow-wrap:anywhere!important;white-space:pre-wrap!important;line-height:1.45!important;font-size:13px!important;box-sizing:border-box!important}
+.chamo-chat-bubble-mine{background:#F7B817!important;color:#17130A!important;border:1px solid #D6A52C!important;border-bottom-right-radius:5px!important}
+.chamo-chat-bubble-other{background:#25252A!important;color:#F4F0E7!important;border:1px solid rgba(247,184,23,.24)!important;border-bottom-left-radius:5px!important}
+#chatScroll,#supportChatScroll{display:flex!important;flex-direction:column!important;align-items:stretch!important;gap:2px!important}
 </style>
 </body>
 </html>
