@@ -4090,7 +4090,13 @@ async function initChamoDeliveryTracking(requestId) {
         const destination=putMarker('destination',request?.destinationLat,request?.destinationLng,'<div style="width:32px;height:32px;border-radius:50%;background:#27ae78;border:3px solid #fff;display:grid;place-items:center;color:#fff;box-shadow:0 2px 9px #0006"><i class="fas fa-flag-checkered"></i></div>');
         const personEl=document.getElementById('chamoTrackingPerson-'+requestId);
         const vehicleEl=document.getElementById('chamoTrackingVehicle-'+requestId);
+        const avatarEl=document.getElementById('chamoTrackingAvatar-'+requestId);
         if(personEl)personEl.textContent=t.provider_name||'Aguardando confirmação do profissional';
+        if(avatarEl&&t.provider_id){
+            let profile=state.publicProfilesById?.[String(t.provider_id)];
+            if(!profile){const loaded=await loadChamoPublicProfiles([t.provider_id]);state.publicProfilesById={...(state.publicProfilesById||{}),...loaded};profile=loaded[String(t.provider_id)];}
+            avatarEl.innerHTML=chamoProfileAvatar(profile?.avatar_url||'',t.provider_name||profile?.full_name||'Profissional',40);
+        }
         if(vehicleEl)vehicleEl.textContent=[t.vehicle_model,t.vehicle_plate?'Placa '+t.vehicle_plate:null].filter(Boolean).join(' · ')||'Veículo e placa serão exibidos quando confirmados.';
         let chips='';
         if(t.provider_name)chips+='<span class="chamo-tracking-chip">Profissional: <strong>'+esc(t.provider_name)+'</strong></span>';
@@ -4174,7 +4180,7 @@ function renderPedidosContent(mode) {
                         <section class="chamo-delivery-tracking">
                           <div class="chamo-tracking-heading"><span><i class="fas fa-motorcycle"></i> Acompanhe sua entrega</span><span class="chamo-tracking-live"><i class="fas fa-circle"></i> RASTREAMENTO</span></div>
                           <div id="chamoTrackingStatus-${p.id}" class="chamo-tracking-status">Consultando o status e a localização do profissional…</div>
-                          <div class="chamo-tracking-person"><div class="chamo-tracking-avatar"><i class="fas fa-motorcycle"></i></div><div><strong id="chamoTrackingPerson-${p.id}">Profissional responsável pela entrega</strong><small id="chamoTrackingVehicle-${p.id}">Os dados aparecerão após a confirmação do profissional.</small></div></div>
+                          <div class="chamo-tracking-person"><div class="chamo-tracking-avatar" id="chamoTrackingAvatar-${p.id}">${chamoProfileAvatar(p.providerAvatarUrl,name,40)}</div><div><strong id="chamoTrackingPerson-${p.id}">Profissional responsável pela entrega</strong><small id="chamoTrackingVehicle-${p.id}">Os dados aparecerão após a confirmação do profissional.</small></div></div>
                           <div class="chamo-tracking-route"><div class="chamo-tracking-rail"><i class="chamo-tracking-pin"></i><i class="chamo-tracking-rail-line"></i><i class="chamo-tracking-pin end"></i></div><div><div><strong>Local de coleta</strong><small>${esc(p.pickupAddress||p.pickup_address||'Endereço de coleta do pedido')}</small></div><div style="margin-top:10px"><strong>Destino</strong><small>${esc(p.destinationAddress||p.destination_address||'Endereço de destino do pedido')}</small></div></div></div>
                           <div id="chamoTrackingMap-${p.id}" class="chamo-tracking-map" aria-label="Mapa com a localização real do profissional, coleta e destino"></div>
                           <div id="chamoTrackingDetails-${p.id}" class="chamo-tracking-details"></div>
@@ -5392,16 +5398,21 @@ function renderMensagensScreen() {
         const otherServiceSide=state.mode==='trabalhar'?'Contratante':'Profissional';
         const msgsHtml=msgs.map(m=>{
           const mine=m.sender_id===state.user?.id;
+          const avatar=mine?state.user?.avatar_url:conv?.other_party_avatar_url;
+          const name=mine?(state.user?.name||myServiceSide):(conv?.other_party_name||otherServiceSide);
           return `
           <div class="chamo-chat-row ${mine?'chamo-chat-mine':'chamo-chat-other'}">
             <small class="chamo-chat-sender">${mine?myServiceSide:otherServiceSide}</small>
-            <div class="chamo-chat-bubble ${mine?'chamo-chat-bubble-mine':'chamo-chat-bubble-other'}">${esc(m.body)}</div>
+            <div class="chamo-chat-line ${mine?'mine':'other'}">
+              ${chamoProfileAvatar(avatar,name,28)}
+              <div class="chamo-chat-bubble ${mine?'chamo-chat-bubble-mine':'chamo-chat-bubble-other'}">${esc(m.body)}</div>
+            </div>
           </div>`;
         }).join('');
         return `
           <div class="flex flex-col h-full min-h-0">
-            ${renderScreenHeader(conv?.other_party_name||'Conversa do serviço',"closeServiceChat()",avatarHtml(conv?.other_party_name||'chamo',30))}
-            <div class="px-5 py-2"><p class="delivery-muted">${esc(conv?.service_title||'Serviço')} · mensagens temporárias por até 24 horas após a conclusão.</p></div>
+            ${renderScreenHeader(conv?.other_party_name||'Conversa do serviço',"closeServiceChat()",chamoProfileAvatar(conv?.other_party_avatar_url,conv?.other_party_name||'Profissional',30))}
+            <div class="px-5 py-2"><p class="delivery-muted">${esc(conv?.service_title||'Serviço')} · cada mensagem expira em 24 horas; após a conclusão, o histórico também é encerrado em até 24 horas.</p></div>
             <div class="scroll-area px-5 py-2 flex flex-col gap-2" id="chatScroll" style="display:flex;flex-direction:column;overflow-x:hidden">
               ${state.chatLoading?'<p class="delivery-muted">Carregando mensagens...</p>':msgsHtml||'<p class="delivery-muted text-center mt-4">Inicie a conversa sobre este serviço.</p>'}
             </div>
@@ -5416,11 +5427,11 @@ function renderMensagensScreen() {
     return `
       ${renderScreenHeader("Mensagens")}
       <div class="scroll-area px-5 pb-4" id="mensagensScroll">
-        <p class="delivery-muted py-3">Conversas vinculadas a serviços aceitos. O histórico é apagado 24 horas após a conclusão do serviço.</p>
+        <p class="delivery-muted py-3">Conversas vinculadas a serviços aceitos. Cada mensagem expira em 24 horas; o histórico também é encerrado até 24 horas após a conclusão do serviço.</p>
         <div class="flex flex-col gap-1">
           ${state.chatLoading?'<p class="delivery-muted">Carregando conversas...</p>':state.chatError?'<p class="delivery-muted">'+esc(state.chatError)+'</p><button class="wallet-action primary" onclick="loadServiceChatConversations(true)">Tentar novamente</button>':rows.length?rows.map(c=>`
             <button onclick="openChat('${c.service_request_id}')" class="flex items-center gap-3 py-3 border-b" style="border-color:rgba(247,184,23,.34);background:none;border-left:none;border-right:none;border-top:none;cursor:pointer;width:100%;max-width:100%;text-align:left;min-width:0">
-              ${avatarHtml(c.other_party_name||'chamo',46)}
+              ${chamoProfileAvatar(c.other_party_avatar_url,c.other_party_name||'Usuário Chamô',46)}
               <div class="flex-1 min-w-0 text-left">
                 <p class="text-white text-13-5 font-semibold truncate">${esc(c.other_party_name||'Usuário Chamô')}</p>
                 <p class="text-white-50 text-12 truncate">${esc(c.service_title||'Serviço')}</p>
@@ -5438,22 +5449,25 @@ function renderSupportScreen() {
   <div class="scroll-area px-5 pb-5">
    <section class="wallet-panel mt-4">
     <div class="flex items-center gap-3"><span class="menu-icon"><i class="fas fa-headset"></i></span><div><h3 style="color:#fff;font-size:18px;font-weight:800">Como podemos ajudar?</h3><p class="delivery-muted">Abra uma conversa com a equipe do Chamô.</p></div></div>
-    <p class="delivery-muted mt-4">O atendimento fica armazenado enquanto estiver aberto. Depois que a equipe encerrar, as mensagens serão apagadas em até 24 horas.</p>
+    <p class="delivery-muted mt-4">Cada mensagem expira 24 horas após o envio. Ao encerrar o atendimento, a conversa também segue a regra de exclusão temporária do Chamô.</p>
     ${state.supportError?'<p class="text-red-300 mt-3">'+esc(state.supportError)+'</p>':''}
     <button class="wallet-action primary mt-4" style="width:100%" onclick="startSupportConversation()"><i class="fas fa-comment-dots"></i> Iniciar atendimento</button>
    </section>
   </div>`;
  return `
   <div class="flex flex-col h-full min-h-0">
-   ${renderScreenHeader('Ajuda e suporte',"closeSupportScreen()")}
-   <div class="px-5 py-2"><p class="delivery-muted">Atendimento temporário com a equipe Chamô. Ao encerrar, o histórico é apagado após 24 horas.</p></div>
+   ${renderScreenHeader('Ajuda e suporte',"closeSupportScreen()",chamoProfileAvatar(state.user?.avatar_url,state.user?.name||'Cliente',30))}
+   <div class="px-5 py-2"><p class="delivery-muted">Atendimento temporário com a equipe Chamô. Cada mensagem expira 24 horas após o envio.</p></div>
    <div class="scroll-area px-5 py-3 flex flex-col gap-2" id="supportChatScroll" style="display:flex;flex-direction:column;overflow-x:hidden">
     ${state.supportLoading?'<p class="delivery-muted">Carregando atendimento...</p>':(state.supportMessages||[]).map(m=>{
      const mine=m.sender_id===state.user?.id;
      return `
      <div class="chamo-chat-row ${mine?'chamo-chat-mine':'chamo-chat-other'}">
       <small class="chamo-chat-sender">${mine?'Cliente':'Suporte Chamô'}</small>
-      <div class="chamo-chat-bubble ${mine?'chamo-chat-bubble-mine':'chamo-chat-bubble-other'}">${esc(m.body)}</div>
+      <div class="chamo-chat-line ${mine?'mine':'other'}">
+       ${mine?chamoProfileAvatar(state.user?.avatar_url,state.user?.name||'Cliente',28):'<span class="chamo-support-avatar"><i class="fas fa-headset"></i></span>'}
+       <div class="chamo-chat-bubble ${mine?'chamo-chat-bubble-mine':'chamo-chat-bubble-other'}">${esc(m.body)}</div>
+      </div>
      </div>`;
     }).join('')||'<p class="delivery-muted text-center mt-4">Envie sua primeira mensagem para iniciar o atendimento.</p>'}
    </div>
@@ -6601,7 +6615,7 @@ window.goToScreen = function(screen) {
 window.loadServiceChatConversations=async function(force=false){
  if(!SERVIMAIS_CLOUD_ENABLED||!state.user?.id||state.chatLoading||(state.chatConversationsLoaded&&!force))return;
  state.chatLoading=true;
- try{state.chatError='';const {data,error}=await servimaisSupabase.rpc('list_my_service_chat_requests');if(error)throw error;state.chatConversations=Array.isArray(data)?data:[];state.chatConversationsLoaded=true;}
+ try{state.chatError='';const {data,error}=await servimaisSupabase.rpc('list_my_service_chat_requests');if(error)throw error;const rows=Array.isArray(data)?data:[];const profileMap=await loadChamoPublicProfiles(rows.map(c=>c.other_party_id));state.publicProfilesById={...(state.publicProfilesById||{}),...profileMap};state.chatConversations=rows.map(c=>({...c,other_party_avatar_url:profileMap[String(c.other_party_id)]?.avatar_url||''}));state.chatConversationsLoaded=true;}
  catch(e){console.error('Chat Chamô:',e);state.chatConversations=[];state.chatConversationsLoaded=true;state.chatError=e.message||'Falha ao carregar conversas.';}
  finally{state.chatLoading=false;if(state.screen==='mensagens'&&!state.openChat)render();}
 };
@@ -7402,6 +7416,16 @@ body .screen .chamo-tracking-map{
 .chamo-chat-bubble-mine{background:#F7B817!important;color:#17130A!important;border:1px solid #D6A52C!important;border-bottom-right-radius:5px!important}
 .chamo-chat-bubble-other{background:#25252A!important;color:#F4F0E7!important;border:1px solid rgba(247,184,23,.24)!important;border-bottom-left-radius:5px!important}
 #chatScroll,#supportChatScroll{display:flex!important;flex-direction:column!important;align-items:stretch!important;gap:2px!important}
+</style>
+
+<style id="chamo-chat-avatars-and-circles-20261224">
+.chamo-chat-line{display:flex!important;align-items:flex-end!important;gap:7px!important;max-width:100%!important;min-width:0!important}
+.chamo-chat-line.mine{flex-direction:row-reverse!important}
+.chamo-chat-line.other{flex-direction:row!important}
+.chamo-chat-line img,.chamo-chat-line span[aria-label="Sem foto de perfil"]{width:28px!important;height:28px!important;min-width:28px!important;max-width:28px!important;flex:0 0 28px!important;border-radius:50%!important;clip-path:circle(50%)!important;object-fit:cover!important}
+.chamo-chat-bubble{min-width:0!important}
+.chamo-support-avatar{width:28px!important;height:28px!important;min-width:28px!important;flex:0 0 28px!important;display:grid!important;place-items:center!important;border-radius:50%!important;background:#28251C!important;color:#F7B817!important;border:1px solid rgba(247,184,23,.5)!important}
+.chamo-tracking-avatar img,.chamo-tracking-avatar span{display:block!important;width:40px!important;height:40px!important;min-width:40px!important;border-radius:50%!important;clip-path:circle(50%)!important;object-fit:cover!important}
 </style>
 </body>
 </html>
