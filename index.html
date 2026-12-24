@@ -5004,10 +5004,9 @@ function renderAuthScreen() {
         <button class="btn-yellow" ${disabled ? 'disabled' : ''} onclick="submitAuth()" id="authSubmitBtn">
             ${isLogin ? 'Entrar' : 'Criar conta'}
         </button>
-        <p class="chamo-legal-note">
-          <span>Ao continuar, você declara que leu nossa</span>
-          <span><button type="button" class="legal-inline-link" onclick="openLegal('privacy_policy')">Política de Privacidade e LGPD</button></span>
-          <span>e nossos <button type="button" class="legal-inline-link" onclick="openLegal('terms_of_use')">Termos de Uso</button>.</span>
+        <p class="chamo-legal-note chamo-legal-note-two-lines">
+          <span>Ao continuar, você declara que leu a</span>
+          <span><button type="button" class="legal-inline-link" onclick="openLegal('privacy_policy')">Política de Privacidade e LGPD</button> e os <button type="button" class="legal-inline-link" onclick="openLegal('terms_of_use')">Termos de Uso</button>.</span>
         </p>
     `;
 
@@ -6215,7 +6214,7 @@ function renderNotificationModal() {
           <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:18px;">
             <div style="display:flex;align-items:center;gap:12px;">
               <div style="width:42px;height:42px;border-radius:14px;background:rgba(247,184,23,.13);display:grid;place-items:center;color:#f7b817;font-size:18px;"><i class="fas fa-bell"></i></div>
-              <div><p style="font-size:10px;letter-spacing:1.5px;color:#101820;font-weight:800;margin:0 0 3px;">CENTRAL CHAMÔ</p><h2 id="chamoNotificationsTitle" style="font-size:19px;font-weight:800;margin:0;color:#101820;">Notificações</h2></div>
+              <div><p id="chamoNotificationsEyebrow" style="font-size:10px;letter-spacing:1.5px;color:#000!important;-webkit-text-fill-color:#000!important;opacity:1!important;font-weight:900;margin:0 0 3px;text-shadow:none!important;">CENTRAL CHAMÔ</p><h2 id="chamoNotificationsTitle" style="font-size:19px;font-weight:900;margin:0;color:#000!important;-webkit-text-fill-color:#000!important;opacity:1!important;text-shadow:none!important;">Notificações</h2></div>
             </div>
             <button type="button" aria-label="Fechar notificações" onclick="closeNotifications()" style="width:36px;height:36px;border:1px solid rgba(217,173,66,.8);border-radius:50%;background:#F7FAFD;color:#101820;font-size:17px;"><i class="fas fa-times"></i></button>
           </div>
@@ -7108,5 +7107,50 @@ bootstrapChamo().catch(error => {
 [role="dialog"][aria-labelledby="chamoNotificationsTitle"] > section > p:last-child{
  background:#F7FAFD!important;color:#263746!important;-webkit-text-fill-color:#263746!important;
  padding:9px!important;border-radius:10px!important;
+}
+</style>
+
+
+<style id="chamo-final-contrast-and-legal-two-lines-20261224">
+/* Cabeçalho da Central: preto puro, sem transparência ou preenchimento claro. */
+#chamoNotificationsEyebrow,
+#chamoNotificationsTitle,
+[role="dialog"] #chamoNotificationsEyebrow,
+[role="dialog"] #chamoNotificationsTitle {
+  color:#000000!important;
+  -webkit-text-fill-color:#000000!important;
+  opacity:1!important;
+  font-weight:900!important;
+  text-shadow:none!important;
+  filter:none!important;
+}
+/* Aviso legal do login: exatamente dois blocos/linhas, com uma única quebra. */
+#authScroll .chamo-legal-note-two-lines {
+  display:flex!important;
+  flex-direction:column!important;
+  align-items:center!important;
+  justify-content:center!important;
+  gap:0!important;
+  width:100%!important;
+  padding:12px 4px 8px!important;
+  margin:0!important;
+  font-size:9.5px!important;
+  line-height:1.35!important;
+  text-align:center!important;
+  white-space:nowrap!important;
+  overflow:visible!important;
+}
+#authScroll .chamo-legal-note-two-lines > span {
+  display:block!important;
+  width:100%!important;
+  white-space:nowrap!important;
+  text-align:center!important;
+}
+#authScroll .chamo-legal-note-two-lines .legal-inline-link {
+  display:inline!important;
+  white-space:nowrap!important;
+  font-size:inherit!important;
+  line-height:inherit!important;
+  margin:0 1px!important;
 }
 </style>
