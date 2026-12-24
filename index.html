@@ -2832,6 +2832,32 @@ html,body,.app-container{
 }
 </style>
 
+
+<style id="chamo-pedidos-contratar-dark-fix">
+/* Pedidos — área Contratar: remove a superfície clara residual e mantém o padrão azul-marinho/dourado. */
+.screen:has(#pedidosScroll) #pedidosScroll{
+  background:linear-gradient(180deg,#0B1B30 0%,#10243B 55%,#0B1728 100%)!important;
+  color:#F4F7FC!important;
+}
+.screen:has(#pedidosScroll) #pedidosScroll :is(h1,h2,h3,h4,p,label,small,strong,b,span,div){
+  color:#EAF1FA!important;
+}
+.screen:has(#pedidosScroll) #pedidosScroll .service-order-card{
+  background:linear-gradient(145deg,#142B45 0%,#10243A 58%,#142F3B 100%)!important;
+  border:1px solid rgba(247,184,23,.48)!important;
+  color:#F4F7FC!important;
+  box-shadow:0 8px 22px rgba(0,0,0,.24)!important;
+}
+.screen:has(#pedidosScroll) #pedidosScroll .service-order-card :is(h1,h2,h3,h4,p,label,small,strong,b,span,div){
+  color:#EAF1FA!important;
+}
+.screen:has(#pedidosScroll) #pedidosScroll .empty-state{
+  color:#EAF1FA!important;
+}
+.screen:has(#pedidosScroll) #pedidosScroll .empty-state :is(h1,h2,h3,h4,p,small,i){
+  color:#EAF1FA!important;
+}
+</style>
 </head>
 <body>
 
