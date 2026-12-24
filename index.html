@@ -5004,10 +5004,7 @@ function renderAuthScreen() {
         <button class="btn-yellow" ${disabled ? 'disabled' : ''} onclick="submitAuth()" id="authSubmitBtn">
             ${isLogin ? 'Entrar' : 'Criar conta'}
         </button>
-        <p class="chamo-legal-note chamo-legal-note-two-lines">
-          <span>Ao continuar, você declara que leu a</span>
-          <span><button type="button" class="legal-inline-link" onclick="openLegal('privacy_policy')">Política de Privacidade e LGPD</button> e os <button type="button" class="legal-inline-link" onclick="openLegal('terms_of_use')">Termos de Uso</button>.</span>
-        </p>
+        <p class="chamo-legal-note chamo-legal-note-one-line">Ao continuar, você aceita a <button type="button" class="legal-inline-link" onclick="openLegal('privacy_policy')">Política de Privacidade e LGPD</button> e os <button type="button" class="legal-inline-link" onclick="openLegal('terms_of_use')">Termos de Uso</button>.</p>
     `;
 
 
@@ -5568,14 +5565,14 @@ function renderWalletScreen() {
     const txs = state.wallet.transactions || [];
     const rewards = state.wallet.rewards || [];
     const pix = state.walletPix;
-    let html = `${renderScreenHeader('Minha Carteira',"goToScreen('conta')",`<button class="wallet-refresh" onclick="refreshWallet()"><i class="fas fa-rotate"></i></button>`)}
+    let html = `${renderScreenHeader('Minha Carteira',"goToScreen('conta')",`<button class="wallet-refresh wallet-refresh-control" aria-label="Atualizar carteira" onclick="refreshWallet()"><i class="fas fa-rotate"></i></button>`)}
       <div class="scroll-area px-5 pb-4" id="walletScroll">
         <section class="wallet-hero mb-4">
           <div style="display:flex;align-items:center;justify-content:space-between;position:relative;z-index:1"><span style="font-size:12px;color:#d8c99e;font-weight:700;letter-spacing:.5px">SALDO CHAMÔ</span><i class="fas fa-wallet" style="color:#69A7FF;font-size:21px"></i></div>
           <div class="wallet-balance">${walletMoney(account.balance_cents)}</div>
           <div style="display:flex;gap:9px;position:relative;z-index:1">
             <button class="wallet-action primary" style="flex:1" onclick="document.getElementById('walletTopupAmount').focus()"><i class="fas fa-plus"></i> Adicionar via Pix</button>
-            <button class="wallet-action" onclick="refreshWallet()"><i class="fas fa-rotate"></i></button>
+            <button class="wallet-action wallet-refresh-control" aria-label="Atualizar carteira" onclick="refreshWallet()"><i class="fas fa-rotate"></i></button>
           </div>
           <p class="wallet-muted" style="margin-top:12px;color:#bcb6a5">Crédito para usar dentro do Chamô. Não permite saque ou transferência.</p>
         </section>
@@ -7153,4 +7150,36 @@ bootstrapChamo().catch(error => {
   line-height:inherit!important;
   margin:0 1px!important;
 }
+</style>
+
+
+<style id="chamo-legal-one-line-wallet-refresh-unified-20261224">
+/* Aviso legal do login em uma única linha, mantendo os dois links clicáveis. */
+#authScroll .chamo-legal-note-one-line{
+ display:block!important;width:100%!important;max-width:100%!important;
+ box-sizing:border-box!important;margin:0!important;padding:10px 2px 8px!important;
+ font-size:clamp(7px,2.15vw,9px)!important;line-height:1.4!important;
+ text-align:center!important;white-space:nowrap!important;
+ overflow:visible!important;word-break:normal!important;
+}
+#authScroll .chamo-legal-note-one-line .legal-inline-link{
+ display:inline!important;padding:0!important;margin:0 1px!important;
+ font:inherit!important;line-height:inherit!important;white-space:nowrap!important;
+}
+/* Os dois controles que atualizam a carteira compartilham a mesma cor e dimensão. */
+.wallet-refresh-control,
+#walletScroll .wallet-refresh-control{
+ display:inline-flex!important;align-items:center!important;justify-content:center!important;
+ flex:0 0 38px!important;width:38px!important;min-width:38px!important;
+ height:38px!important;min-height:38px!important;padding:0!important;
+ border:1px solid #d6a52c!important;border-radius:12px!important;
+ background:linear-gradient(145deg,#ffe69a,#f7b817)!important;
+ color:#302307!important;box-shadow:0 4px 12px rgba(202,145,16,.2)!important;
+}
+.wallet-refresh-control i,
+#walletScroll .wallet-refresh-control i{
+ color:#302307!important;-webkit-text-fill-color:#302307!important;
+}
+.wallet-refresh-control:disabled,
+#walletScroll .wallet-refresh-control:disabled{opacity:.65!important}
 </style>
