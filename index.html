@@ -7501,3 +7501,39 @@ body .screen .chamo-tracking-map{
   -webkit-text-fill-color:currentColor!important;
 }
 </style>
+
+
+<style id="chamo-notifications-and-delivery-muted-20261224">
+/* Central do sininho: clareia o painel e os cartões sem perder o tema noir/âmbar. */
+[role="dialog"][aria-labelledby="chamoNotificationsTitle"]>section{
+  background:linear-gradient(155deg,#29292E 0%,#202024 100%)!important;
+  color:#F4F0E7!important;
+  border:1px solid rgba(247,184,23,.32)!important;
+}
+[role="dialog"][aria-labelledby="chamoNotificationsTitle"]>section :is(h2,h3,p,span,b,small,strong){
+  color:#E8E2D6!important;
+  -webkit-text-fill-color:#E8E2D6!important;
+}
+[role="dialog"][aria-labelledby="chamoNotificationsTitle"]>section button:not(.chamo-notify-settings button){
+  background:linear-gradient(145deg,#35353B,#2B2B30)!important;
+  border:1px solid rgba(247,184,23,.18)!important;
+  color:#F2EDE3!important;
+}
+[role="dialog"][aria-labelledby="chamoNotificationsTitle"]>section button strong{
+  color:#FFF8E9!important;-webkit-text-fill-color:#FFF8E9!important;
+}
+[role="dialog"][aria-labelledby="chamoNotificationsTitle"]>section button span span{
+  color:#C9C2B6!important;-webkit-text-fill-color:#C9C2B6!important;
+}
+[role="dialog"][aria-labelledby="chamoNotificationsTitle"]>section .chamo-notify-settings{
+  background:rgba(247,184,23,.10)!important;
+  color:#E8D8B4!important;
+}
+/* Textos auxiliares da tela Trabalhar > Entregas: menos branco intenso, mantendo leitura. */
+#homeScroll .tab-content .delivery-muted,
+#homeScroll .tab-content label.delivery-muted,
+#homeScroll .tab-content ol.delivery-muted li{
+  color:#B9B2A5!important;
+  -webkit-text-fill-color:#B9B2A5!important;
+}
+</style>
