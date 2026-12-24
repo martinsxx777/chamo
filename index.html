@@ -3362,6 +3362,7 @@ async function loadChamôCloudUser(authUser) {
         faceVerified: false,
         docVerified: false
     };
+    if(state.user.avatar_url) state.user.avatar_url=await chamoResolveAvatarUrl(state.user.avatar_url);
     state.mode = (roles.contratante || roles.empresa) ? 'contratar' : 'trabalhar';
     state.screen = 'home';
     render();
@@ -5504,10 +5505,10 @@ window.uploadAccountAvatar=async function(){
  const button=document.querySelector('button[onclick="uploadAccountAvatar()"]');if(button){button.disabled=true;button.textContent='Enviando...';}
  try{
   const ext=file.type==='image/png'?'png':file.type==='image/webp'?'webp':'jpg',path=state.user.id+'/profile/avatar-'+Date.now()+'.'+ext;
-  const {error:upErr}=await servimaisSupabase.storage.from('chamo-feed').upload(path,file,{contentType:file.type,upsert:true});if(upErr)throw upErr;
-  const url=servimaisSupabase.storage.from('chamo-feed').getPublicUrl(path).data.publicUrl;
-  const {error:dbErr}=await servimaisSupabase.from('profiles').update({avatar_url:url}).eq('id',state.user.id);if(dbErr)throw dbErr;
-  state.user.avatar_url=url;await loadChamôFeed();render();alert('Foto de perfil atualizada com sucesso.');
+  const {error:upErr}=await servimaisSupabase.storage.from('chamo-avatars').upload(path,file,{contentType:file.type,upsert:true});if(upErr)throw upErr;
+  const {data:signedData,error:signedErr}=await servimaisSupabase.storage.from('chamo-avatars').createSignedUrl(path,3600);if(signedErr)throw signedErr;
+  const {error:dbErr}=await servimaisSupabase.from('profiles').update({avatar_url:path}).eq('id',state.user.id);if(dbErr)throw dbErr;
+  state.user.avatar_url=signedData.signedUrl;await loadChamôFeed();render();alert('Foto de perfil atualizada com sucesso.');
  }catch(e){alert('Não foi possível enviar a foto: '+(e.message||'erro inesperado'));}
  finally{if(button){button.disabled=false;button.innerHTML='<i class="fas fa-upload"></i> Enviar foto';}}
 };
@@ -6421,13 +6422,24 @@ function renderLegalScreen() {
  const title=doc?.title || ({terms_of_use:'Termos de Uso',privacy_policy:'Política de Privacidade e LGPD',company_policies:'Políticas do aplicativo e da empresa'}[type]);
  return `${renderScreenHeader(title,"goToScreen('menu')")}<div class="scroll-area px-5 pb-5"><p class="feed-muted mb-3">${doc?`Versão ${esc(doc.version)} · Publicado em ${doc.published_at?new Date(doc.published_at).toLocaleDateString('pt-BR'):'—'}`:'Documento aguardando publicação oficial'}</p><div class="legal-content">${esc(doc?.content || fallback[type])}</div></div>`;
 }
+async function chamoResolveAvatarUrl(value) {
+ const raw=String(value||'').trim();
+ if(!raw)return '';
+ if(raw.startsWith('https://')||raw.startsWith('http://'))return raw;
+ try{
+  const {data,error}=await servimaisSupabase.storage.from('chamo-avatars').createSignedUrl(raw,3600);
+  if(error)throw error;
+  return data?.signedUrl||'';
+ }catch(error){console.warn('Não foi possível abrir a foto de perfil:',error);return '';}
+}
 async function loadChamoPublicProfiles(ids) {
  const unique=[...new Set((ids||[]).filter(Boolean).map(String))];
  if(!unique.length||!SERVIMAIS_CLOUD_ENABLED)return {};
  try{
   const {data,error}=await servimaisSupabase.from('chamo_public_profiles').select('id,full_name,avatar_url,roles').in('id',unique);
   if(error)throw error;
-  return Object.fromEntries((data||[]).map(p=>[String(p.id),p]));
+  const rows=await Promise.all((data||[]).map(async p=>({...p,avatar_url:await chamoResolveAvatarUrl(p.avatar_url)})));
+  return Object.fromEntries(rows.map(p=>[String(p.id),p]));
  }catch(error){console.warn('Não foi possível carregar fotos públicas dos perfis:',error);return {};}
 }
 async function loadChamôFeed() {
@@ -6435,7 +6447,7 @@ async function loadChamôFeed() {
  state.feedLoading=true;state.feedError='';
  try {
   const profile=await servimaisSupabase.from('profiles').select('full_name,avatar_url').eq('id',state.user.id).maybeSingle();
-  if(!profile.error&&profile.data){state.user.avatar_url=profile.data.avatar_url||'';state.user.full_name=profile.data.full_name||state.user.full_name;}
+  if(!profile.error&&profile.data){state.user.avatar_url=await chamoResolveAvatarUrl(profile.data.avatar_url||'');state.user.full_name=profile.data.full_name||state.user.full_name;}
   const feedScore=await servimaisSupabase.from('chamo_feed_points').select('points').eq('user_id',state.user.id).maybeSingle();
   if(!feedScore.error&&feedScore.data)state.user.feed_points=Number(feedScore.data.points)||0;
   const result=await servimaisSupabase.from('chamo_feed_posts').select('id,author_id,author_name,author_avatar_url,content,before_photo_path,after_photo_path,created_at').eq('status','published').eq('visibility','public').order('created_at',{ascending:false}).limit(50);
