@@ -2337,6 +2337,112 @@ html,body,.app-container{
 }
 </style>
 
+
+<style id="chamo-global-deep-blue-glass-except-wallet">
+/* Identidade global inspirada no Feed: azul profundo, vidro diagonal e dourado.
+   Exclusão intencional: qualquer tela que contenha #walletScroll permanece intacta. */
+.screen:not(:has(#walletScroll)){
+ background:linear-gradient(132deg,#174d78 0%,#236b91 46%,#287f83 100%)!important;
+ color:#f4fbff!important;
+}
+.screen:not(:has(#walletScroll)) :is(.scroll-area,.tab-content,#homeScroll,#authScroll,#formScroll,#profileScroll,#maisScroll,#pedidosScroll,#favoritosScroll,#chatScroll,#mensagensScroll,#supportChatScroll,#contaScroll,.app-menu-scroll,.feed-scroll){
+ background:linear-gradient(132deg,rgba(24,78,120,.96) 0%,rgba(37,105,143,.91) 52%,rgba(42,127,128,.87) 100%)!important;
+ color:#f4fbff!important;
+}
+.screen:not(:has(#walletScroll)) :is(.top-bar,.screen-header){
+ background:linear-gradient(132deg,rgba(29,91,135,.97),rgba(49,126,151,.92) 55%,rgba(55,143,137,.9))!important;
+ border-color:rgba(202,233,245,.3)!important;color:#fff!important;
+ backdrop-filter:blur(14px)!important;-webkit-backdrop-filter:blur(14px)!important;
+}
+.screen:not(:has(#walletScroll)) :is(.top-bar,.screen-header) :is(h1,h2,h3,span,button,i){
+ color:#f7fcff!important;
+}
+.screen:not(:has(#walletScroll)) :is(.card,.bg-card,.border-card,.service-card,.job-card,.stat-card,.category-card,.category-item,.pro-card,.delivery-card,.service-order-card,.customer-map-card,.provider-opportunity-map-panel,.nearby-map-frame,.chamo-delivery-tracking,.menu-intro,.menu-link,.chamo-brand-hero,.chamo-home-slides,.modal-content,.legal-content,.rounded-xl,.rounded-2xl){
+ background:linear-gradient(132deg,rgba(20,68,105,.88) 0%,rgba(35,96,133,.82) 54%,rgba(39,119,120,.76) 100%)!important;
+ color:#f5fbff!important;border:1px solid rgba(192,228,245,.34)!important;
+ border-radius:17px!important;
+ box-shadow:0 10px 25px rgba(9,43,67,.18),inset 0 1px 0 rgba(255,255,255,.12)!important;
+ backdrop-filter:blur(12px)!important;-webkit-backdrop-filter:blur(12px)!important;
+}
+.screen:not(:has(#walletScroll)) :is(.card,.bg-card,.border-card,.service-card,.job-card,.stat-card,.category-card,.category-item,.pro-card,.delivery-card,.service-order-card,.customer-map-card,.provider-opportunity-map-panel,.nearby-map-frame,.chamo-delivery-tracking,.menu-intro,.menu-link,.chamo-brand-hero,.chamo-home-slides,.modal-content,.legal-content,.rounded-xl,.rounded-2xl)::before{
+ border-color:rgba(255,255,255,.12)!important;
+}
+.screen:not(:has(#walletScroll)) :is(h1,h2,h3,h4,h5,p,label,small,strong,b,span,li,dt,dd,legend,.menu-copy strong,.menu-copy small){
+ color:#eff9ff!important;-webkit-text-fill-color:#eff9ff!important;
+}
+.screen:not(:has(#walletScroll)) :is(.muted,.text-muted,.text-secondary,.feed-muted,.menu-kicker,.menu-chevron,.provider-map-legend,.chamo-tracking-status){
+ color:#c9e5f1!important;-webkit-text-fill-color:#c9e5f1!important;
+}
+.screen:not(:has(#walletScroll)) :is(input:not([type=checkbox]):not([type=radio]),select,textarea,.input-dark,.delivery-field,.location-bar-wrapper .input-with-icon){
+ background:linear-gradient(132deg,rgba(12,53,85,.58),rgba(35,91,122,.48))!important;
+ color:#fff!important;-webkit-text-fill-color:#fff!important;
+ border:1px solid rgba(195,229,244,.48)!important;
+ box-shadow:inset 0 1px 5px rgba(7,37,61,.16)!important;border-radius:13px!important;
+}
+.screen:not(:has(#walletScroll)) :is(input,textarea,select)::placeholder{
+ color:#c6deea!important;-webkit-text-fill-color:#c6deea!important;opacity:1!important;
+}
+.screen:not(:has(#walletScroll)) :is(.private-tabs,.service-tabs,.delivery-tabs){
+ background:linear-gradient(132deg,rgba(16,65,102,.74),rgba(45,112,139,.68))!important;
+ border:1px solid rgba(195,229,244,.34)!important;
+ backdrop-filter:blur(14px)!important;-webkit-backdrop-filter:blur(14px)!important;
+}
+.screen:not(:has(#walletScroll)) :is(.private-tab,.menu-icon){
+ background:linear-gradient(132deg,rgba(231,246,255,.17),rgba(255,255,255,.08))!important;
+ color:#eff9ff!important;border:1px solid rgba(207,234,246,.35)!important;
+}
+.screen:not(:has(#walletScroll)) .private-tab.active{
+ background:linear-gradient(120deg,#ffe9a5 0%,#ffd45e 52%,#f4b91e 100%)!important;
+ color:#49370c!important;border-color:#e4b94f!important;
+ box-shadow:0 7px 18px rgba(203,151,33,.2)!important;
+}
+.screen:not(:has(#walletScroll)) .private-tab.active *{color:#49370c!important;-webkit-text-fill-color:#49370c!important}
+.screen:not(:has(#walletScroll)) :is(.btn-yellow,.feed-publish-btn,.service-flow-btn.primary,.nearby-map-expand,.location-bar-wrapper .location-btn,.menu-logout){
+ background:linear-gradient(120deg,#ffe9a5 0%,#ffd45e 52%,#f4b91e 100%)!important;
+ color:#49370c!important;border:1px solid #e4b94f!important;
+ box-shadow:0 7px 18px rgba(203,151,33,.2)!important;
+}
+.screen:not(:has(#walletScroll)) :is(.btn-yellow,.feed-publish-btn,.service-flow-btn.primary,.nearby-map-expand,.location-bar-wrapper .location-btn,.menu-logout) *{
+ color:#49370c!important;-webkit-text-fill-color:#49370c!important;
+}
+.screen:not(:has(#walletScroll)) button:not(.nav-item):not(.leaflet-control-zoom-in):not(.leaflet-control-zoom-out),
+.screen:not(:has(#walletScroll)) .service-flow-btn,
+.screen:not(:has(#walletScroll)) .wallet-action,
+.screen:not(:has(#walletScroll)) .nearby-map-expand{
+ display:flex!important;align-items:center!important;justify-content:center!important;
+ text-align:center!important;line-height:1.25!important;gap:8px!important;
+}
+.screen:not(:has(#walletScroll)) .customer-featured-grid>*{
+ display:flex!important;flex-direction:column!important;align-items:center!important;
+ justify-content:flex-start!important;text-align:center!important;
+ background:linear-gradient(132deg,rgba(20,68,105,.88),rgba(35,96,133,.82) 54%,rgba(39,119,120,.76))!important;
+}
+.screen:not(:has(#walletScroll)) .customer-featured-grid>* :is(p,span,strong,small){width:100%!important;text-align:center!important;overflow-wrap:anywhere!important}
+.screen:not(:has(#walletScroll)) .customer-featured-grid>* .relative{margin-left:auto!important;margin-right:auto!important}
+.screen:not(:has(#walletScroll)) :is(.feed-compose-v2,.feed-post-v2,.feed-post,.feed-reward-note,.feed-upload-tile){
+ background:linear-gradient(132deg,rgba(27,82,127,.94) 0%,rgba(42,111,151,.88) 52%,rgba(48,139,145,.82) 100%)!important;
+ color:#f6fbff!important;border-color:rgba(192,228,245,.42)!important;
+}
+.screen:not(:has(#walletScroll)) :is(.feed-compose-v2,.feed-post-v2,.feed-post,.feed-reward-note,.feed-upload-tile) *{
+ color:#f2faff!important;
+}
+.screen:not(:has(#walletScroll)) .feed-reward-note{
+ background:linear-gradient(132deg,rgba(255,224,151,.2),rgba(247,184,23,.1) 55%,rgba(255,255,255,.07))!important;
+ border-color:rgba(255,213,112,.72)!important;
+}
+.screen:not(:has(#walletScroll)) .feed-upload-tile{
+ background:linear-gradient(132deg,rgba(16,67,105,.46),rgba(78,154,166,.24))!important;
+ border:1px dashed rgba(255,218,126,.82)!important;
+}
+.screen:not(:has(#walletScroll)) :is(.chamo-tracking-person,.chamo-tracking-chip){
+ background:rgba(225,244,252,.16)!important;border:1px solid rgba(192,228,245,.34)!important;color:#f4fbff!important;
+}
+.screen:not(:has(#walletScroll)) :is(.chamo-tracking-map,.chamo-map){background:#d8edf5!important;border:1px solid rgba(192,228,245,.34)!important}
+.screen:not(:has(#walletScroll)) .leaflet-container{color:#24485d!important}
+.screen:not(:has(#walletScroll)) :is(img,video,canvas){max-width:100%!important}
+.screen:not(:has(#walletScroll)) .scroll-area{overflow-x:hidden!important}
+</style>
+
 </head>
 <body>
 
