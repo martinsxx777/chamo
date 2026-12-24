@@ -960,6 +960,14 @@ input, textarea, select { border-radius:14px!important; }
 .chamo-brand-hero { margin:0 18px 18px; overflow:hidden; border-radius:22px; border:1px solid rgba(247,184,23,.25); box-shadow:0 12px 32px rgba(0,0,0,.26); }
 .chamo-brand-hero img { display:block; width:100%; height:auto; aspect-ratio:3/2; object-fit:cover; }
 .chamo-brand-poster-fallback{aspect-ratio:3/2;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;background:radial-gradient(ellipse at 50% 35%,rgba(247,184,23,.23),transparent 58%),linear-gradient(135deg,#262117,#111114 70%);color:#fff}.chamo-poster-mark{font-size:64px;font-weight:950;line-height:1;color:#F7B817;text-shadow:0 0 25px rgba(247,184,23,.2)}.chamo-poster-mark span{font-size:35px;margin-left:-8px}.chamo-brand-poster-fallback strong{font-size:28px;letter-spacing:-1px}.chamo-brand-poster-fallback small{font-size:9px;letter-spacing:3px;color:#bcb6a5}
+/* Animação da marca na posição original do banner, antes dos slides. */
+.chamo-home-brand-animation{height:104px;width:100%;display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden}
+.chamo-home-word{position:absolute;color:#fff;font:800 42px Manrope, sans-serif;letter-spacing:-2px;text-shadow:0 3px 16px rgba(247,184,23,.2);animation:chamo-home-word-dance 4s ease-in-out infinite}
+.chamo-home-symbol{position:absolute;display:flex;align-items:center;justify-content:center;gap:2px;color:#F7B817;font:950 68px Manrope, sans-serif;line-height:1;letter-spacing:-5px;opacity:0;transform:scale(.55) rotate(-8deg);text-shadow:0 0 25px rgba(247,184,23,.28);animation:chamo-home-symbol-arrive 4s ease-in-out infinite}
+.chamo-home-symbol span{font-size:43px;line-height:1;letter-spacing:0;margin-left:1px;transform:translateY(-5px)}
+@keyframes chamo-home-word-dance{0%,7%{opacity:0;transform:translateY(18px) rotate(-8deg) scale(.78)}14%{opacity:1;transform:translateY(-7px) rotate(7deg) scale(1.06)}22%{transform:translateY(4px) rotate(-5deg) scale(.98)}30%{transform:translateY(-4px) rotate(4deg) scale(1.02)}38%,48%{opacity:1;transform:translateY(0) rotate(0) scale(1)}58%,100%{opacity:0;transform:translateY(-12px) scale(.78)}}
+@keyframes chamo-home-symbol-arrive{0%,48%{opacity:0;transform:scale(.55) rotate(-8deg)}60%{opacity:1;transform:scale(1.12) rotate(3deg)}70%,92%{opacity:1;transform:scale(1) rotate(0)}100%{opacity:0;transform:scale(.78) rotate(6deg)}}
+@media(prefers-reduced-motion:reduce){.chamo-home-word{display:none;animation:none}.chamo-home-symbol{position:relative;opacity:1;transform:none;animation:none}}
 @media (prefers-reduced-motion: reduce) { *,*::before,*::after { animation-duration:.01ms!important; animation-iteration-count:1!important; scroll-behavior:auto!important; transition-duration:.01ms!important; } .chamo-hammer,.chamo-logo-hammer { animation:none!important; } }
 .logo.chamo-logo-visible,.logo.chamo-logo-visible span { color:#F7B817!important; }
 .chamo-logo-hammer { animation:chamo-logo-hammer-tap 1.05s ease-in-out infinite; }
@@ -4458,7 +4466,7 @@ function renderHomeContratante() {
         ${renderTopBar("openAppMenu()", "showNotifications()")}
         ${renderLocationBarWithButton(state.address)}
         <div class="scroll-area pb-3" id="homeScroll">
-            <div class="chamo-brand-hero chamo-brand-poster-fallback" role="img" aria-label="Chamô Fast Services — profissionais qualificados, atendimento rápido e serviços em um só lugar"><div class="chamo-poster-mark">C<span>⌂</span></div><strong>Chamô</strong><small>FAST SERVICES</small></div>
+            <div class="chamo-brand-hero chamo-brand-poster-fallback" role="group" aria-label="Chamô Fast Services — profissionais qualificados, atendimento rápido e serviços em um só lugar"><div class="chamo-home-brand-animation" role="img" aria-label="Chamô dança e se transforma no símbolo C com a casinha à direita"><span class="chamo-home-word" aria-hidden="true">Chamô</span><span class="chamo-home-symbol" aria-hidden="true">C<span>⌂</span></span></div><small>FAST SERVICES</small></div>
             ${renderSlides()}
             ${renderContratanteTabs()}
             ${renderContratanteTabContent()}
