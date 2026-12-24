@@ -2693,6 +2693,52 @@ html,body,.app-container{
 .chamo-rating-count{white-space:nowrap!important;letter-spacing:normal!important}
 #homeScroll .customer-featured-grid .chamo-rating-inline{margin:5px auto 3px!important}
 </style>
+
+<style id="chamo-black-notifications-deliveries-text-20261223">
+/* Texto preto nas áreas de notificações e entregas, com superfícies claras para preservar a leitura. */
+[role="dialog"]:has(#chamoNotificationsTitle),
+[role="dialog"][aria-labelledby="chamoNotificationsTitle"]{
+ color:#101820!important;
+}
+[role="dialog"]:has(#chamoNotificationsTitle)>section,
+[role="dialog"][aria-labelledby="chamoNotificationsTitle"]>section{
+ background:linear-gradient(135deg,rgba(222,242,255,.98),rgba(197,229,246,.96))!important;
+ color:#101820!important;
+}
+[role="dialog"]:has(#chamoNotificationsTitle)>section *:not(button):not(button *),
+[role="dialog"][aria-labelledby="chamoNotificationsTitle"]>section *:not(button):not(button *){
+ color:#101820!important;-webkit-text-fill-color:#101820!important;
+}
+[role="dialog"]:has(#chamoNotificationsTitle)>section :is(.chamo-notify-settings,.notification-item,.notification-card,.chamo-notification-item){
+ background:rgba(255,255,255,.82)!important;border-color:rgba(25,83,112,.2)!important;
+}
+[role="dialog"]:has(#chamoNotificationsTitle)>section button[aria-label="Fechar notificações"]{
+ color:#101820!important;background:#eaf6ff!important;border-color:#9fc8dc!important;
+}
+/* Entregas: texto preto em formulários, cartões, instruções, rastreamento e abas relacionadas. */
+#homeScroll :is(.delivery-card,.delivery-muted,.delivery-field,.chamo-delivery-tracking,.chamo-tracking-heading,.chamo-tracking-steps,.chamo-tracking-step,.provider-map-panel,.provider-map-legend,.provider-map-controls,.nearby-map-frame-head),
+#homeScroll :is(.delivery-card,.delivery-muted,.chamo-delivery-tracking,.chamo-tracking-heading,.chamo-tracking-steps,.chamo-tracking-step,.provider-map-panel,.provider-map-legend,.provider-map-controls,.nearby-map-frame-head) *,
+#pedidosScroll :is(.delivery-card,.delivery-muted,.delivery-field,.chamo-delivery-tracking,.chamo-tracking-heading,.chamo-tracking-steps,.chamo-tracking-step),
+#pedidosScroll :is(.delivery-card,.delivery-muted,.chamo-delivery-tracking,.chamo-tracking-heading,.chamo-tracking-steps,.chamo-tracking-step) *,
+#homeScroll .private-tab,
+#homeScroll .private-tab *,
+#pedidosScroll .private-tab,
+#pedidosScroll .private-tab *{
+ color:#101820!important;-webkit-text-fill-color:#101820!important;
+}
+#homeScroll :is(.delivery-card,.chamo-delivery-tracking,.provider-map-panel,.nearby-map-frame-head),
+#pedidosScroll :is(.delivery-card,.chamo-delivery-tracking){
+ background:linear-gradient(135deg,rgba(224,243,255,.96),rgba(193,226,244,.94))!important;
+ border-color:rgba(28,91,123,.3)!important;
+}
+#homeScroll :is(.delivery-field),
+#pedidosScroll :is(.delivery-field){
+ background:#fff!important;color:#101820!important;-webkit-text-fill-color:#101820!important;
+ border-color:#9fc8dc!important;
+}
+#homeScroll .delivery-field::placeholder,
+#pedidosScroll .delivery-field::placeholder{color:#526b7a!important;-webkit-text-fill-color:#526b7a!important;opacity:1!important}
+</style>
 </head>
 <body>
 
