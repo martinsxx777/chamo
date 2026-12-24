@@ -2239,6 +2239,104 @@ html,body,.app-container{
 }
 </style>
 
+
+<style id="chamo-feed-deep-blue-diagonal-glass">
+/* Feed: azul profundo luminoso (sem marinho/preto), vidro translúcido diagonal e texto de alto contraste. */
+.screen .feed-scroll{
+ background:
+  linear-gradient(132deg,rgba(28,91,137,.96) 0%,rgba(44,119,157,.91) 48%,rgba(44,145,151,.86) 100%)!important;
+ color:#f5fbff!important;
+}
+.screen .feed-scroll :is(.feed-compose-v2,.feed-post-v2){
+ position:relative!important;isolation:isolate!important;overflow:hidden!important;
+ background:
+  linear-gradient(132deg,rgba(27,82,127,.94) 0%,rgba(42,111,151,.88) 52%,rgba(48,139,145,.82) 100%)!important;
+ border:1px solid rgba(192,228,245,.42)!important;
+ border-radius:20px!important;
+ box-shadow:0 12px 28px rgba(17,56,84,.2),inset 0 1px 0 rgba(255,255,255,.16)!important;
+ color:#f6fbff!important;
+ backdrop-filter:blur(14px)!important;-webkit-backdrop-filter:blur(14px)!important;
+}
+.screen .feed-scroll :is(.feed-compose-v2,.feed-post-v2)::before{
+ content:""!important;position:absolute!important;inset:0!important;z-index:-1!important;pointer-events:none!important;
+ background:linear-gradient(132deg,rgba(255,255,255,.13) 0%,rgba(255,255,255,.035) 42%,rgba(119,225,213,.13) 100%)!important;
+}
+.screen .feed-scroll :is(.feed-compose-v2,.feed-post-v2) :is(.feed-compose-head b,.feed-post-author b,.feed-comment b){
+ color:#fff!important;-webkit-text-fill-color:#fff!important;
+}
+.screen .feed-scroll :is(.feed-compose-head small,.feed-post-author small,.feed-profile-row,.feed-post-stats,.feed-comment small){
+ color:#d4eaf5!important;-webkit-text-fill-color:#d4eaf5!important;
+}
+.screen .feed-scroll .feed-compose-v2 textarea,
+.screen .feed-scroll .feed-comment-form input{
+ background:rgba(13,55,87,.48)!important;color:#fff!important;
+ -webkit-text-fill-color:#fff!important;border:1px solid rgba(190,226,245,.48)!important;
+ box-shadow:inset 0 1px 5px rgba(7,37,61,.16)!important;
+}
+.screen .feed-scroll :is(.feed-compose-v2 textarea,.feed-comment-form input)::placeholder{
+ color:#d4e7f1!important;-webkit-text-fill-color:#d4e7f1!important;opacity:1!important;
+}
+.screen .feed-scroll .feed-upload-tile{
+ background:linear-gradient(132deg,rgba(16,67,105,.46),rgba(78,154,166,.24))!important;
+ border:1px dashed rgba(255,218,126,.82)!important;color:#ffe5a4!important;
+}
+.screen .feed-scroll .feed-upload-tile b{color:#fff!important;-webkit-text-fill-color:#fff!important}
+.screen .feed-scroll .feed-upload-tile small{color:#d6eaf2!important;-webkit-text-fill-color:#d6eaf2!important}
+.screen .feed-scroll .feed-upload-tile input{
+ color:#f3faff!important;-webkit-text-fill-color:#f3faff!important;max-width:100%!important;
+}
+.screen .feed-scroll .feed-reward-note{
+ background:linear-gradient(132deg,rgba(255,224,151,.2),rgba(247,184,23,.1) 55%,rgba(255,255,255,.07))!important;
+ border:1px solid rgba(255,213,112,.72)!important;
+ color:#fff0c4!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.13)!important;
+}
+.screen .feed-scroll .feed-reward-note b{color:#ffe19a!important;-webkit-text-fill-color:#ffe19a!important}
+.screen .feed-scroll .feed-reward-note span{color:#f4e7c9!important;-webkit-text-fill-color:#f4e7c9!important}
+.screen .feed-scroll .feed-post-badge{
+ background:linear-gradient(135deg,rgba(255,224,151,.25),rgba(247,184,23,.15))!important;
+ border:1px solid rgba(255,215,130,.55)!important;color:#ffe5a4!important;
+}
+.screen .feed-scroll .feed-post-copy{
+ color:#f4fbff!important;-webkit-text-fill-color:#f4fbff!important;
+ font-size:14px!important;line-height:1.6!important;
+}
+.screen .feed-scroll .feed-before-after figure{
+ background:rgba(10,48,75,.48)!important;border:1px solid rgba(214,239,248,.28)!important;
+}
+.screen .feed-scroll .feed-before-after figcaption{
+ background:rgba(12,47,72,.86)!important;color:#fff!important;
+ border:1px solid rgba(255,255,255,.2)!important;
+}
+.screen .feed-scroll .feed-post-actions,
+.screen .feed-scroll .feed-comments{border-color:rgba(220,241,250,.3)!important}
+.screen .feed-scroll .feed-post-actions button{
+ display:flex!important;align-items:center!important;justify-content:center!important;
+ gap:6px!important;text-align:center!important;
+ background:rgba(12,59,91,.28)!important;border:1px solid rgba(213,237,247,.24)!important;
+ color:#f1f9ff!important;border-radius:12px!important;min-width:0!important;
+}
+.screen .feed-scroll .feed-post-actions button.liked{
+ color:#ffd1df!important;border-color:rgba(255,172,199,.55)!important;
+}
+.screen .feed-scroll .feed-comment p{color:#edf7fc!important;-webkit-text-fill-color:#edf7fc!important}
+.screen .feed-scroll .feed-comment-form button{
+ display:flex!important;align-items:center!important;justify-content:center!important;
+ background:linear-gradient(120deg,#ffe9a5,#f4b91e)!important;color:#49370c!important;
+ border:1px solid #e4b94f!important;font-weight:800!important;
+}
+.screen .feed-scroll .feed-avatar{border-color:rgba(255,221,139,.92)!important}
+.screen .feed-scroll :is(.feed-compose-v2,.feed-post-v2) :is(p,span,label,small,strong,b){
+ text-shadow:none!important;
+}
+@media(max-width:380px){
+ .screen .feed-scroll{padding-left:9px!important;padding-right:9px!important}
+ .screen .feed-scroll .feed-post-actions{gap:4px!important}
+ .screen .feed-scroll .feed-post-actions button{font-size:10px!important;padding:9px 2px!important}
+ .screen .feed-scroll .feed-upload-tile{padding:10px!important}
+ .screen .feed-scroll .feed-upload-tile input{font-size:9px!important}
+}
+</style>
+
 </head>
 <body>
 
