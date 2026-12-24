@@ -2977,6 +2977,60 @@ html,body{max-width:100%;overflow-x:hidden;background:var(--chamo-noir-bg)!impor
 #walletScroll :is(i,svg){color:var(--chamo-noir-amber)!important}
 
 </style>
+
+<style id="chamo-readable-type-refinement">
+/* Legibilidade geral: não alcança splash, marca animada nem carteira dourada. */
+@media (min-width: 0px) {
+  .app-container .screen:not(:has(#walletScroll)) {
+    color: #F4F1EA;
+  }
+  .app-container .screen:not(:has(#walletScroll)) p,
+  .app-container .screen:not(:has(#walletScroll)) li,
+  .app-container .screen:not(:has(#walletScroll)) label,
+  .app-container .screen:not(:has(#walletScroll)) .description,
+  .app-container .screen:not(:has(#walletScroll)) .subtitle,
+  .app-container .screen:not(:has(#walletScroll)) .helper-text,
+  .app-container .screen:not(:has(#walletScroll)) .form-hint {
+    color: #D2CFC6;
+    font-size: max(14px, 1em);
+    line-height: 1.5;
+  }
+  .app-container .screen:not(:has(#walletScroll)) small,
+  .app-container .screen:not(:has(#walletScroll)) .muted,
+  .app-container .screen:not(:has(#walletScroll)) .text-muted,
+  .app-container .screen:not(:has(#walletScroll)) .hint {
+    color: #B8B5AC;
+    font-size: max(12px, 1em);
+    line-height: 1.45;
+  }
+  .app-container .screen:not(:has(#walletScroll)) h1,
+  .app-container .screen:not(:has(#walletScroll)) h2,
+  .app-container .screen:not(:has(#walletScroll)) h3,
+  .app-container .screen:not(:has(#walletScroll)) .section-title,
+  .app-container .screen:not(:has(#walletScroll)) .card-title {
+    color: #FFFDF7;
+    text-shadow: none;
+  }
+  .app-container .screen:not(:has(#walletScroll)) button,
+  .app-container .screen:not(:has(#walletScroll)) .tab,
+  .app-container .screen:not(:has(#walletScroll)) .nav-item {
+    font-size: max(14px, 1em);
+    font-weight: 600;
+  }
+  .app-container .screen:not(:has(#walletScroll)) input,
+  .app-container .screen:not(:has(#walletScroll)) textarea,
+  .app-container .screen:not(:has(#walletScroll)) select {
+    color: #FFFDF7;
+    font-size: max(15px, 1em);
+  }
+  .app-container .screen:not(:has(#walletScroll)) input::placeholder,
+  .app-container .screen:not(:has(#walletScroll)) textarea::placeholder {
+    color: #B8B5AC;
+    opacity: 1;
+  }
+}
+</style>
+
 </head>
 <body>
 
