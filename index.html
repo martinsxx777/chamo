@@ -3001,6 +3001,50 @@ html,body,.app-container{
   border:1px solid #D9AD42!important;
 }
 </style>
+
+<style id="chamo-notifications-black-text-and-login-wrap-fix-20261224">
+/* Central Chamô: textos solicitados em preto, com contraste e hierarquia consistentes. */
+[role="dialog"]:has(#chamoNotificationsTitle) > section,
+[role="dialog"][aria-labelledby="chamoNotificationsTitle"] > section{
+  background:linear-gradient(145deg,#f4f7fb,#e8eef5)!important;
+  color:#111820!important;
+}
+[role="dialog"]:has(#chamoNotificationsTitle) #chamoNotificationsTitle,
+[role="dialog"]:has(#chamoNotificationsTitle) p,
+[role="dialog"]:has(#chamoNotificationsTitle) h3,
+[role="dialog"]:has(#chamoNotificationsTitle) b,
+[role="dialog"]:has(#chamoNotificationsTitle) span,
+[role="dialog"]:has(#chamoNotificationsTitle) small,
+[role="dialog"]:has(#chamoNotificationsTitle) .chamo-notify-settings,
+[role="dialog"]:has(#chamoNotificationsTitle) .chamo-notify-settings span,
+[role="dialog"]:has(#chamoNotificationsTitle) .chamo-notify-settings b{
+  color:#111820!important;
+}
+[role="dialog"]:has(#chamoNotificationsTitle) .chamo-notify-settings{
+  background:#dce6f0!important;
+  border-color:#b8c7d6!important;
+  border-radius:13px!important;
+  line-height:1.45!important;
+}
+[role="dialog"]:has(#chamoNotificationsTitle) .chamo-notify-settings button{
+  color:#171719!important;
+  background:#f7b817!important;
+  flex:0 0 auto!important;
+}
+[role="dialog"]:has(#chamoNotificationsTitle) > section > p:last-child{
+  color:#111820!important;
+  max-width:100%!important;
+  margin:16px auto 2px!important;
+  padding:0 8px!important;
+  font-size:11px!important;
+  line-height:1.45!important;
+  text-align:center!important;
+  text-wrap:pretty;
+  overflow-wrap:normal!important;
+  word-break:normal!important;
+}
+</style>
+
 </head>
 <body>
 
