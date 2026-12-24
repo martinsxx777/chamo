@@ -2953,6 +2953,53 @@ html,body,.app-container{
 #homeScroll .nearby-map-frame-head :is(span,i){color:#F7D783!important;-webkit-text-fill-color:#F7D783!important}
 .delivery-gps-shortcut{display:grid;gap:3px}
 .delivery-gps-shortcut .wallet-action{min-height:44px}
+/* Login: links legais em linha contínua, sem quebrar as expressões no meio. */
+.chamo-legal-note{
+  display:block!important;width:100%!important;max-width:100%!important;
+  box-sizing:border-box!important;padding:16px 10px 10px!important;
+  font-size:11px!important;line-height:1.65!important;text-align:center!important;
+  white-space:normal!important;overflow-wrap:normal!important;word-break:normal!important;
+}
+.chamo-legal-note .legal-inline-link{
+  display:inline!important;white-space:nowrap!important;word-break:keep-all!important;
+  overflow-wrap:normal!important;vertical-align:baseline!important;
+  margin:0 2px!important;line-height:inherit!important;
+}
+/* Central de notificações: desfaz as regras antigas de superfície azul-clara. */
+[role="dialog"]:has(#chamoNotificationsTitle),
+[role="dialog"][aria-labelledby="chamoNotificationsTitle"]{
+  background:rgba(3,8,16,.82)!important;color:#EAF1FA!important;
+}
+[role="dialog"]:has(#chamoNotificationsTitle)>section,
+[role="dialog"][aria-labelledby="chamoNotificationsTitle"]>section{
+  background:linear-gradient(155deg,#142B45 0%,#0B1728 72%,#081321 100%)!important;
+  border:1px solid rgba(247,184,23,.48)!important;color:#EAF1FA!important;
+  box-shadow:0 24px 80px rgba(0,0,0,.62)!important;
+}
+[role="dialog"]:has(#chamoNotificationsTitle)>section :is(p,h1,h2,h3,h4,span,strong,b,small,time,div),
+[role="dialog"][aria-labelledby="chamoNotificationsTitle"]>section :is(p,h1,h2,h3,h4,span,strong,b,small,time,div){
+  color:#EAF1FA!important;-webkit-text-fill-color:#EAF1FA!important;
+}
+[role="dialog"]:has(#chamoNotificationsTitle)>section h2,
+[role="dialog"]:has(#chamoNotificationsTitle)>section .chamo-notify-settings b{
+  color:#FFE09A!important;-webkit-text-fill-color:#FFE09A!important;
+}
+[role="dialog"]:has(#chamoNotificationsTitle)>section :is(.chamo-notify-settings,.notification-item,.notification-card,.chamo-notification-item){
+  background:linear-gradient(145deg,#182F49,#102238)!important;
+  border:1px solid rgba(247,184,23,.24)!important;color:#EAF1FA!important;
+}
+[role="dialog"]:has(#chamoNotificationsTitle)>section .chamo-notify-settings{
+  background:rgba(247,184,23,.09)!important;border-color:rgba(247,184,23,.34)!important;
+}
+[role="dialog"]:has(#chamoNotificationsTitle)>section button[aria-label="Fechar notificações"]{
+  background:#1B2B40!important;color:#F4F7FC!important;
+  -webkit-text-fill-color:#F4F7FC!important;border-color:rgba(247,184,23,.35)!important;
+}
+[role="dialog"]:has(#chamoNotificationsTitle)>section .chamo-notify-settings button{
+  background:linear-gradient(135deg,#FFE69A,#F7B817)!important;
+  color:#392900!important;-webkit-text-fill-color:#392900!important;
+  border:1px solid #D9AD42!important;
+}
 </style>
 </head>
 <body>
