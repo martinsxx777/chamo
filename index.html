@@ -5004,7 +5004,7 @@ function renderAuthScreen() {
         <button class="btn-yellow" ${disabled ? 'disabled' : ''} onclick="submitAuth()" id="authSubmitBtn">
             ${isLogin ? 'Entrar' : 'Criar conta'}
         </button>
-        <p class="chamo-legal-note chamo-legal-note-one-line">Ao continuar, você aceita a <button type="button" class="legal-inline-link" onclick="openLegal('privacy_policy')">Política de Privacidade e LGPD</button> e os <button type="button" class="legal-inline-link" onclick="openLegal('terms_of_use')">Termos de Uso</button>.</p>
+        <p class="chamo-legal-note chamo-legal-note-flow"><span class="chamo-legal-prefix">Ao continuar, você aceita</span><span class="chamo-legal-link-group"><button type="button" class="legal-inline-link" onclick="openLegal('privacy_policy')">Política de Privacidade e LGPD</button><span class="chamo-legal-connector">e os</span><button type="button" class="legal-inline-link" onclick="openLegal('terms_of_use')">Termos de Uso</button>.</span></p>
     `;
 
 
@@ -6414,7 +6414,7 @@ function renderFeedPost(post){
 }
 function renderFeedScreen() {
  const posts=state.feedPosts||[],avatar=state.user?.avatar_url||'';
- let html=renderScreenHeader('Feed Chamô',"goToScreen('home')",'<button class="wallet-refresh" aria-label="Atualizar feed" onclick="refreshChamôFeed()"><i class="fas fa-rotate"></i></button>');
+ let html=renderScreenHeader('Feed Chamô',"goToScreen('home')",'<button class="wallet-refresh wallet-refresh-control" aria-label="Atualizar feed" onclick="refreshChamôFeed()"><i class="fas fa-rotate"></i></button>');
  html+='<div class="scroll-area feed-scroll"><section class="feed-compose-v2"><div class="feed-compose-head">'+feedAvatar(avatar,state.user?.name||state.user?.full_name)+'<div><b>Mostre seu trabalho!</b><small>Compartilhe resultados e conquistas.</small></div></div>';
  html+='<textarea id="feedPostText" maxlength="3000" placeholder="Conte como foi seu serviço, mostre o antes e depois…"></textarea><div class="feed-reward-note"><b>⭐ Recompensas do Feed</b><span>+2 estrelas por publicação · +1 ponto pela foto do antes · +1 ponto pela foto do depois.</span><span>Quem comenta ganha +1 ponto e quem recebe o comentário também ganha +1. Quem reage ganha +1 ponto e quem recebe a reação também ganha +1.</span></div><div class="feed-upload-grid">';
  html+='<label class="feed-upload-tile"><i class="fas fa-image"></i><b>Foto do antes</b><small>Como estava</small><input id="feedBeforePhoto" type="file" accept="image/jpeg,image/png,image/webp"></label>';
@@ -7000,6 +7000,74 @@ bootstrapChamo().catch(error => {
     render();
 });
 </script>
+
+
+<style id="chamo-unified-controls-and-legal-layout-20261224">
+/* Aviso legal: texto e links em fluxo natural, com espaços reais e sem cortes. */
+#authScroll .chamo-legal-note-flow{
+ display:flex!important;flex-wrap:wrap!important;align-items:baseline!important;
+ justify-content:center!important;column-gap:4px!important;row-gap:3px!important;
+ width:100%!important;max-width:100%!important;box-sizing:border-box!important;
+ margin:0!important;padding:12px 12px 10px!important;
+ color:#aebbd0!important;font-size:11px!important;line-height:1.5!important;
+ text-align:center!important;white-space:normal!important;overflow:visible!important;
+ overflow-wrap:normal!important;word-break:normal!important;
+}
+#authScroll .chamo-legal-note-flow .chamo-legal-prefix,
+#authScroll .chamo-legal-note-flow .chamo-legal-link-group{
+ display:inline!important;white-space:normal!important;
+}
+#authScroll .chamo-legal-note-flow .chamo-legal-link-group{
+ display:inline-flex!important;flex-wrap:wrap!important;align-items:baseline!important;
+ justify-content:center!important;column-gap:4px!important;row-gap:2px!important;
+}
+#authScroll .chamo-legal-note-flow .legal-inline-link{
+ display:inline!important;flex:0 1 auto!important;width:auto!important;max-width:100%!important;
+ min-height:0!important;padding:0!important;margin:0!important;
+ border:0!important;background:transparent!important;color:#69A7FF!important;
+ font:inherit!important;line-height:inherit!important;text-decoration:underline!important;
+ white-space:normal!important;overflow-wrap:normal!important;word-break:normal!important;
+}
+#authScroll .chamo-legal-note-flow .chamo-legal-connector{white-space:nowrap!important}
+/* Botões de atualizar do Feed e da Carteira: mesma peça visual e mesma área de toque. */
+.wallet-refresh-control{
+ display:inline-flex!important;align-items:center!important;justify-content:center!important;
+ flex:0 0 38px!important;width:38px!important;min-width:38px!important;
+ height:38px!important;min-height:38px!important;padding:0!important;
+ border:1px solid #d6a52c!important;border-radius:12px!important;
+ background:linear-gradient(145deg,#ffe69a,#f7b817)!important;
+ color:#302307!important;box-shadow:0 4px 12px rgba(202,145,16,.2)!important;
+}
+.wallet-refresh-control i{color:#302307!important;-webkit-text-fill-color:#302307!important}
+/* Barra inferior: cinco áreas com largura igual, ícones e rótulos alinhados. */
+.bottom-nav{
+ display:flex!important;align-items:stretch!important;justify-content:space-between!important;
+ gap:4px!important;padding:7px 7px calc(7px + env(safe-area-inset-bottom))!important;
+}
+.bottom-nav .nav-item{
+ display:flex!important;flex:1 1 0!important;min-width:0!important;max-width:none!important;
+ flex-direction:column!important;align-items:center!important;justify-content:center!important;
+ gap:4px!important;padding:4px 1px!important;margin:0!important;
+ font-size:9px!important;line-height:1.15!important;white-space:nowrap!important;
+ overflow:visible!important;overflow-wrap:normal!important;
+}
+.bottom-nav .nav-item i{
+ display:grid!important;place-items:center!important;flex:0 0 36px!important;
+ width:36px!important;height:36px!important;margin:0!important;
+ font-size:16px!important;line-height:1!important;
+}
+.bottom-nav .nav-item span{
+ display:block!important;max-width:100%!important;min-width:0!important;
+ font-size:9px!important;line-height:1.15!important;text-align:center!important;
+ white-space:nowrap!important;letter-spacing:0!important;
+}
+@media(max-width:360px){
+ .bottom-nav{gap:2px!important;padding-left:4px!important;padding-right:4px!important}
+ .bottom-nav .nav-item{font-size:8px!important}
+ .bottom-nav .nav-item i{width:33px!important;height:33px!important;flex-basis:33px!important;font-size:15px!important}
+ .bottom-nav .nav-item span{font-size:8px!important}
+}
+</style>
 
 </body>
 </html>
