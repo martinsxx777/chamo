@@ -1492,6 +1492,66 @@ input::placeholder,textarea::placeholder { font-size:14px; }
 @media(max-width:360px){.bottom-nav{padding-left:2px!important;padding-right:2px!important}.bottom-nav .nav-item span{font-size:8px!important;letter-spacing:-.35px!important}}
 </style>
 
+
+<style id="chamo-feed-file-contrast-fix">
+/* Contraste dos seletores de arquivo no Feed: remove o botão branco do navegador. */
+.feed-upload-tile input[type="file"],
+.feed-profile-row input[type="file"] {
+  color: #EAF0F8 !important;
+  background: #0B111B !important;
+  border: 1px solid rgba(247,184,23,.42) !important;
+  border-radius: 9px !important;
+  padding: 7px !important;
+  min-width: 0;
+}
+.feed-upload-tile input[type="file"]::file-selector-button,
+.feed-profile-row input[type="file"]::file-selector-button {
+  background: #17191D !important;
+  color: #FFFFFF !important;
+  border: 1px solid #F7B817 !important;
+  border-radius: 7px !important;
+  padding: 6px 9px !important;
+  margin-right: 8px !important;
+  font: inherit;
+}
+.feed-upload-tile input[type="file"]::-webkit-file-upload-button,
+.feed-profile-row input[type="file"]::-webkit-file-upload-button {
+  background: #17191D !important;
+  color: #FFFFFF !important;
+  border: 1px solid #F7B817 !important;
+  border-radius: 7px !important;
+  padding: 6px 9px !important;
+  margin-right: 8px !important;
+  font: inherit;
+}
+/* Navegação preta; item ativo com texto branco e ícone dentro do círculo amarelo. */
+.bottom-nav {
+  background: #050608 !important;
+}
+.bottom-nav .nav-item {
+  color: #A0A8B5 !important;
+  background: transparent !important;
+}
+.bottom-nav .nav-item.active {
+  color: #FFFFFF !important;
+  font-weight: 800 !important;
+}
+.bottom-nav .nav-item.active i {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  margin-bottom: 1px;
+  border-radius: 50%;
+  background: #F7B817 !important;
+  color: #111318 !important;
+  box-shadow: 0 0 0 3px rgba(247,184,23,.14);
+}
+.bottom-nav .nav-item.active span {
+  color: #FFFFFF !important;
+}
+</style>
+
 </head>
 <body>
 
