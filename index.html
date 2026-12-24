@@ -3119,6 +3119,68 @@ html,body{max-width:100%;overflow-x:hidden;background:var(--chamo-noir-bg)!impor
 #homeScroll .chamo-home-slides .slide-btn{width:28px!important;height:28px!important}
 </style>
 
+
+<style id="chamo-readable-type-and-round-nav-fix-20261224">
+/* Legibilidade real no app: aumenta textos pequenos sem atingir splash, marca ou carteira. */
+@media (min-width:0px) {
+  .app-container .screen:not(:has(#walletScroll)) :is(p,li,label,.description,.subtitle,.helper-text,.form-hint,.text-xs,.text-sm,[class*="text-10"],[class*="text-11"],[class*="text-12"],[class*="text-13"],[class*="text-14"]) {
+    font-size: max(16px, 1em)!important;
+    line-height:1.48!important;
+  }
+  .app-container .screen:not(:has(#walletScroll)) :is(small,.muted,.text-muted,.hint) {
+    font-size:max(14px,1em)!important;
+    line-height:1.45!important;
+  }
+  .app-container .screen:not(:has(#walletScroll)) :is(h1,h2,h3,h4,.section-title,.card-title) {
+    line-height:1.2!important;
+  }
+  .app-container .screen:not(:has(#walletScroll)) :is(button,.tab,.private-tab,.category-item,.btn-yellow) {
+    font-size:max(16px,1em)!important;
+  }
+  .app-container .screen:not(:has(#walletScroll)) :is(input,textarea,select) {
+    font-size:16px!important;
+  }
+  .bottom-nav .nav-item {
+    background:transparent!important;
+    border:0!important;
+    outline:0!important;
+    box-shadow:none!important;
+    border-radius:0!important;
+    font-size:13px!important;
+  }
+  .bottom-nav .nav-item::before,
+  .bottom-nav .nav-item::after {
+    content:none!important;
+    display:none!important;
+    background:transparent!important;
+    border:0!important;
+    box-shadow:none!important;
+  }
+  .bottom-nav .nav-item i {
+    box-sizing:border-box!important;
+    width:38px!important;height:38px!important;min-width:38px!important;
+    flex:0 0 38px!important;
+    border-radius:50%!important;
+    clip-path:circle(50%)!important;
+    overflow:hidden!important;
+    background:rgba(255,255,255,.055)!important;
+    border:1px solid rgba(255,255,255,.08)!important;
+  }
+  .bottom-nav .nav-item.active {
+    background:transparent!important;
+    border:0!important;
+    box-shadow:none!important;
+  }
+  .bottom-nav .nav-item.active i {
+    width:38px!important;height:38px!important;min-width:38px!important;
+    flex:0 0 38px!important;border-radius:50%!important;
+    clip-path:circle(50%)!important;
+    background:linear-gradient(145deg,#FFE18A,#F7B817)!important;
+    border:1px solid rgba(255,225,138,.9)!important;
+  }
+}
+</style>
+
 </head>
 <body>
 
