@@ -4830,7 +4830,7 @@ function renderHomeContratante() {
         ${renderTopBar("openAppMenu()", "showNotifications()")}
         ${renderLocationBarWithButton(state.address)}
         <div class="scroll-area pb-3" id="homeScroll">
-            <div class="chamo-brand-hero chamo-brand-poster-fallback" role="group" aria-label="Chamô Fast Services — profissionais qualificados, atendimento rápido e serviços em um só lugar"><div class="chamo-home-brand-animation" role="img" aria-label="Chamô dança e se transforma no símbolo C com a casinha à direita"><span class="chamo-home-word" aria-hidden="true">Chamô</span><span class="chamo-home-symbol" aria-hidden="true">C<span>⌂</span></span></div><small>FAST SERVICES</small></div>
+            <div class="chamo-brand-hero chamo-brand-poster-fallback" role="group" aria-label="Chamô Fast Services — profissionais qualificados, atendimento rápido e serviços em um só lugar"><div class="chamo-home-brand-animation" role="img" aria-label="Chamô dança e se transforma no símbolo C com a casinha à direita"><span class="chamo-home-word" aria-hidden="true">Cham<span class="chamo-home-accent">ô</span></span><span class="chamo-home-symbol" aria-hidden="true">C<span>⌂</span></span></div><small>FAST SERVICES</small></div>
             ${renderSlides()}
             ${renderContratanteTabs()}
             ${renderContratanteTabContent()}
@@ -7929,6 +7929,11 @@ body .screen .chamo-tracking-map{
   padding-top:6px!important;padding-bottom:6px!important;
 }
 
+
+/* CHAMO-BRAND-ACCENT-20261224: destaque dourado dos caracteres da marca, sem alterar a animação */
+.chamo-home-word .chamo-home-accent{color:#F7B817}
+.chamo-home-symbol{color:#F7B817}
+.chamo-home-symbol>span{color:#F7B817;text-shadow:0 0 14px rgba(247,184,23,.42)}
 </style>
 
 
