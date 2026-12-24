@@ -3045,6 +3045,41 @@ html,body,.app-container{
 }
 </style>
 
+
+<style id="chamo-login-legal-note-layout-fix-20261224">
+/* Rodapé legal do login em linhas intencionais, sem colar palavras ou quebrar os links. */
+#authScroll .chamo-legal-note{
+  display:flex!important;
+  flex-direction:column!important;
+  align-items:center!important;
+  justify-content:center!important;
+  gap:3px!important;
+  width:100%!important;
+  max-width:100%!important;
+  padding:16px 8px 10px!important;
+  margin:0!important;
+  text-align:center!important;
+  font-size:11px!important;
+  line-height:1.45!important;
+  white-space:normal!important;
+  overflow-wrap:normal!important;
+  word-break:normal!important;
+}
+#authScroll .chamo-legal-note>span{
+  display:block!important;
+  max-width:100%!important;
+  white-space:normal!important;
+  text-align:center!important;
+}
+#authScroll .chamo-legal-note .legal-inline-link{
+  display:inline-block!important;
+  white-space:nowrap!important;
+  word-break:keep-all!important;
+  overflow-wrap:normal!important;
+  vertical-align:baseline!important;
+  margin:0 1px!important;
+}
+</style>
 </head>
 <body>
 
@@ -4969,9 +5004,10 @@ function renderAuthScreen() {
         <button class="btn-yellow" ${disabled ? 'disabled' : ''} onclick="submitAuth()" id="authSubmitBtn">
             ${isLogin ? 'Entrar' : 'Criar conta'}
         </button>
-        <p class="chamo-legal-note">Ao continuar, você declara que leu nossa
-          <button type="button" class="legal-inline-link" onclick="openLegal('privacy_policy')">Política de Privacidade e LGPD</button>
-          e nossos <button type="button" class="legal-inline-link" onclick="openLegal('terms_of_use')">Termos de Uso</button>.
+        <p class="chamo-legal-note">
+          <span>Ao continuar, você declara que leu nossa</span>
+          <span><button type="button" class="legal-inline-link" onclick="openLegal('privacy_policy')">Política de Privacidade e LGPD</button></span>
+          <span>e nossos <button type="button" class="legal-inline-link" onclick="openLegal('terms_of_use')">Termos de Uso</button>.</span>
         </p>
     `;
 
