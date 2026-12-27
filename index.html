@@ -3870,13 +3870,13 @@ function renderCustomerExploreMap() {
 function createLockedLeafletMap(element, options = {}) {
     return L.map(element, {
         ...options,
-        dragging: true,
-        touchZoom: true,
+        dragging: false,
+        touchZoom: false,
         scrollWheelZoom: false,
-        doubleClickZoom: true,
+        doubleClickZoom: false,
         boxZoom: false,
         keyboard: false,
-        tap: true
+        tap: false
     });
 }
 
@@ -4739,9 +4739,8 @@ window.setDeliveryPickupGps = function(){
     state.deliveryPins.pickup={latitude,longitude};
     const map=window.__chamoCustomerMap;
     if(map){
-      if(window.__chamoDeliveryMarkers?.pickup) map.removeLayer(window.__chamoDeliveryMarkers.pickup);
-      window.__chamoDeliveryMarkers.pickup=L.marker([latitude,longitude]).addTo(map).bindPopup('Coleta').openPopup();
-      map.setView([latitude,longitude],16);
+      deliverySetMapPoint('pickup',latitude,longitude,{pan:true});
+      window.__chamoDeliveryMarkers.pickup?.openPopup();
     }
     try{
       const address=await reverseGeocodeDeliveryPickup(latitude,longitude);
