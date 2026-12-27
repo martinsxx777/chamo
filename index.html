@@ -4572,7 +4572,8 @@ function deliverySetMapPoint(kind,latitude,longitude,options={}){
 async function geocodeDeliveryAddress(address){
   const query=String(address||'').trim();
   if(query.length<5)throw new Error('Digite rua, número, bairro e cidade para localizar o destino.');
-  const {data,error}=await servimaisSupabase.functions.invoke('geocode-delivery-address',{body:{query,mode:'resolve'}});
+  const near=state.deliveryPins?.pickup||state.gpsCoordinates||null;
+  const {data,error}=await servimaisSupabase.functions.invoke('geocode-delivery-address',{body:{query,mode:'resolve',near}});
   if(error)throw new Error('Não foi possível consultar o serviço de endereços. Verifique a conexão e tente novamente.');
   const result=data?.results?.[0];
   if(!result||!Number.isFinite(Number(result.latitude))||!Number.isFinite(Number(result.longitude))){
@@ -4666,11 +4667,12 @@ function initDeliveryDestinationAutocomplete(){
       window.__chamoDeliveryMarkers.destination=null;
     }
     const query=input.value.trim();
-    if(query.length<4){close();window.saveCustomerDeliveryDraft();return;}
+    if(query.length<3){close();window.saveCustomerDeliveryDraft();return;}
     const current=++requestId;
     timer=setTimeout(async()=>{
       try{
-        const {data,error}=await servimaisSupabase.functions.invoke('geocode-delivery-address',{body:{query,mode:'search'}});
+        const near=state.deliveryPins?.pickup||state.gpsCoordinates||null;
+        const {data,error}=await servimaisSupabase.functions.invoke('geocode-delivery-address',{body:{query,mode:'search',near}});
         if(error)throw error;
         if(current!==requestId)return;
         list.replaceChildren();
@@ -4681,6 +4683,8 @@ function initDeliveryDestinationAutocomplete(){
           list.appendChild(item);
         });
         list.style.display=list.childElementCount?'block':'none';
+        const status=document.getElementById('deliveryDestinationStatus');
+        if(status)status.textContent=list.childElementCount?'Selecione o endereço correto na lista para marcar o destino no mapa.':'Nenhuma sugestão ainda. Continue digitando rua, bairro ou cidade.';
       }catch(error){
         if(current===requestId){close();console.warn('Autocomplete de destino indisponível:',error);}
       }
