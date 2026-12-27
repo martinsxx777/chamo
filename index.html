@@ -3870,13 +3870,13 @@ function renderCustomerExploreMap() {
 function createLockedLeafletMap(element, options = {}) {
     return L.map(element, {
         ...options,
-        dragging: false,
-        touchZoom: false,
+        dragging: true,
+        touchZoom: true,
         scrollWheelZoom: false,
-        doubleClickZoom: false,
+        doubleClickZoom: true,
         boxZoom: false,
         keyboard: false,
-        tap: false
+        tap: true
     });
 }
 
@@ -3941,7 +3941,7 @@ window.ensureCustomerDeliveryDraftListeners=function(){
   document.addEventListener('change',persist,true);
 };
 function renderCustomerDeliveries() {
-    setTimeout(() => { restoreCustomerDeliveryDraft(); ensureCustomerDeliveryDraftListeners(); initCustomerDeliveryMap(); }, 120);
+    setTimeout(() => { restoreCustomerDeliveryDraft(); ensureCustomerDeliveryDraftListeners(); initCustomerDeliveryMap(); initDeliveryDestinationAutocomplete(); }, 120);
     return `
       <div class="px-5 pt-3 pb-5">
         <section class="wallet-panel">
@@ -4537,30 +4537,137 @@ window.acceptDeliveryRequest = async function(id,priceCents) {
   }catch(e){alert(e.message||'Não foi possível aceitar a entrega.');}
 };
 
-function initCustomerDeliveryMap() {
-  const el=document.getElementById('customerDeliveryMap');
-  if(!el||!window.L) return;
-  if(window.__chamoCustomerMap){window.__chamoCustomerMap.remove();window.__chamoCustomerMap=null;}
-  const start=state.gpsCoordinates?[state.gpsCoordinates.latitude,state.gpsCoordinates.longitude]:[-15.78,-47.93];
-  const map=createLockedLeafletMap(el).setView(start,state.gpsCoordinates?13:4);
-  window.__chamoCustomerMap=map;
-  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}).addTo(map);
-  window.__chamoDeliveryMarkers={pickup:null,destination:null};
-  if(state.deliveryPins.pickup) window.__chamoDeliveryMarkers.pickup=L.marker([state.deliveryPins.pickup.latitude,state.deliveryPins.pickup.longitude]).addTo(map).bindPopup('Coleta');
-  if(state.deliveryPins.destination) window.__chamoDeliveryMarkers.destination=L.marker([state.deliveryPins.destination.latitude,state.deliveryPins.destination.longitude]).addTo(map).bindPopup('Destino');
-  map.on('click',e=>{
-    const point={latitude:e.latlng.lat,longitude:e.latlng.lng};
-    if(!state.deliveryPins.pickup) {
-      state.deliveryPins.pickup=point;
-      window.__chamoDeliveryMarkers.pickup=L.marker(e.latlng).addTo(map).bindPopup('Coleta').openPopup();
-    } else {
-      state.deliveryPins.destination=point;
-      if(window.__chamoDeliveryMarkers.destination) map.removeLayer(window.__chamoDeliveryMarkers.destination);
-      window.__chamoDeliveryMarkers.destination=L.marker(e.latlng).addTo(map).bindPopup('Destino').openPopup();
+function deliverySetMapPoint(kind,latitude,longitude,options={}){
+  const map=window.__chamoCustomerMap;
+  if(!map||!Number.isFinite(Number(latitude))||!Number.isFinite(Number(longitude)))return;
+  const point={latitude:Number(latitude),longitude:Number(longitude)};
+  state.deliveryPins=state.deliveryPins||{pickup:null,destination:null};
+  state.deliveryPins[kind]=point;
+  window.__chamoDeliveryMarkers=window.__chamoDeliveryMarkers||{pickup:null,destination:null};
+  if(window.__chamoDeliveryMarkers[kind])map.removeLayer(window.__chamoDeliveryMarkers[kind]);
+  window.__chamoDeliveryMarkers[kind]=L.marker([point.latitude,point.longitude],{draggable:true})
+    .addTo(map).bindPopup(kind==='pickup'?'Coleta':'Destino');
+  window.__chamoDeliveryMarkers[kind].on('dragend',async event=>{
+    const p=event.target.getLatLng();
+    state.deliveryPins[kind]={latitude:p.lat,longitude:p.lng};
+    const input=document.getElementById(kind==='pickup'?'deliveryPickupAddress':'deliveryDestinationAddress');
+    if(input){
+      try{
+        const address=await reverseGeocodeDeliveryPickup(p.lat,p.lng);
+        if(address){input.value=address;input.dispatchEvent(new Event('input',{bubbles:true}));}
+      }catch(e){console.warn('Não foi possível atualizar o endereço pelo mapa:',e);}
     }
     window.saveCustomerDeliveryDraft();
   });
-  setTimeout(()=>map.invalidateSize(),150);
+  if(options.pan!==false)map.setView([point.latitude,point.longitude],Math.max(map.getZoom(),15));
+  if(options.fitBoth&&state.deliveryPins.pickup&&state.deliveryPins.destination){
+    map.fitBounds([[state.deliveryPins.pickup.latitude,state.deliveryPins.pickup.longitude],[state.deliveryPins.destination.latitude,state.deliveryPins.destination.longitude]],{padding:[28,28],maxZoom:16});
+  }
+  window.saveCustomerDeliveryDraft();
+}
+async function geocodeDeliveryAddress(address){
+  const query=String(address||'').trim();
+  if(query.length<5)throw new Error('Digite rua, número, bairro e cidade para localizar o destino.');
+  const url='https://photon.komoot.io/api/?q='+encodeURIComponent(query+', Brasil')+'&limit=1&lang=pt';
+  const response=await fetch(url);
+  if(!response.ok)throw new Error('O serviço de busca de endereços não respondeu.');
+  const feature=(await response.json())?.features?.[0];
+  const coords=feature?.geometry?.coordinates;
+  if(!Array.isArray(coords)||!Number.isFinite(Number(coords[0]))||!Number.isFinite(Number(coords[1])))throw new Error('Não encontramos esse endereço. Escolha uma sugestão ou complete rua, número, bairro e cidade.');
+  return {latitude:Number(coords[1]),longitude:Number(coords[0]),feature};
+}
+function initCustomerDeliveryMap() {
+  const el=document.getElementById('customerDeliveryMap');
+  if(!el||!window.L)return;
+  if(window.__chamoCustomerMap){window.__chamoCustomerMap.remove();window.__chamoCustomerMap=null;}
+  const start=state.deliveryPins?.pickup?[state.deliveryPins.pickup.latitude,state.deliveryPins.pickup.longitude]:
+    (state.gpsCoordinates?[state.gpsCoordinates.latitude,state.gpsCoordinates.longitude]:[-21.76,-43.35]);
+  const map=L.map(el,{zoomControl:true,dragging:true,touchZoom:true,scrollWheelZoom:false,doubleClickZoom:true,boxZoom:false,keyboard:false,tap:true}).setView(start,state.deliveryPins?.pickup?15:(state.gpsCoordinates?14:12));
+  window.__chamoCustomerMap=map;
+  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}).addTo(map);
+  window.__chamoDeliveryMarkers={pickup:null,destination:null};
+  if(state.deliveryPins?.pickup)deliverySetMapPoint('pickup',state.deliveryPins.pickup.latitude,state.deliveryPins.pickup.longitude,{pan:false});
+  if(state.deliveryPins?.destination)deliverySetMapPoint('destination',state.deliveryPins.destination.latitude,state.deliveryPins.destination.longitude,{pan:false});
+  map.on('click',e=>{
+    const kind=state.deliveryPins?.pickup?'destination':'pickup';
+    deliverySetMapPoint(kind,e.latlng.lat,e.latlng.lng,{pan:false});
+    const input=document.getElementById(kind==='pickup'?'deliveryPickupAddress':'deliveryDestinationAddress');
+    if(input)reverseGeocodeDeliveryPickup(e.latlng.lat,e.latlng.lng).then(address=>{
+      input.value=address;input.dispatchEvent(new Event('input',{bubbles:true}));window.saveCustomerDeliveryDraft();
+    }).catch(err=>console.warn('Endereço do ponto marcado no mapa não identificado:',err));
+  });
+  if(state.deliveryPins?.pickup&&state.deliveryPins?.destination){
+    map.fitBounds([[state.deliveryPins.pickup.latitude,state.deliveryPins.pickup.longitude],[state.deliveryPins.destination.latitude,state.deliveryPins.destination.longitude]],{padding:[28,28],maxZoom:16});
+  }
+  setTimeout(()=>map.invalidateSize(true),250);
+}
+function initDeliveryDestinationAutocomplete(){
+  const input=document.getElementById('deliveryDestinationAddress');
+  if(!input||input.dataset.chamoAutocomplete==='1')return;
+  input.dataset.chamoAutocomplete='1';
+  const wrapper=document.createElement('div');
+  wrapper.className='chamo-delivery-autocomplete';
+  wrapper.style.cssText='position:relative;width:100%;';
+  input.parentNode.insertBefore(wrapper,input);wrapper.appendChild(input);
+  const list=document.createElement('div');
+  list.className='chamo-delivery-suggestions';
+  list.style.cssText='display:none;position:absolute;z-index:1200;top:calc(100% + 4px);left:0;right:0;max-height:230px;overflow-y:auto;background:#1A1A18;border:1px solid rgba(247,184,23,.55);border-radius:12px;box-shadow:0 12px 28px rgba(0,0,0,.45);';
+  wrapper.appendChild(list);
+  let timer=null,controller=null,lastFeatures=[];
+  const close=()=>{list.style.display='none';list.replaceChildren();};
+  const selectFeature=feature=>{
+    const p=feature.properties||{},parts=[p.name||p.street,p.housenumber,p.district||p.suburb||p.neighbourhood,p.city||p.town||p.village,p.state,p.postcode].filter(Boolean);
+    input.value=parts.filter((v,i)=>parts.indexOf(v)===i).join(', ')||p.name||input.value;
+    close();
+    const coords=feature.geometry?.coordinates;
+    if(Array.isArray(coords))deliverySetMapPoint('destination',Number(coords[1]),Number(coords[0]),{fitBoth:true});
+    input.dispatchEvent(new Event('change',{bubbles:true}));
+    window.saveCustomerDeliveryDraft();
+  };
+  input.addEventListener('input',()=>{
+    clearTimeout(timer);
+    state.deliveryPins=state.deliveryPins||{pickup:null,destination:null};
+    state.deliveryPins.destination=null;
+    if(window.__chamoDeliveryMarkers?.destination&&window.__chamoCustomerMap){window.__chamoCustomerMap.removeLayer(window.__chamoDeliveryMarkers.destination);window.__chamoDeliveryMarkers.destination=null;}
+    const q=input.value.trim();
+    if(q.length<4){close();window.saveCustomerDeliveryDraft();return;}
+    timer=setTimeout(async()=>{
+      try{
+        if(controller)controller.abort();controller=new AbortController();
+        const url='https://photon.komoot.io/api/?q='+encodeURIComponent(q+', Brasil')+'&limit=6&lang=pt';
+        const response=await fetch(url,{signal:controller.signal});
+        if(!response.ok)throw new Error('Busca de endereços indisponível');
+        const features=(await response.json())?.features||[];
+        lastFeatures=features;list.replaceChildren();
+        features.forEach((feature,index)=>{
+          const p=feature.properties||{};
+          const label=[p.name||p.street,p.housenumber,p.district||p.suburb||p.neighbourhood,p.city||p.town||p.village,p.state,p.postcode].filter(Boolean).filter((v,i,a)=>a.indexOf(v)===i).join(', ');
+          if(!label)return;
+          const item=document.createElement('button');item.type='button';item.textContent=label;
+          item.style.cssText='display:block;width:100%;padding:12px 14px;text-align:left;color:#F4F1EA;background:transparent;border:0;border-bottom:1px solid #2E2E2A;font-size:14px;';
+          item.addEventListener('click',()=>selectFeature(feature));list.appendChild(item);
+        });
+        list.style.display=list.childElementCount?'block':'none';
+      }catch(error){if(error.name!=='AbortError')console.warn('Autocomplete de destino:',error);}
+    },320);
+    window.saveCustomerDeliveryDraft();
+  });
+  input.addEventListener('blur',()=>{
+    setTimeout(async()=>{
+      if(list.contains(document.activeElement))return;
+      close();
+      const value=input.value.trim();
+      if(value.length<5)return;
+      try{
+        const point=await geocodeDeliveryAddress(value);
+        deliverySetMapPoint('destination',point.latitude,point.longitude,{fitBoth:true});
+      }catch(error){console.warn('Destino ainda não localizado:',error);}
+    },220);
+  });
+  input.addEventListener('keydown',e=>{
+    if(e.key==='Escape')close();
+    if(e.key==='Enter'&&list.childElementCount){e.preventDefault();list.querySelector('button')?.click();}
+  });
 }
 async function reverseGeocodeDeliveryPickup(latitude,longitude){
   const query='lat='+encodeURIComponent(latitude)+'&lon='+encodeURIComponent(longitude);
@@ -4661,11 +4768,18 @@ window.setDeliveryPickupGps = function(){
 };
 window.submitDeliveryRequest = async function(){
   if(!SERVIMAIS_CLOUD_ENABLED||!state.user?.id){alert('Entre na sua conta para publicar uma entrega.');return;}
-  const pickup=state.deliveryPins.pickup,dest=state.deliveryPins.destination;
+  const pickup=state.deliveryPins.pickup;
   const pickupAddress=document.getElementById('deliveryPickupAddress')?.value.trim();
-  const destinationAddress=document.getElementById('deliveryDestinationAddress')?.value.trim();
-  if(!pickup||!dest){alert('Marque os dois pontos no mapa: coleta e destino.');return;}
+  const destinationInput=document.getElementById('deliveryDestinationAddress');
+  const destinationAddress=destinationInput?.value.trim();
+  if(!pickup){alert('Marque a coleta no mapa ou use o botão GPS.');return;}
   if(!pickupAddress||!destinationAddress){alert('Informe os dois endereços completos.');return;}
+  let dest=state.deliveryPins.destination;
+  try{
+    const resolved=await geocodeDeliveryAddress(destinationAddress);
+    dest={latitude:resolved.latitude,longitude:resolved.longitude};
+    deliverySetMapPoint('destination',dest.latitude,dest.longitude,{fitBoth:true});
+  }catch(error){alert(error.message||'Não foi possível localizar o endereço do destinatário.');destinationInput?.focus();return;}
   const requiredDeliveryFields=['deliverySenderName','deliverySenderPhone','deliveryRecipientName','deliveryRecipientPhone','deliveryHandoff'];
   if(requiredDeliveryFields.some(id=>!document.getElementById(id)?.value.trim())){alert('Preencha os dados de quem entrega, de quem recebe e as instruções.');return;}
   const deliveryVehicle=document.getElementById('deliveryVehicle')?.value;
