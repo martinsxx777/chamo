@@ -4554,7 +4554,7 @@ function deliverySetMapPoint(kind,latitude,longitude,options={}){
     if(input){
       try{
         const address=await reverseGeocodeDeliveryPickup(p.lat,p.lng);
-        if(address){input.value=address;input.dispatchEvent(new Event('input',{bubbles:true}));}
+        if(address){input.value=address;input.dispatchEvent(new Event('change',{bubbles:true}));}
       }catch(e){console.warn('Não foi possível atualizar o endereço pelo mapa:',e);}
     }
     window.saveCustomerDeliveryDraft();
@@ -4593,7 +4593,7 @@ function initCustomerDeliveryMap() {
     deliverySetMapPoint(kind,e.latlng.lat,e.latlng.lng,{pan:false});
     const input=document.getElementById(kind==='pickup'?'deliveryPickupAddress':'deliveryDestinationAddress');
     if(input)reverseGeocodeDeliveryPickup(e.latlng.lat,e.latlng.lng).then(address=>{
-      input.value=address;input.dispatchEvent(new Event('input',{bubbles:true}));window.saveCustomerDeliveryDraft();
+      input.value=address;input.dispatchEvent(new Event('change',{bubbles:true}));window.saveCustomerDeliveryDraft();
     }).catch(err=>console.warn('Endereço do ponto marcado no mapa não identificado:',err));
   });
   if(state.deliveryPins?.pickup&&state.deliveryPins?.destination){
