@@ -4563,16 +4563,62 @@ function initCustomerDeliveryMap() {
   setTimeout(()=>map.invalidateSize(),150);
 }
 window.setDeliveryPickupGps = function(){
-  navigator.geolocation.getCurrentPosition(pos=>{
-    state.deliveryPins.pickup={latitude:pos.coords.latitude,longitude:pos.coords.longitude};
-    window.saveCustomerDeliveryDraft();
+  const button=document.querySelector('.delivery-gps-shortcut button');
+  const addressInput=document.getElementById('deliveryPickupAddress');
+  const status=document.getElementById('deliveryDraftStatus');
+  if(!navigator.geolocation){
+    alert('Este aparelho ou navegador não oferece acesso ao GPS.');
+    return;
+  }
+  if(button){button.disabled=true;button.innerHTML='<i class="fas fa-spinner fa-spin"></i> Localizando endereço...';}
+  if(status)status.textContent='Obtendo sua localização e preenchendo o endereço de coleta...';
+  navigator.geolocation.getCurrentPosition(async pos=>{
+    const latitude=pos.coords.latitude;
+    const longitude=pos.coords.longitude;
+    state.deliveryPins.pickup={latitude,longitude};
     const map=window.__chamoCustomerMap;
     if(map){
       if(window.__chamoDeliveryMarkers?.pickup) map.removeLayer(window.__chamoDeliveryMarkers.pickup);
-      window.__chamoDeliveryMarkers.pickup=L.marker([pos.coords.latitude,pos.coords.longitude]).addTo(map).bindPopup('Coleta').openPopup();
-      map.setView([pos.coords.latitude,pos.coords.longitude],15);
+      window.__chamoDeliveryMarkers.pickup=L.marker([latitude,longitude]).addTo(map).bindPopup('Coleta').openPopup();
+      map.setView([latitude,longitude],16);
     }
-  },()=>alert('Não foi possível acessar o GPS. Marque a coleta manualmente no mapa.'),{enableHighAccuracy:true,timeout:20000});
+    try{
+      const response=await fetch('https://photon.komoot.io/reverse?lat='+encodeURIComponent(latitude)+'&lon='+encodeURIComponent(longitude)+'&lang=pt');
+      if(!response.ok) throw new Error('O serviço de endereço não respondeu.');
+      const payload=await response.json();
+      const place=payload?.features?.[0]?.properties||{};
+      const street=place.street||place.name||place.locality||'';
+      const number=place.housenumber||'';
+      const district=place.district||place.suburb||place.neighbourhood||'';
+      const city=place.city||place.town||place.village||place.county||'';
+      const stateName=place.state||'';
+      const postcode=place.postcode||'';
+      const parts=[];
+      const streetLine=[street,number].filter(Boolean).join(', ');
+      if(streetLine)parts.push(streetLine);
+      [district,city,stateName,postcode].forEach(value=>{if(value&&!parts.includes(value))parts.push(value);});
+      if(!parts.length) throw new Error('Não foi possível identificar o nome da rua nesta localização.');
+      if(addressInput){
+        addressInput.value=parts.join(' - ');
+        addressInput.dispatchEvent(new Event('input',{bubbles:true}));
+        addressInput.dispatchEvent(new Event('change',{bubbles:true}));
+        addressInput.focus({preventScroll:true});
+      }
+      window.saveCustomerDeliveryDraft();
+      if(status)status.textContent='Endereço de coleta preenchido pelo GPS. Confira o número e os detalhes antes de solicitar.';
+    }catch(error){
+      window.saveCustomerDeliveryDraft();
+      if(status)status.textContent='GPS localizado no mapa, mas não foi possível obter o endereço. Digite o endereço de coleta manualmente.';
+      alert('Sua localização foi marcada no mapa, mas o endereço não pôde ser identificado automaticamente. Confira sua conexão e preencha o endereço manualmente.');
+    }finally{
+      if(button){button.disabled=false;button.innerHTML='<i class="fas fa-location-crosshairs"></i> Usar meu GPS na coleta';}
+    }
+  },error=>{
+    const messages={1:'Permita o acesso à localização nas configurações do navegador para preencher o endereço.',2:'Não foi possível determinar sua localização. Tente novamente em um local com melhor sinal.',3:'A localização demorou demais. Tente novamente.'};
+    if(status)status.textContent='Não foi possível obter o GPS. Você pode preencher o endereço manualmente.';
+    if(button){button.disabled=false;button.innerHTML='<i class="fas fa-location-crosshairs"></i> Usar meu GPS na coleta';}
+    alert(messages[error?.code]||'Não foi possível acessar o GPS. Verifique a permissão de localização e tente novamente.');
+  },{enableHighAccuracy:true,timeout:20000,maximumAge:0});
 };
 window.submitDeliveryRequest = async function(){
   if(!SERVIMAIS_CLOUD_ENABLED||!state.user?.id){alert('Entre na sua conta para publicar uma entrega.');return;}
