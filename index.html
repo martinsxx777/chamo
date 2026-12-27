@@ -5098,7 +5098,7 @@ function renderHomeContratanteTab() {
     // Qualquer aba do contratante abre no topo, sem deixar o conteúdo preso abaixo do cabeçalho e dos slides.
     setContractorDeliveryFocusMode(true);
     scrollArea.scrollTo({top:0,behavior:'smooth'});
-    setTimeout(() => { initAutocomplete(); if (state.contratanteTab === 'entregas') initCustomerDeliveryMap(); }, 100);
+    setTimeout(() => { initAutocomplete(); if (state.contratanteTab === 'entregas') { initCustomerDeliveryMap(); initDeliveryDestinationAutocomplete(); } }, 180);
 }
 
 // ============================================================
