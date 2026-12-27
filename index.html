@@ -4667,7 +4667,7 @@ function initDeliveryDestinationAutocomplete(){
       window.__chamoDeliveryMarkers.destination=null;
     }
     const query=input.value.trim();
-    if(query.length<3){close();window.saveCustomerDeliveryDraft();return;}
+    if(query.length<4){close();window.saveCustomerDeliveryDraft();return;}
     const current=++requestId;
     timer=setTimeout(async()=>{
       try{
@@ -4686,26 +4686,17 @@ function initDeliveryDestinationAutocomplete(){
         const status=document.getElementById('deliveryDestinationStatus');
         if(status)status.textContent=list.childElementCount?'Selecione o endereço correto na lista para marcar o destino no mapa.':'Nenhuma sugestão ainda. Continue digitando rua, bairro ou cidade.';
       }catch(error){
-        if(current===requestId){close();console.warn('Autocomplete de destino indisponível:',error);}
+        if(current===requestId){
+          close();
+          const status=document.getElementById('deliveryDestinationStatus');
+          if(status)status.textContent='Não foi possível consultar o mapa agora. Verifique a conexão e tente novamente.';
+          console.warn('Autocomplete de destino indisponível:',error);
+        }
       }
-    },350);
+    },650);
     window.saveCustomerDeliveryDraft();
   });
-  input.addEventListener('blur',()=>{
-    setTimeout(async()=>{
-      if(list.contains(document.activeElement))return;
-      close();
-      const query=input.value.trim();
-      if(query.length<5||input.dataset.chamoResolvedAddress===query||state.deliveryPins?.destination)return;
-      try{
-        const point=await geocodeDeliveryAddress(query);
-        input.dataset.chamoLat=String(point.latitude);
-        input.dataset.chamoLon=String(point.longitude);
-        input.dataset.chamoResolvedAddress=query;
-        deliverySetMapPoint('destination',point.latitude,point.longitude,{fitBoth:true});
-      }catch(error){console.warn('Destino ainda não localizado:',error);}
-    },220);
-  });
+  input.addEventListener('blur',()=>{setTimeout(()=>{if(!list.contains(document.activeElement))close();},220);});
   input.addEventListener('keydown',e=>{
     if(e.key==='Escape')close();
     if(e.key==='Enter'&&list.childElementCount){e.preventDefault();list.querySelector('button')?.dispatchEvent(new Event('pointerdown',{bubbles:true}));}
