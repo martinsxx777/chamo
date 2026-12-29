@@ -3941,32 +3941,27 @@ window.ensureCustomerDeliveryDraftListeners=function(){
   document.addEventListener('change',persist,true);
 };
 function renderCustomerDeliveries() {
-    setTimeout(() => { restoreCustomerDeliveryDraft(); ensureCustomerDeliveryDraftListeners(); initCustomerDeliveryMap(); initDeliveryDestinationAutocomplete(); }, 120);
+    setTimeout(() => { restoreCustomerDeliveryDraft(); ensureCustomerDeliveryDraftListeners(); }, 120);
     return `
       <div class="px-5 pt-3 pb-5">
         <section class="wallet-panel">
           <h3 style="color:#fff;font-weight:800;font-size:17px">Solicitar uma entrega</h3>
           <p id="deliveryDraftStatus" class="delivery-muted mt-2" role="status">As informações serão salvas automaticamente enquanto você preenche.</p>
-          <p class="delivery-muted mt-1 mb-3">Marque a coleta e o destino no mapa e escolha a modalidade. Bicicleta custa R$ 7,00 fixos; moto, carro, utilitário, van e outros veículos motorizados custam R$ 5,00 por km. Os profissionais motorizados só recebem pedidos após validação de documentos.</p>
+          <p class="delivery-muted mt-1 mb-3">Informe os endereços de coleta e destino. O cálculo da rota será feito no servidor e a rota completa ficará disponível para o entregador que aceitar a entrega. Bicicleta custa R$ 7,00 fixos; veículos motorizados custam R$ 5,00 por km.</p>
           <label class="delivery-muted">Endereço de coleta</label>
-          <input id="deliveryPickupAddress" class="delivery-field" placeholder="Rua, número, bairro e cidade" />
-          <div class="delivery-gps-shortcut mt-2">
-            <button class="wallet-action primary" style="width:100%" type="button" onclick="setDeliveryPickupGps()"><i class="fas fa-location-crosshairs"></i> Usar meu GPS na coleta</button>
-            <p class="delivery-muted mt-1">Preenche o endereço de coleta com sua localização atual.</p>
-          </div>
+          <input id="deliveryPickupAddress" class="delivery-field" placeholder="Rua, número, bairro e cidade" autocomplete="street-address" />
           <label class="delivery-muted block mt-3">Endereço de destino</label>
-          <div class="delivery-destination-row" style="display:flex;align-items:stretch;gap:8px;width:100%">
-            <input id="deliveryDestinationAddress" class="delivery-field" style="flex:1;min-width:0" placeholder="Rua, número, bairro e cidade" autocomplete="street-address" />
-            <button id="applyDeliveryDestinationButton" class="wallet-action primary" style="flex:0 0 auto;min-width:82px;padding:0 13px" type="button" onclick="applyDeliveryDestinationAddress()" aria-label="Aplicar endereço de destino">Aplicar</button>
+          <input id="deliveryDestinationAddress" class="delivery-field" placeholder="Rua, número, bairro e cidade" autocomplete="street-address" />
+          <div class="delivery-gps-shortcut mt-2">
+            <button class="wallet-action primary" style="width:100%" type="button" onclick="setDeliveryDestinationGps()"><i class="fas fa-location-crosshairs"></i> Usar minha localização do destinatário</button>
+            <p id="deliveryDestinationStatus" class="delivery-muted mt-1" role="status">Se o destinatário estiver com este aparelho, use o GPS para preencher o endereço automaticamente. Também é possível digitar o endereço.</p>
           </div>
-          <p id="deliveryDestinationStatus" class="delivery-muted mt-1" role="status">Digite o endereço e toque em Aplicar para marcar o destinatário no mapa.</p>
+          <button id="applyDeliveryDestinationButton" class="wallet-action primary mt-2" style="width:100%" type="button" onclick="applyDeliveryDestinationAddress()">Aplicar endereço</button>
           <label class="delivery-muted block mt-3">Nome de quem entrega</label><input id="deliverySenderName" class="delivery-field" maxlength="120" placeholder="Nome completo do remetente" />
           <label class="delivery-muted block mt-3">Telefone de quem entrega</label><input id="deliverySenderPhone" class="delivery-field" type="tel" maxlength="30" placeholder="(00) 00000-0000" />
           <label class="delivery-muted block mt-3">Nome de quem recebe</label><input id="deliveryRecipientName" class="delivery-field" maxlength="120" placeholder="Nome completo do destinatário" />
           <label class="delivery-muted block mt-3">Telefone de quem recebe</label><input id="deliveryRecipientPhone" class="delivery-field" type="tel" maxlength="30" placeholder="(00) 00000-0000" />
           <label class="delivery-muted block mt-3">Instruções de entrega</label><input id="deliveryHandoff" class="delivery-field" maxlength="300" placeholder="Entregar em mãos, portaria, recepção..." />
-          <p class="delivery-muted mt-3 mb-2">Toque no mapa primeiro no ponto de coleta e depois no destino.</p>
-          <div id="customerDeliveryMap" class="chamo-map"></div>
           <label class="delivery-muted block mt-3">Tipo de encomenda</label>
           <select id="deliveryPackageType" class="delivery-field">
             <option value="Pacote comum">Pacote comum</option><option value="Documento">Documento</option><option value="Caixa">Caixa</option><option value="Alimento">Alimento</option><option value="Objeto frágil">Objeto frágil</option><option value="Móvel ou eletrodoméstico">Móvel ou eletrodoméstico</option><option value="Outro">Outro</option>
@@ -3982,12 +3977,11 @@ function renderCustomerDeliveries() {
           </div>
           <label class="delivery-muted block mt-3">Observações</label>
           <textarea id="deliveryNotes" class="delivery-field" rows="2" placeholder="O que será transportado?"></textarea>
-          <button class="btn-yellow mt-4" style="width:100%" onclick="submitDeliveryRequest()"><i class="fas fa-route mr-2"></i> Calcular rota e publicar entrega</button>
-          <p class="delivery-muted mt-2">Bicicleta: R$ 7,00 fixos, sem cobrança por quilômetro. Moto, carro, utilitário, van e outros veículos motorizados: R$ 5,00 por km. Profissionais motorizados só recebem entregas após aprovação de identidade, CNH, CRLV e comprovante de regularidade do veículo.</p>
+          <button id="deliveryPublishButton" class="btn-yellow mt-4" style="width:100%" onclick="submitDeliveryRequest()"><i class="fas fa-route mr-2"></i> Calcular rota e publicar entrega</button>
+          <p class="delivery-muted mt-2">A rota será calculada sem exibir mapa nesta etapa. O entregador verá o endereço e a rota após aceitar a solicitação.</p>
         </section>
       </div>`;
 }
-
 function renderServicosContent() {
     let html = `
         <div class="px-5 mt-4">
@@ -4606,228 +4600,72 @@ function initCustomerDeliveryMap() {
   }
   setTimeout(()=>map.invalidateSize(true),250);
 }
-window.applyDeliveryDestinationAddress=async function(){
+window.applyDeliveryDestinationAddress=function(){
   const input=document.getElementById('deliveryDestinationAddress');
-  const button=document.getElementById('applyDeliveryDestinationButton');
   const status=document.getElementById('deliveryDestinationStatus');
   const address=String(input?.value||'').trim();
-  if(!address){alert('Digite o endereço de quem vai receber a entrega.');input?.focus();return;}
-  if(button){button.disabled=true;button.textContent='Buscando...';}
-  if(status)status.textContent='Localizando o endereço do destinatário...';
-  try{
-    if(!window.__chamoCustomerMap)initCustomerDeliveryMap();
-    const point=await geocodeDeliveryAddress(address);
-    if(!window.__chamoCustomerMap)throw new Error('O mapa ainda não está pronto. Aguarde um instante e tente novamente.');
-    input.dataset.chamoLat=String(point.latitude);
-    input.dataset.chamoLon=String(point.longitude);
-    input.dataset.chamoResolvedAddress=address;
-    deliverySetMapPoint('destination',point.latitude,point.longitude,{fitBoth:true});
-    window.__chamoDeliveryMarkers?.destination?.bindPopup('Destino: '+(point.label||address)).openPopup();
-    if(status)status.textContent='Destino marcado no mapa. Confira a posição do ponto.';
-    window.saveCustomerDeliveryDraft();
-  }catch(error){
-    console.error('Falha ao aplicar endereço do destinatário:',error);
-    if(status)status.textContent=error.message||'Não foi possível localizar esse endereço.';
-    alert(error.message||'Não foi possível localizar o endereço do destinatário. Confira o endereço e tente novamente.');
-  }finally{
-    if(button){button.disabled=false;button.textContent='Aplicar';}
-  }
+  if(!address){alert('Digite o endereço de destino.');input?.focus();return;}
+  if(input)input.dataset.chamoAddressApplied='1';
+  if(status)status.textContent='Endereço aplicado. O servidor fará o cálculo da rota ao publicar a entrega.';
+  window.saveCustomerDeliveryDraft();
 };
-function initDeliveryDestinationAutocomplete(){
-  const input=document.getElementById('deliveryDestinationAddress');
-  if(!input||input.dataset.chamoAutocomplete==='1')return;
-  input.dataset.chamoAutocomplete='1';
-  const wrapper=document.createElement('div');
-  wrapper.className='chamo-delivery-autocomplete';
-  wrapper.style.cssText='position:relative;width:100%;';
-  input.parentNode.insertBefore(wrapper,input);wrapper.appendChild(input);
-  const list=document.createElement('div');
-  list.className='chamo-delivery-suggestions';
-  list.style.cssText='display:none;position:absolute;z-index:1200;top:calc(100% + 4px);left:0;right:0;max-height:230px;overflow-y:auto;background:#1A1A18;border:1px solid rgba(247,184,23,.55);border-radius:12px;box-shadow:0 12px 28px rgba(0,0,0,.45);';
-  wrapper.appendChild(list);
-  let timer=null,requestId=0;
-  const close=()=>{list.style.display='none';list.replaceChildren();};
-  const selectResult=result=>{
-    input.value=result.label;
-    input.dataset.chamoLat=String(result.latitude);
-    input.dataset.chamoLon=String(result.longitude);
-    input.dataset.chamoResolvedAddress=input.value;
-    close();
-    deliverySetMapPoint('destination',Number(result.latitude),Number(result.longitude),{fitBoth:true});
-    input.dispatchEvent(new Event('change',{bubbles:true}));
-    window.saveCustomerDeliveryDraft();
-  };
-  input.addEventListener('input',()=>{
-    clearTimeout(timer);
-    delete input.dataset.chamoLat;delete input.dataset.chamoLon;delete input.dataset.chamoResolvedAddress;
-    state.deliveryPins=state.deliveryPins||{pickup:null,destination:null};
-    state.deliveryPins.destination=null;
-    if(window.__chamoDeliveryMarkers?.destination&&window.__chamoCustomerMap){
-      window.__chamoCustomerMap.removeLayer(window.__chamoDeliveryMarkers.destination);
-      window.__chamoDeliveryMarkers.destination=null;
-    }
-    const query=input.value.trim();
-    if(query.length<4){close();window.saveCustomerDeliveryDraft();return;}
-    const current=++requestId;
-    timer=setTimeout(async()=>{
-      try{
-        const near=state.deliveryPins?.pickup||state.gpsCoordinates||null;
-        const {data,error}=await servimaisSupabase.functions.invoke('geocode-delivery-address',{body:{query,mode:'search',near}});
-        if(error)throw error;
-        if(current!==requestId)return;
-        list.replaceChildren();
-        (data?.results||[]).forEach(result=>{
-          const item=document.createElement('button');item.type='button';item.textContent=result.label;
-          item.style.cssText='display:block;width:100%;padding:12px 14px;text-align:left;color:#F4F1EA;background:transparent;border:0;border-bottom:1px solid #2E2E2A;font-size:14px;';
-          item.addEventListener('pointerdown',e=>{e.preventDefault();selectResult(result);});
-          list.appendChild(item);
-        });
-        list.style.display=list.childElementCount?'block':'none';
-        const status=document.getElementById('deliveryDestinationStatus');
-        if(status)status.textContent=list.childElementCount?'Selecione o endereço correto na lista para marcar o destino no mapa.':'Nenhuma sugestão ainda. Continue digitando rua, bairro ou cidade.';
-      }catch(error){
-        if(current===requestId){
-          close();
-          const status=document.getElementById('deliveryDestinationStatus');
-          if(status)status.textContent='Não foi possível consultar o mapa agora. Verifique a conexão e tente novamente.';
-          console.warn('Autocomplete de destino indisponível:',error);
-        }
-      }
-    },650);
-    window.saveCustomerDeliveryDraft();
-  });
-  input.addEventListener('blur',()=>{setTimeout(()=>{if(!list.contains(document.activeElement))close();},220);});
-  input.addEventListener('keydown',e=>{
-    if(e.key==='Escape')close();
-    if(e.key==='Enter'&&list.childElementCount){e.preventDefault();list.querySelector('button')?.dispatchEvent(new Event('pointerdown',{bubbles:true}));}
-  });
-}
-async function reverseGeocodeDeliveryPickup(latitude,longitude){
-  const query='lat='+encodeURIComponent(latitude)+'&lon='+encodeURIComponent(longitude);
-  const providers=[
-    async()=>{
-      const response=await fetch('https://photon.komoot.io/reverse?'+query+'&lang=pt');
-      if(!response.ok)throw new Error('Photon HTTP '+response.status);
-      const feature=(await response.json())?.features?.[0];
-      const p=feature?.properties||{};
-      return {
-        street:p.street||p.name||'',
-        number:p.housenumber||'',
-        district:p.district||p.suburb||p.neighbourhood||'',
-        city:p.city||p.town||p.village||p.county||'',
-        state:p.state||'',postcode:p.postcode||''
-      };
-    },
-    async()=>{
-      const url='https://api.bigdatacloud.net/data/reverse-geocode-client?latitude='+encodeURIComponent(latitude)+'&longitude='+encodeURIComponent(longitude)+'&localityLanguage=pt';
-      const response=await fetch(url);
-      if(!response.ok)throw new Error('BigDataCloud HTTP '+response.status);
-      const p=await response.json();
-      return {
-        street:p.street||'',number:p.houseNumber||'',
-        district:p.locality||p.localityInfo?.administrative?.[3]?.name||'',
-        city:p.city||p.locality||'',state:p.principalSubdivision||'',postcode:p.postcode||''
-      };
-    },
-    async()=>{
-      const url='https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat='+encodeURIComponent(latitude)+'&lon='+encodeURIComponent(longitude)+'&accept-language=pt-BR';
-      const response=await fetch(url,{headers:{'Accept':'application/json'}});
-      if(!response.ok)throw new Error('Nominatim HTTP '+response.status);
-      const p=await response.json(),a=p.address||{};
-      return {
-        street:a.road||a.pedestrian||a.residential||a.footway||'',
-        number:a.house_number||'',
-        district:a.neighbourhood||a.suburb||a.city_district||a.quarter||'',
-        city:a.city||a.town||a.village||a.municipality||a.county||'',
-        state:a.state||'',postcode:a.postcode||''
-      };
-    }
-  ];
-  let lastError;
-  for(const provider of providers){
-    try{
-      const p=await provider();
-      const streetLine=[p.street,p.number].filter(Boolean).join(', ');
-      const parts=[];
-      if(streetLine)parts.push(streetLine);
-      [p.district,p.city,p.state,p.postcode].forEach(value=>{if(value&&!parts.includes(value))parts.push(value);});
-      if(parts.length)return parts.join(' - ');
-    }catch(error){lastError=error;console.warn('Falha em provedor de endereço reverso; tentando alternativa:',error);}
-  }
-  throw lastError||new Error('Nenhum provedor retornou um endereço para estas coordenadas.');
-}
-window.setDeliveryPickupGps = function(){
+window.setDeliveryDestinationGps=function(){
   const button=document.querySelector('.delivery-gps-shortcut button');
-  const addressInput=document.getElementById('deliveryPickupAddress');
-  const status=document.getElementById('deliveryDraftStatus');
-  if(!navigator.geolocation){
-    alert('Este aparelho ou navegador não oferece acesso ao GPS.');
-    return;
-  }
-  if(button){button.disabled=true;button.innerHTML='<i class="fas fa-spinner fa-spin"></i> Localizando endereço...';}
-  if(status)status.textContent='Obtendo sua localização e preenchendo o endereço de coleta...';
+  const input=document.getElementById('deliveryDestinationAddress');
+  const status=document.getElementById('deliveryDestinationStatus');
+  if(!navigator.geolocation){alert('Este aparelho ou navegador não oferece acesso ao GPS.');return;}
+  if(button){button.disabled=true;button.innerHTML='<i class="fas fa-spinner fa-spin"></i> Obtendo localização...';}
+  if(status)status.textContent='Aguardando permissão de localização do navegador...';
   navigator.geolocation.getCurrentPosition(async pos=>{
-    const latitude=pos.coords.latitude;
-    const longitude=pos.coords.longitude;
-    state.deliveryPins.pickup={latitude,longitude};
-    const map=window.__chamoCustomerMap;
-    if(map){
-      deliverySetMapPoint('pickup',latitude,longitude,{pan:true});
-      window.__chamoDeliveryMarkers.pickup?.openPopup();
-    }
+    const latitude=pos.coords.latitude,longitude=pos.coords.longitude;
     try{
       const address=await reverseGeocodeDeliveryPickup(latitude,longitude);
-      if(!addressInput)throw new Error('O campo de endereço de coleta não está disponível nesta tela.');
-      addressInput.value=address;
-      addressInput.dispatchEvent(new Event('input',{bubbles:true}));
-      addressInput.dispatchEvent(new Event('change',{bubbles:true}));
+      if(!input)throw new Error('Campo de destino indisponível.');
+      input.value=address;
+      input.dataset.chamoLat=String(latitude);
+      input.dataset.chamoLon=String(longitude);
+      input.dataset.chamoAddressApplied='1';
+      input.dispatchEvent(new Event('input',{bubbles:true}));
+      input.dispatchEvent(new Event('change',{bubbles:true}));
+      state.deliveryPins=state.deliveryPins||{pickup:null,destination:null};
+      state.deliveryPins.destination={latitude,longitude};
       window.saveCustomerDeliveryDraft();
-      if(status)status.textContent='Endereço de coleta preenchido pelo GPS. Confira o número e os detalhes antes de solicitar.';
+      if(status)status.textContent='Localização do destinatário preenchida. Confira o endereço e toque em Aplicar.';
     }catch(error){
-      console.error('Falha ao converter coordenadas em endereço:',error);
-      window.saveCustomerDeliveryDraft();
-      if(status)status.textContent='GPS localizado no mapa, mas o serviço de endereço está indisponível. Digite o endereço de coleta manualmente.';
-      alert('Sua localização foi marcada no mapa, mas os serviços de endereço estão temporariamente indisponíveis. Tente novamente em instantes ou preencha o endereço manualmente.');
+      console.error('Falha ao preencher endereço pelo GPS do destinatário:',error);
+      if(status)status.textContent='A localização foi obtida, mas não foi possível converter em endereço. Digite o endereço manualmente.';
+      alert('Não foi possível converter sua localização em endereço. Você pode digitar o endereço manualmente.');
     }finally{
-      if(button){button.disabled=false;button.innerHTML='<i class="fas fa-location-crosshairs"></i> Usar meu GPS na coleta';}
+      if(button){button.disabled=false;button.innerHTML='<i class="fas fa-location-crosshairs"></i> Usar minha localização do destinatário';}
     }
   },error=>{
-    const messages={1:'Permita o acesso à localização nas configurações do navegador para preencher o endereço.',2:'Não foi possível determinar sua localização. Tente novamente em um local com melhor sinal.',3:'A localização demorou demais. Tente novamente.'};
-    if(status)status.textContent='Não foi possível obter o GPS. Você pode preencher o endereço manualmente.';
-    if(button){button.disabled=false;button.innerHTML='<i class="fas fa-location-crosshairs"></i> Usar meu GPS na coleta';}
-    alert(messages[error?.code]||'Não foi possível acessar o GPS. Verifique a permissão de localização e tente novamente.');
+    const messages={1:'Permita a localização no navegador para preencher o endereço.',2:'Não foi possível obter sua localização. Verifique o GPS.',3:'A localização demorou para responder. Tente novamente.'};
+    if(status)status.textContent=messages[error.code]||'Não foi possível obter a localização.';
+    alert(messages[error.code]||'Não foi possível obter a localização.');
+    if(button){button.disabled=false;button.innerHTML='<i class="fas fa-location-crosshairs"></i> Usar minha localização do destinatário';}
   },{enableHighAccuracy:true,timeout:20000,maximumAge:0});
 };
 window.submitDeliveryRequest = async function(){
   if(!SERVIMAIS_CLOUD_ENABLED||!state.user?.id){alert('Entre na sua conta para publicar uma entrega.');return;}
-  const pickup=state.deliveryPins.pickup;
   const pickupAddress=document.getElementById('deliveryPickupAddress')?.value.trim();
   const destinationInput=document.getElementById('deliveryDestinationAddress');
   const destinationAddress=destinationInput?.value.trim();
-  if(!pickup){alert('Marque a coleta no mapa ou use o botão GPS.');return;}
-  if(!pickupAddress||!destinationAddress){alert('Informe os dois endereços completos.');return;}
-  let dest=state.deliveryPins.destination;
-  if(!dest||!Number.isFinite(Number(dest.latitude))||!Number.isFinite(Number(dest.longitude))){
-    try{
-      const resolved=await geocodeDeliveryAddress(destinationAddress);
-      dest={latitude:resolved.latitude,longitude:resolved.longitude};
-      deliverySetMapPoint('destination',dest.latitude,dest.longitude,{fitBoth:true});
-    }catch(error){
-      alert(error.message||'Não foi possível localizar o endereço do destinatário.');
-      destinationInput?.focus();return;
-    }
-  }
+  if(!pickupAddress||!destinationAddress){alert('Informe os endereços completos de coleta e destino.');return;}
   const requiredDeliveryFields=['deliverySenderName','deliverySenderPhone','deliveryRecipientName','deliveryRecipientPhone','deliveryHandoff'];
   if(requiredDeliveryFields.some(id=>!document.getElementById(id)?.value.trim())){alert('Preencha os dados de quem entrega, de quem recebe e as instruções.');return;}
   const deliveryVehicle=document.getElementById('deliveryVehicle')?.value;
   if(!['bike','moto','carro','utilitario','van','outro'].includes(deliveryVehicle)){alert('Escolha a modalidade de entrega.');return;}
   const num=id=>document.getElementById(id)?.value||null;
-  const button=document.querySelector('#customerDeliveryMap')?.parentElement?.querySelector('button.btn-yellow');
+  const button=document.getElementById('deliveryPublishButton');
   if(button){button.disabled=true;button.textContent='Calculando rota...';}
   try{
+    const pickup=state.gpsCoordinates||state.deliveryPins?.pickup||null;
+    const dest=state.deliveryPins?.destination||null;
     const {data,error}=await servimaisSupabase.functions.invoke('create-delivery-request',{body:{
-      pickupAddress,destinationAddress,pickupLatitude:pickup.latitude,pickupLongitude:pickup.longitude,
-      destinationLatitude:dest.latitude,destinationLongitude:dest.longitude,
+      pickupAddress,destinationAddress,
+      pickupLatitude:pickup?.latitude??null,pickupLongitude:pickup?.longitude??null,
+      destinationLatitude:destinationInput?.dataset.chamoLat?Number(destinationInput.dataset.chamoLat):(dest?.latitude??null),
+      destinationLongitude:destinationInput?.dataset.chamoLon?Number(destinationInput.dataset.chamoLon):(dest?.longitude??null),
       weightKg:num('deliveryWeightKg'),lengthCm:num('deliveryLengthCm'),widthCm:num('deliveryWidthCm'),
       heightCm:num('deliveryHeightCm'),vehicleRequirement:deliveryVehicle,
       senderName:num('deliverySenderName'),senderPhone:num('deliverySenderPhone'),
@@ -4835,7 +4673,7 @@ window.submitDeliveryRequest = async function(){
       handoffInstructions:num('deliveryHandoff'),
       notes:'Tipo de encomenda: '+(num('deliveryPackageType')||'Pacote comum')+'\\n'+(num('deliveryNotes')||'')
     }});
-    if(error) throw error;
+    if(error) throw new Error(data?.error||'Não foi possível calcular a rota. Tente novamente.');
     if(!data?.ok) throw new Error(data?.error||'Não foi possível criar a entrega.');
     state.deliveryPins={pickup:null,destination:null};
     window.clearCustomerDeliveryDraft();
@@ -5089,7 +4927,7 @@ function renderHomeContratanteTab() {
     // Qualquer aba do contratante abre no topo, sem deixar o conteúdo preso abaixo do cabeçalho e dos slides.
     setContractorDeliveryFocusMode(true);
     scrollArea.scrollTo({top:0,behavior:'smooth'});
-    setTimeout(() => { initAutocomplete(); if (state.contratanteTab === 'entregas') { initCustomerDeliveryMap(); initDeliveryDestinationAutocomplete(); } }, 180);
+    setTimeout(() => { initAutocomplete(); }, 180);
 }
 
 // ============================================================
