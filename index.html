@@ -3947,16 +3947,17 @@ function renderCustomerDeliveries() {
         <section class="wallet-panel">
           <h3 style="color:#fff;font-weight:800;font-size:17px">Solicitar uma entrega</h3>
           <p id="deliveryDraftStatus" class="delivery-muted mt-2" role="status">As informações serão salvas automaticamente enquanto você preenche.</p>
-          <p class="delivery-muted mt-1 mb-3">Informe os endereços de coleta e destino. O cálculo da rota será feito no servidor e a rota completa ficará disponível para o entregador que aceitar a entrega. Bicicleta custa R$ 7,00 fixos; veículos motorizados custam R$ 5,00 por km.</p>
+          <p class="delivery-muted mt-1 mb-3">Informe os endereços de coleta e destino. A rota será calculada no servidor e ficará disponível para o entregador que aceitar a entrega.</p>
           <label class="delivery-muted">Endereço de coleta</label>
           <input id="deliveryPickupAddress" class="delivery-field" placeholder="Rua, número, bairro e cidade" autocomplete="street-address" />
-          <label class="delivery-muted block mt-3">Endereço de destino</label>
-          <input id="deliveryDestinationAddress" class="delivery-field" placeholder="Rua, número, bairro e cidade" autocomplete="street-address" />
           <div class="delivery-gps-shortcut mt-2">
-            <button class="wallet-action primary" style="width:100%" type="button" onclick="setDeliveryDestinationGps()"><i class="fas fa-location-crosshairs"></i> Usar minha localização do destinatário</button>
-            <p id="deliveryDestinationStatus" class="delivery-muted mt-1" role="status">Se o destinatário estiver com este aparelho, use o GPS para preencher o endereço automaticamente. Também é possível digitar o endereço.</p>
+            <button id="deliveryPickupGpsButton" class="wallet-action primary" style="width:100%" type="button" onclick="setDeliveryPickupGps()"><i class="fas fa-location-crosshairs"></i> Usar minha localização</button>
+            <p id="deliveryPickupStatus" class="delivery-muted mt-1" role="status">Use o GPS para preencher o endereço de coleta deste aparelho.</p>
           </div>
+          <label class="delivery-muted block mt-3">Endereço de destino</label>
+          <input id="deliveryDestinationAddress" class="delivery-field" placeholder="Digite o endereço de quem vai receber" autocomplete="street-address" />
           <button id="applyDeliveryDestinationButton" class="wallet-action primary mt-2" style="width:100%" type="button" onclick="applyDeliveryDestinationAddress()">Aplicar endereço</button>
+          <p id="deliveryDestinationStatus" class="delivery-muted mt-1" role="status">Digite o endereço de destino e toque em Aplicar. Não é necessário usar GPS.</p>
           <label class="delivery-muted block mt-3">Nome de quem entrega</label><input id="deliverySenderName" class="delivery-field" maxlength="120" placeholder="Nome completo do remetente" />
           <label class="delivery-muted block mt-3">Telefone de quem entrega</label><input id="deliverySenderPhone" class="delivery-field" type="tel" maxlength="30" placeholder="(00) 00000-0000" />
           <label class="delivery-muted block mt-3">Nome de quem recebe</label><input id="deliveryRecipientName" class="delivery-field" maxlength="120" placeholder="Nome completo do destinatário" />
@@ -3978,7 +3979,7 @@ function renderCustomerDeliveries() {
           <label class="delivery-muted block mt-3">Observações</label>
           <textarea id="deliveryNotes" class="delivery-field" rows="2" placeholder="O que será transportado?"></textarea>
           <button id="deliveryPublishButton" class="btn-yellow mt-4" style="width:100%" onclick="submitDeliveryRequest()"><i class="fas fa-route mr-2"></i> Calcular rota e publicar entrega</button>
-          <p class="delivery-muted mt-2">A rota será calculada sem exibir mapa nesta etapa. O entregador verá o endereço e a rota após aceitar a solicitação.</p>
+          <p class="delivery-muted mt-2">O mapa não será exibido nesta etapa. O entregador verá os endereços e a rota depois de aceitar a entrega.</p>
         </section>
       </div>`;
 }
@@ -4606,43 +4607,37 @@ window.applyDeliveryDestinationAddress=function(){
   const address=String(input?.value||'').trim();
   if(!address){alert('Digite o endereço de destino.');input?.focus();return;}
   if(input)input.dataset.chamoAddressApplied='1';
-  if(status)status.textContent='Endereço aplicado. O servidor fará o cálculo da rota ao publicar a entrega.';
+  if(status)status.textContent='Endereço de destino aplicado. A rota será calculada ao publicar a entrega.';
   window.saveCustomerDeliveryDraft();
 };
-window.setDeliveryDestinationGps=function(){
-  const button=document.querySelector('.delivery-gps-shortcut button');
-  const input=document.getElementById('deliveryDestinationAddress');
-  const status=document.getElementById('deliveryDestinationStatus');
+window.setDeliveryPickupGps=function(){
+  const button=document.getElementById('deliveryPickupGpsButton');
+  const input=document.getElementById('deliveryPickupAddress');
+  const status=document.getElementById('deliveryPickupStatus');
   if(!navigator.geolocation){alert('Este aparelho ou navegador não oferece acesso ao GPS.');return;}
   if(button){button.disabled=true;button.innerHTML='<i class="fas fa-spinner fa-spin"></i> Obtendo localização...';}
-  if(status)status.textContent='Aguardando permissão de localização do navegador...';
+  if(status)status.textContent='Aguardando sua permissão para acessar a localização...';
   navigator.geolocation.getCurrentPosition(async pos=>{
     const latitude=pos.coords.latitude,longitude=pos.coords.longitude;
+    state.deliveryPins=state.deliveryPins||{pickup:null,destination:null};
+    state.deliveryPins.pickup={latitude,longitude};
     try{
       const address=await reverseGeocodeDeliveryPickup(latitude,longitude);
-      if(!input)throw new Error('Campo de destino indisponível.');
-      input.value=address;
-      input.dataset.chamoLat=String(latitude);
-      input.dataset.chamoLon=String(longitude);
-      input.dataset.chamoAddressApplied='1';
-      input.dispatchEvent(new Event('input',{bubbles:true}));
-      input.dispatchEvent(new Event('change',{bubbles:true}));
-      state.deliveryPins=state.deliveryPins||{pickup:null,destination:null};
-      state.deliveryPins.destination={latitude,longitude};
-      window.saveCustomerDeliveryDraft();
-      if(status)status.textContent='Localização do destinatário preenchida. Confira o endereço e toque em Aplicar.';
+      if(input)input.value=address;
+      if(status)status.textContent='Endereço de coleta preenchido pela sua localização.';
     }catch(error){
-      console.error('Falha ao preencher endereço pelo GPS do destinatário:',error);
-      if(status)status.textContent='A localização foi obtida, mas não foi possível converter em endereço. Digite o endereço manualmente.';
-      alert('Não foi possível converter sua localização em endereço. Você pode digitar o endereço manualmente.');
-    }finally{
-      if(button){button.disabled=false;button.innerHTML='<i class="fas fa-location-crosshairs"></i> Usar minha localização do destinatário';}
+      if(input&&!input.value.trim())input.value='Localização atual (GPS)';
+      if(status)status.textContent='GPS obtido. Não foi possível converter as coordenadas em endereço; a localização será usada para calcular a rota.';
+      console.warn('GPS de coleta obtido, mas o endereço não foi convertido:',error);
     }
+    if(input){input.dataset.chamoLat=String(latitude);input.dataset.chamoLon=String(longitude);input.dispatchEvent(new Event('change',{bubbles:true}));}
+    window.saveCustomerDeliveryDraft();
+    if(button){button.disabled=false;button.innerHTML='<i class="fas fa-location-crosshairs"></i> Usar minha localização';}
   },error=>{
-    const messages={1:'Permita a localização no navegador para preencher o endereço.',2:'Não foi possível obter sua localização. Verifique o GPS.',3:'A localização demorou para responder. Tente novamente.'};
+    const messages={1:'Permita a localização no navegador para preencher o endereço de coleta.',2:'Não foi possível obter sua localização. Verifique o GPS.',3:'A localização demorou para responder. Tente novamente.'};
     if(status)status.textContent=messages[error.code]||'Não foi possível obter a localização.';
     alert(messages[error.code]||'Não foi possível obter a localização.');
-    if(button){button.disabled=false;button.innerHTML='<i class="fas fa-location-crosshairs"></i> Usar minha localização do destinatário';}
+    if(button){button.disabled=false;button.innerHTML='<i class="fas fa-location-crosshairs"></i> Usar minha localização';}
   },{enableHighAccuracy:true,timeout:20000,maximumAge:0});
 };
 window.submitDeliveryRequest = async function(){
@@ -4659,12 +4654,11 @@ window.submitDeliveryRequest = async function(){
   const button=document.getElementById('deliveryPublishButton');
   if(button){button.disabled=true;button.textContent='Calculando rota...';}
   try{
-    const dest=state.deliveryPins?.destination||null;
+    const pickup=state.deliveryPins?.pickup||null;
     const {data,error}=await servimaisSupabase.functions.invoke('create-delivery-request',{body:{
       pickupAddress,destinationAddress,
-      pickupLatitude:null,pickupLongitude:null,
-      destinationLatitude:destinationInput?.dataset.chamoLat?Number(destinationInput.dataset.chamoLat):(dest?.latitude??null),
-      destinationLongitude:destinationInput?.dataset.chamoLon?Number(destinationInput.dataset.chamoLon):(dest?.longitude??null),
+      pickupLatitude:pickup?.latitude??null,pickupLongitude:pickup?.longitude??null,
+      destinationLatitude:null,destinationLongitude:null,
       weightKg:num('deliveryWeightKg'),lengthCm:num('deliveryLengthCm'),widthCm:num('deliveryWidthCm'),
       heightCm:num('deliveryHeightCm'),vehicleRequirement:deliveryVehicle,
       senderName:num('deliverySenderName'),senderPhone:num('deliverySenderPhone'),
