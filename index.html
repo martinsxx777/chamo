@@ -4659,11 +4659,10 @@ window.submitDeliveryRequest = async function(){
   const button=document.getElementById('deliveryPublishButton');
   if(button){button.disabled=true;button.textContent='Calculando rota...';}
   try{
-    const pickup=state.gpsCoordinates||state.deliveryPins?.pickup||null;
     const dest=state.deliveryPins?.destination||null;
     const {data,error}=await servimaisSupabase.functions.invoke('create-delivery-request',{body:{
       pickupAddress,destinationAddress,
-      pickupLatitude:pickup?.latitude??null,pickupLongitude:pickup?.longitude??null,
+      pickupLatitude:null,pickupLongitude:null,
       destinationLatitude:destinationInput?.dataset.chamoLat?Number(destinationInput.dataset.chamoLat):(dest?.latitude??null),
       destinationLongitude:destinationInput?.dataset.chamoLon?Number(destinationInput.dataset.chamoLon):(dest?.longitude??null),
       weightKg:num('deliveryWeightKg'),lengthCm:num('deliveryLengthCm'),widthCm:num('deliveryWidthCm'),
